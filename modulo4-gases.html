@@ -1,0 +1,571 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluidos y virial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="shared/curso.css">
+<style>
+/* Figure sizes for module 4. */
+.pot { width: 100%; height: 260px; display: block; }
+.b2plot { width: 100%; height: 260px; display: block; }
+.slab { width: 100%; aspect-ratio: 1; display: block; border: 1px solid var(--on-dark-hair); background: #000; }
+.gplot { width: 100%; height: 250px; display: block; }
+.eos { width: 100%; height: 250px; display: block; }
+.splot { width: 100%; height: 280px; display: block; }
+.seg { display: flex; gap: 10px; flex-wrap: wrap; }
+</style>
+<script src="shared/curso.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+
+<header class="hero" id="inicio">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <div class="topbar">
+      <span>Mecánica Estadística Avanzada · Módulo 4 de 6</span>
+      <nav aria-label="Secciones">
+        <a href="#virial">Virial</a>
+        <a href="#esferas">Esferas duras</a>
+        <a href="#oz">Ornstein-Zernike</a>
+        <a href="#ideas">Ideas</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+    </div>
+    <div>
+      <h1>Fluidos</h1>
+      <div class="hero-lede">
+        <p>Del virial a la estructura del líquido</p>
+        <small>Fondo: Monte Carlo de esferas duras con fracción de empaquetamiento 0,40, en una lámina del cubo de simulación. El color sigue la posición.</small>
+      </div>
+      <div class="hero-meta dark">
+        <a class="pill" href="#virial">Empezar</a>
+        <button class="pill" id="heroToggle" type="button" aria-pressed="false">Pausar fondo</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Virial -->
+  <section id="virial">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>La presión de un gas con interacciones</h2>
+        <p>A baja densidad, la presión se corrige con una serie en la densidad, \(P/nk_BT = 1 + B_2 n + \dots\). El coeficiente \(B_2\) sale de la función de Mayer, \(f(r) = e^{-\beta u(r)} - 1\), con \(B_2 = -\tfrac12\int f\,d^3r\). Cambia el potencial y la temperatura. Mientras la atracción domina, \(B_2 < 0\) y la presión queda bajo la del gas ideal. A alta temperatura manda el volumen excluido y \(B_2 > 0\).</p>
+      </div>
+      <div class="control" style="margin-bottom:28px">
+        <span class="label" id="potLabel">Potencial</span>
+        <div class="seg" role="group" aria-labelledby="potLabel">
+          <button class="pill" type="button" id="pSq" aria-pressed="true">Pozo cuadrado</button>
+          <button class="pill" type="button" id="pLJ" aria-pressed="false">Lennard-Jones</button>
+          <button class="pill" type="button" id="pHS" aria-pressed="false">Esferas duras</button>
+        </div>
+      </div>
+      <div class="lab">
+        <div class="plot-wrap">
+          <span class="label">Potencial \(u(r)\) y función de Mayer \(f(r)\)</span>
+          <canvas class="pot" id="pot" role="img" aria-label="Potencial de pares y función de Mayer en función de la distancia"></canvas>
+          <div class="legend"><span><i></i>\(u/\varepsilon\)</span><span><i class="dash"></i>\(f = e^{-\beta u} - 1\)</span></div>
+        </div>
+        <div class="plot-wrap">
+          <span class="label">Segundo coeficiente \(B_2(T)\)</span>
+          <canvas class="b2plot" id="b2plot" role="img" aria-label="Segundo coeficiente del virial en función de la temperatura, con la temperatura actual marcada"></canvas>
+          <div class="legend"><span><i></i>\(B_2\big/\tfrac{2\pi}{3}\sigma^3\)</span><span><i class="dot"></i>temperatura actual</span></div>
+        </div>
+      </div>
+      <div class="lab" style="margin-top:36px">
+        <div class="panel">
+          <div class="control">
+            <div class="control-head"><label for="tT">Temperatura \(k_BT/\varepsilon\)</label><output id="tTOut" for="tT" class="num">1.50</output></div>
+            <input type="range" id="tT" min="0.5" max="8" step="0.01" value="1.5">
+          </div>
+          <div class="control" id="lamCtl">
+            <div class="control-head"><label for="lam">Alcance del pozo \(\lambda\)</label><output id="lamOut" for="lam" class="num">1.50</output></div>
+            <input type="range" id="lam" min="1.1" max="2" step="0.01" value="1.5">
+          </div>
+        </div>
+        <div class="panel">
+          <div class="readouts">
+            <div><b class="num" id="rB2">0</b><span>\(B_2\big/\tfrac{2\pi}{3}\sigma^3\)</span></div>
+            <div><b class="num" id="rTB">—</b><span>\(k_BT_B/\varepsilon\), Boyle</span></div>
+            <div><b class="num" id="rPr">0</b><span>\(P/nk_BT\) a \(\eta = 0.05\)</span></div>
+          </div>
+          <p class="state-note" id="b2Note" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Esferas duras -->
+  <section id="esferas" class="dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Esferas duras en vivo</h2>
+        <p>Un Monte Carlo de 256 esferas de diámetro \(\sigma\) en una caja periódica. A cada paso, una esfera se mueve al azar y el movimiento se acepta si no solapa con ninguna otra. De la configuración se mide \(g(r)\). El valor justo en contacto, \(g(\sigma^+)\), da la presión por \(P/nk_BT = 1 + 4\eta\,g(\sigma^+)\), que se compara con las ecuaciones de estado de Percus-Yevick y de Carnahan-Starling.</p>
+      </div>
+      <div class="control" style="max-width:640px; margin-bottom:32px">
+        <div class="control-head"><label for="eta">Fracción de empaquetamiento \(\eta = \tfrac{\pi}{6}n\sigma^3\)</label><output id="etaOut" for="eta" class="num">0.30</output></div>
+        <input type="range" id="eta" min="0.02" max="0.45" step="0.005" value="0.3">
+      </div>
+      <div class="lab">
+        <div class="plot-wrap">
+          <span class="label">Lámina de espesor \(\sigma\) del cubo de simulación</span>
+          <canvas class="slab" id="slab" width="440" height="440" role="img" aria-label="Esferas duras en una lámina del cubo de simulación"></canvas>
+        </div>
+        <div class="fig-col" style="display:grid; gap:28px; min-width:0; align-content:start">
+          <div class="plot-wrap">
+            <span class="label">Función de distribución radial \(g(r)\)</span>
+            <canvas class="gplot" id="gplot" role="img" aria-label="Función de distribución radial medida"></canvas>
+          </div>
+          <div class="plot-wrap">
+            <span class="label">Ecuación de estado \(P/nk_BT\)</span>
+            <canvas class="eos" id="eos" role="img" aria-label="Ecuaciones de estado de esferas duras con el punto medido"></canvas>
+            <div class="legend"><span><i class="dash"></i>PY virial</span><span><i class="dots"></i>PY compresibilidad</span><span><i></i>Carnahan-Starling</span><span><i class="ring"></i>medido</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="readouts" style="margin-top:32px">
+        <div><b class="num" id="mG">0</b><span>\(g(\sigma^+)\) medido</span></div>
+        <div><b class="num" id="mP">0</b><span>\(P/nk_BT\) medido</span></div>
+        <div><b class="num" id="mCS">0</b><span>\(P/nk_BT\) Carnahan-Starling</span></div>
+      </div>
+      <p class="block-read" id="mNote" aria-live="polite"></p>
+      <p class="hint">\(g(\sigma^+)\) se extrapola desde los tres primeros intervalos de \(r\), así que el valor medido tiene un error estadístico de unos pocos por ciento y mejora al dejar correr la simulación.</p>
+    </div>
+  </section>
+
+  <!-- Ornstein-Zernike -->
+  <section id="oz">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>La correlación directa y el punto crítico</h2>
+        <p>La ecuación de Ornstein-Zernike separa la correlación total en una parte directa, de alcance corto, y una parte que viaja por cadenas de partículas. En el espacio de Fourier queda \(S(k) = 1/[1 - n\tilde c(k)]\). Aquí \(\tilde c(k) = \tilde c(0)/(1 + k^2a^2)\), con \(a\) el alcance de \(c(r)\). Acerca \(n\tilde c(0)\) a 1 y mira cómo \(S(0)\) y la longitud de correlación divergen, aunque \(c(r)\) siga siendo de alcance corto.</p>
+      </div>
+      <div class="lab">
+        <div class="plot-wrap">
+          <span class="label">Factor de estructura \(S(k)\), escala logarítmica</span>
+          <canvas class="splot" id="splot" role="img" aria-label="Factor de estructura en función de k a, con escala logarítmica"></canvas>
+          <div class="legend"><span><i></i>\(S(k)\)</span><span><i class="dash"></i>\(S(0)\)</span></div>
+        </div>
+        <div class="panel">
+          <div class="control">
+            <div class="control-head"><label for="xc">\(n\tilde c(0)\)</label><output id="xcOut" for="xc" class="num">0.90</output></div>
+            <input type="range" id="xc" min="0" max="0.995" step="0.005" value="0.9">
+            <p class="hint">Valores cercanos a 1 corresponden a un fluido cerca de su punto crítico.</p>
+          </div>
+          <div class="readouts">
+            <div><b class="num" id="oS0">0</b><span>\(S(0) = \dfrac{1}{1 - n\tilde c(0)}\)</span></div>
+            <div><b class="num" id="oXi">0</b><span>\(\xi/a\)</span></div>
+            <div><b class="num" id="oKappa">0</b><span>\(\kappa_T / \kappa_T^{\text{ideal}}\)</span></div>
+          </div>
+          <p class="state-note" id="ozNote" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ideas -->
+  <section id="ideas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Tres ideas para llevarse</h2></div>
+      <div class="ideas">
+        <article class="idea">
+          <h3>El virial corrige por pares, luego por tríos</h3>
+          <div class="idea-body">
+            <p>A baja densidad los choques de a dos dominan. La función de Mayer se anula a distancias grandes, y por eso \(B_2\) es una integral que sí converge. Su signo mide la competencia entre atracción y repulsión, y la temperatura de Boyle es donde se compensan.</p>
+            <div class="eq">\[\frac{P}{nk_BT} = 1 + B_2\,n + B_3\,n^2 + \cdots, \qquad B_2 = -2\pi\int_0^\infty \big(e^{-\beta u} - 1\big)\,r^2\,dr\]</div>
+            <p class="src">Caltech Physics 127b, lectura 2 · Arovas, notas de termodinámica y mecánica estadística</p>
+          </div>
+        </article>
+        <article class="idea">
+          <h3>La estructura mide la compresibilidad</h3>
+          <div class="idea-body">
+            <p>La función \(g(r)\) cuenta vecinos a cada distancia, y su transformada de Fourier es lo que miden la dispersión de rayos X y de neutrones. Su valor en \(k = 0\) fija la compresibilidad, así que un fluido con correlaciones de largo alcance es muy compresible.</p>
+            <div class="eq">\[S(0) = 1 + n\int h(r)\,d^3r = k_BT\left(\frac{\partial n}{\partial P}\right)_T, \qquad h = g - 1\]</div>
+            <p class="src">Arovas, notas de termodinámica y mecánica estadística · SciELO, The Ornstein-Zernike equation: three distinct approaches</p>
+          </div>
+        </article>
+        <article class="idea">
+          <h3>Ornstein-Zernike necesita un cierre</h3>
+          <div class="idea-body">
+            <p>La ecuación tiene dos incógnitas, \(h\) y \(c\), y una sola relación entre ellas. Percus-Yevick y la cadena hiperreticulada aportan la segunda de forma aproximada. Para esferas duras PY se resuelve exactamente, pero sus dos vías termodinámicas dan presiones distintas, una inconsistencia que Carnahan y Starling corrigen empíricamente.</p>
+            <div class="eq">\[h = c + n\,c * h, \qquad c_{\text{PY}} = g\,\big(1 - e^{\beta u}\big)\]</div>
+            <p class="src">Playing with Marbles, tesis de la Universidad de Extremadura · SciELO, The Ornstein-Zernike equation: three distinct approaches</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabla B2 -->
+  <section id="tabla" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Segundo coeficiente para tres potenciales</h2>
+        <p>Los tres modelos de la sección del virial tienen un \(B_2\) que se calcula a mano.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="exp-table">
+          <thead><tr><th>Potencial</th><th>\(B_2(T)\)</th><th>Temperatura de Boyle</th></tr></thead>
+          <tbody>
+            <tr><td class="what" style="font-size:20px">Esferas duras</td><td class="what">\(\tfrac{2\pi}{3}\sigma^3\), constante</td><td class="what">no existe, \(B_2 > 0\)</td></tr>
+            <tr><td class="what" style="font-size:20px">Pozo cuadrado</td><td class="what">\(\tfrac{2\pi}{3}\sigma^3\big[1 - (\lambda^3 - 1)(e^{\varepsilon/k_BT} - 1)\big]\)</td><td class="what">\(k_BT_B = \varepsilon\big/\ln\tfrac{\lambda^3}{\lambda^3 - 1}\)</td></tr>
+            <tr><td class="what" style="font-size:20px">Van der Waals</td><td class="what">\(b - a/k_BT\)</td><td class="what">\(k_BT_B = a/b\)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:22px">Fuentes: Caltech Physics 127b, lectura 2 · Arovas, notas de termodinámica y mecánica estadística.</p>
+    </div>
+  </section>
+
+  <!-- Preguntas -->
+  <section id="preguntas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Tres preguntas rápidas</h2>
+        <p>Responde antes de mirar la explicación. Sirven también para abrir la discusión en clase.</p>
+      </div>
+      <div class="quiz" id="quiz"></div>
+      <div class="score" style="margin-top:56px">
+        <p id="score" class="num" aria-live="polite">0 de 3 respondidas</p>
+        <button class="pill" type="button" id="resetQuiz">Reiniciar preguntas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fuentes -->
+  <section id="fuentes" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Fuentes</h2></div>
+      <div class="sources">
+        <a href="https://scalettar.physics.ucdavis.edu/p219a/ArovasStatMechnotes.pdf" target="_blank" rel="noopener">D. Arovas, Lecture Notes on Thermodynamics and Statistical Mechanics · UCSD <span>PDF</span></a>
+        <a href="http://crossgroup.caltech.edu/Ph127/b/Lecture2.pdf" target="_blank" rel="noopener">Physics 127b, lectura 2, Dense Gas and the Liquid State · Caltech <span>PDF</span></a>
+        <a href="https://www.scielo.br/j/rbef/a/r9tMHTBzY7nc9JT8NCQgRTP/?format=pdf&lang=en" target="_blank" rel="noopener">The Ornstein-Zernike equation: three distinct approaches · Revista Brasileira de Ensino de Física <span>PDF</span></a>
+        <a href="https://dehesa.unex.es/bitstreams/fb420f00-cd07-48eb-aed6-653d7c0aeab0/download" target="_blank" rel="noopener">Playing with Marbles: Structural and Thermodynamic Properties of Hard-Sphere Systems · Universidad de Extremadura <span>PDF</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const { iri, fit, axes, reduceMotion } = Curso;
+  const fmt = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+
+  /* ---------------- Hard-sphere Monte Carlo engine ---------------- */
+  class HardSpheres {
+    constructor(N, eta) { this.N = N; this.setEta(eta); }
+    setEta(eta) {
+      const N = this.N; this.eta = eta;
+      this.L = Math.cbrt(N * Math.PI / (6 * eta));
+      const m = Math.round(Math.cbrt(N / 4)), a = this.L / m;       // FCC lattice, N = 4 m^3
+      const p = new Float64Array(3 * N); let k = 0;
+      const b = [[0,0,0],[.5,.5,0],[.5,0,.5],[0,.5,.5]];
+      for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) for (let l = 0; l < m; l++) for (const o of b) {
+        p[3*k] = (i + o[0]) * a; p[3*k+1] = (j + o[1]) * a; p[3*k+2] = (l + o[2]) * a; k++;
+      }
+      this.p = p; this.delta = 0.12; this.acc = 0; this.tries = 0;
+      this.dr = 0.04; this.nb = Math.floor(Math.min(this.L / 2, 3.2) / this.dr);
+      this.hist = new Float64Array(this.nb); this.samples = 0;
+    }
+    sweep() {
+      const { N, L, p } = this, d = this.delta, L2 = L / 2;
+      for (let n = 0; n < N; n++) {
+        const i = (Math.random() * N) | 0;
+        const x = p[3*i] + (Math.random() - .5) * 2 * d, y = p[3*i+1] + (Math.random() - .5) * 2 * d, z = p[3*i+2] + (Math.random() - .5) * 2 * d;
+        let ok = true;
+        for (let j = 0; j < N; j++) {
+          if (j === i) continue;
+          let dx = x - p[3*j], dy = y - p[3*j+1], dz = z - p[3*j+2];
+          dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L); dz -= L * Math.round(dz / L);
+          if (dx*dx + dy*dy + dz*dz < 1) { ok = false; break; }
+        }
+        this.tries++;
+        if (ok) { p[3*i] = (x + L) % L; p[3*i+1] = (y + L) % L; p[3*i+2] = (z + L) % L; this.acc++; }
+      }
+      if (this.tries > 4 * N) {
+        const r = this.acc / this.tries;
+        this.delta = Math.min(0.5, Math.max(0.005, this.delta * (r > 0.4 ? 1.1 : 0.9)));
+        this.acc = 0; this.tries = 0;
+      }
+    }
+    measure() {
+      const { N, L, p, dr, nb } = this, rmax = nb * dr;
+      for (let i = 0; i < N - 1; i++) for (let j = i + 1; j < N; j++) {
+        let dx = p[3*i] - p[3*j], dy = p[3*i+1] - p[3*j+1], dz = p[3*i+2] - p[3*j+2];
+        dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L); dz -= L * Math.round(dz / L);
+        const r = Math.sqrt(dx*dx + dy*dy + dz*dz);
+        if (r >= 1 && r < rmax) this.hist[Math.floor((r - 1) / dr)]++;   // bins start at r = 1
+      }
+      this.samples++;
+    }
+    g() {  // g(r) for r in [1, 1 + nb*dr)
+      const { N, L, dr } = this, n = N / (L * L * L), out = [];
+      const nbin = Math.min(this.nb, Math.floor((Math.min(L / 2, 3.2) - 1) / dr));
+      for (let b = 0; b < nbin; b++) {
+        const r0 = 1 + b * dr, r1 = r0 + dr, shell = 4 * Math.PI / 3 * (r1**3 - r0**3);
+        out.push([r0 + dr / 2, 2 * this.hist[b] / (this.samples * N * n * shell)]);
+      }
+      return out;
+    }
+    contact() {
+      const g = this.g(); if (g.length < 3 || this.samples < 3) return NaN;
+      if (g.length < 3) return NaN;
+      return 1.875 * g[0][1] - 1.25 * g[1][1] + 0.375 * g[2][1];   // quadratic extrapolation of the first three bins to r = sigma
+    }
+  }
+  const csP = e => (1 + e + e*e - e**3) / (1 - e)**3;
+  const pyV = e => (1 + 2*e + 3*e*e) / (1 - e)**2;
+  const pyC = e => (1 + e + e*e) / (1 - e)**3;
+
+  /* ---------------- Hero ---------------- */
+  Curso.hero({
+    canvas: document.getElementById("heroCanvas"),
+    toggle: document.getElementById("heroToggle"),
+    interval: 50,
+    init(ctx, w, h) {
+      const W = Math.round(w), H = Math.round(h);
+      ctx.canvas.width = W; ctx.canvas.height = H;
+      const sim = new HardSpheres(256, 0.40);
+      for (let k = 0; k < 150; k++) sim.sweep();
+      return { sim, W, H };
+    },
+    frame(ctx, st, t) {
+      const { sim, W, H } = st;
+      if (t > 0) { sim.sweep(); }
+      const L = sim.L, p = sim.p, scale = H / L * 1.05, tiles = Math.ceil(W / (L * scale)) + 1;
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      for (let tx = 0; tx < tiles; tx++) for (let i = 0; i < sim.N; i++) {
+        const z = p[3*i+2];
+        if (z > 0.35 * L && z < 0.35 * L + 2.2) {
+          const x = (tx * L + p[3*i]) * scale, y = p[3*i+1] * scale;
+          const c = iri(0.05 + 0.9 * (x / W) + 0.1 * Math.sin(t * 0.0002 + y / 90));
+          ctx.fillStyle = "rgb(" + (c[0]|0) + "," + (c[1]|0) + "," + (c[2]|0) + ")";
+          ctx.beginPath(); ctx.arc(x, y, 0.5 * scale * 0.96, 0, 6.2832); ctx.fill();
+        }
+      }
+    }
+  });
+
+  /* ---------------- B2 explorer ---------------- */
+  let pot = "sq";
+  const tT = document.getElementById("tT"), tTOut = document.getElementById("tTOut");
+  const lam = document.getElementById("lam"), lamOut = document.getElementById("lamOut"), lamCtl = document.getElementById("lamCtl");
+  const rB2 = document.getElementById("rB2"), rTB = document.getElementById("rTB"), rPr = document.getElementById("rPr"), b2Note = document.getElementById("b2Note");
+  const B0 = 2 * Math.PI / 3;
+  function u(r, l) {
+    if (pot === "hs") return r < 1 ? Infinity : 0;
+    if (pot === "sq") return r < 1 ? Infinity : (r < l ? -1 : 0);
+    return 4 * (r ** -12 - r ** -6);
+  }
+  function b2(T, l) {  // in units of (2π/3)σ^3
+    if (pot === "hs") return 1;
+    if (pot === "sq") return 1 - (l ** 3 - 1) * (Math.exp(1 / T) - 1);
+    // Lennard-Jones: B2 = -2π ∫ (e^{-u/T} - 1) r^2 dr, with the hard region [0, r0] done exactly
+    const r0 = 0.3, rmax = 12, n = 4000, h = (rmax - r0) / n;
+    const F = r => (Math.exp(-u(r) / T) - 1) * r * r;
+    let s = F(r0) + F(rmax);
+    for (let i = 1; i < n; i++) s += F(r0 + i * h) * (i % 2 ? 4 : 2);
+    const integral = -(r0 ** 3) / 3 + s * h / 3;
+    return -2 * Math.PI * integral / B0;
+  }
+  function boyle(l) {
+    if (pot === "hs") return NaN;
+    if (pot === "sq") return 1 / Math.log(l ** 3 / (l ** 3 - 1));
+    let lo = 0.5, hi = 20;
+    for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; (b2(mid) < 0 ? lo = mid : hi = mid); }
+    return (lo + hi) / 2;
+  }
+  function drawB2() {
+    const T = +tT.value, l = +lam.value;
+    tTOut.textContent = T.toFixed(2); lamOut.textContent = l.toFixed(2);
+    lamCtl.hidden = pot !== "sq";
+    ["pSq", "pLJ", "pHS"].forEach(id => document.getElementById(id).setAttribute("aria-pressed", String((id === "pSq" && pot === "sq") || (id === "pLJ" && pot === "lj") || (id === "pHS" && pot === "hs"))));
+    // potential and Mayer function
+    let { ctx, w, h } = fit(document.getElementById("pot"));
+    const A = axes(ctx, w, h, { min: 0.8, max: 3, ticks: [1, 1.5, 2, 2.5, 3], label: "r/σ" }, { min: -1.6, max: 2, ticks: [-1, 0, 1, 2], fmt: v => (v < 0 ? "−" : "") + Math.abs(v) });
+    const clipY = v => Math.max(-1.6, Math.min(2, v));
+    ctx.save(); ctx.beginPath(); ctx.rect(A.pad.l, A.pad.t, A.iw, A.ih); ctx.clip();
+    const draw = (fn, dash, col) => {
+      ctx.setLineDash(dash); ctx.lineWidth = 2.2; ctx.strokeStyle = col; ctx.beginPath();
+      let prev = null;
+      for (let i = 0; i <= 400; i++) {
+        const r = 0.8 + 2.2 * i / 400, y = fn(r);
+        const pt = [A.X(r), A.Y(clipY(y))];
+        if (prev && Math.abs(y - prev.y) > 1.5 && Math.abs(r - prev.r) < 0.02 && (pot !== "lj")) { ctx.moveTo(pt[0], pt[1]); }
+        else i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]);
+        prev = { r, y };
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    draw(r => { const v = u(r, l); return isFinite(v) ? v : 2.5; }, [], "#223C6A");
+    draw(r => { const v = u(r, l); return (isFinite(v) ? Math.exp(-v / T) : 0) - 1; }, [7, 5], "#E69B0A");
+    ctx.restore();
+    // B2(T)
+    ({ ctx, w, h } = fit(document.getElementById("b2plot")));
+    const Bm = axes(ctx, w, h, { min: 0.5, max: 8, ticks: [1, 2, 4, 6, 8], label: "k_BT/ε" }, { min: -7, max: 1.6, ticks: [-6, -4, -2, 0, 1], fmt: v => (v < 0 ? "−" : "") + Math.abs(v) });
+    ctx.save(); ctx.beginPath(); ctx.rect(Bm.pad.l, Bm.pad.t, Bm.iw, Bm.ih); ctx.clip();
+    ctx.lineWidth = 2.4; ctx.strokeStyle = "#223C6A"; ctx.beginPath();
+    for (let i = 0; i <= 160; i++) { const x = 0.5 + 7.5 * i / 160, y = b2(x, l); i ? ctx.lineTo(Bm.X(x), Bm.Y(y)) : ctx.moveTo(Bm.X(x), Bm.Y(y)); }
+    ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = "#9a9a9a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Bm.pad.l, Bm.Y(0)); ctx.lineTo(Bm.pad.l + Bm.iw, Bm.Y(0)); ctx.stroke();
+    const TB = boyle(l);
+    if (isFinite(TB) && TB < 8) { ctx.setLineDash([6, 5]); ctx.strokeStyle = "#E69B0A"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(Bm.X(TB), Bm.pad.t); ctx.lineTo(Bm.X(TB), Bm.pad.t + Bm.ih); ctx.stroke(); ctx.setLineDash([]); }
+    const bv = b2(T, l);
+    ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(Bm.X(T), Bm.Y(Math.max(-7, Math.min(1.6, bv))), 6, 0, 6.2832); ctx.fill();
+    rB2.textContent = fmt(bv);
+    rTB.textContent = isFinite(TB) ? TB.toFixed(2) : "—";
+    const eta = 0.05, nB = 6 / Math.PI * eta;   // n σ^3, so B2 n = bv * (2π/3) * n σ^3
+    rPr.textContent = (1 + bv * B0 * nB).toFixed(3);
+    b2Note.textContent = pot === "hs" ? "Sin atracción, B₂ es el volumen excluido, cuatro veces el volumen de una esfera, y no depende de T."
+      : bv < 0 ? "La atracción domina, B₂ < 0 y la presión queda bajo la del gas ideal."
+      : "La repulsión domina, B₂ > 0 y la presión queda sobre la del gas ideal.";
+  }
+  [["pSq", "sq"], ["pLJ", "lj"], ["pHS", "hs"]].forEach(([id, k]) => document.getElementById(id).addEventListener("click", () => { pot = k; drawB2(); }));
+  tT.addEventListener("input", drawB2); lam.addEventListener("input", drawB2);
+
+  /* ---------------- Hard-sphere section ---------------- */
+  const etaS = document.getElementById("eta"), etaOut = document.getElementById("etaOut");
+  const mG = document.getElementById("mG"), mP = document.getElementById("mP"), mCS = document.getElementById("mCS"), mNote = document.getElementById("mNote");
+  let hs = null, runHS = !reduceMotion, visHS = true, tick = 0;
+  function resetHS() {
+    const e = +etaS.value; etaOut.textContent = e.toFixed(2).replace(/0$/, "");
+    hs = new HardSpheres(256, e);
+    for (let k = 0; k < 350; k++) hs.sweep();
+    for (let k = 0; k < 6; k++) { for (let s = 0; s < 4; s++) hs.sweep(); hs.measure(); }
+    drawHS();
+  }
+  function drawHS() {
+    // slab
+    const c = document.getElementById("slab"), ctx = c.getContext("2d"), W = c.width, L = hs.L, sc = W / L;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, W);
+    const z0 = 0.4 * L;
+    for (let i = 0; i < hs.N; i++) {
+      const z = hs.p[3*i+2]; let dz = z - z0; dz -= L * Math.round(dz / L);
+      if (Math.abs(dz) < 0.5) {
+        const col = iri(0.1 + 0.8 * hs.p[3*i] / L);
+        ctx.fillStyle = "rgb(" + (col[0]|0) + "," + (col[1]|0) + "," + (col[2]|0) + ")";
+        const rr = 0.5 * sc * Math.sqrt(1 - (2 * dz) ** 2) * 0.98 + 0.5;
+        ctx.beginPath(); ctx.arc(hs.p[3*i] * sc, hs.p[3*i+1] * sc, rr, 0, 6.2832); ctx.fill();
+      }
+    }
+    // g(r)
+    const g = hs.g();
+    let { ctx: cg, w, h } = fit(document.getElementById("gplot"));
+    const A = axes(cg, w, h, { min: 1, max: 3.2, ticks: [1, 1.5, 2, 2.5, 3], label: "r/σ" }, { min: 0, max: 4, ticks: [0, 1, 2, 3, 4] });
+    // dark-band version of the axes: redraw in light ink
+    cg.clearRect(0, 0, w, h);
+    cg.font = "13px Inter, system-ui, sans-serif"; cg.lineWidth = 1;
+    const gx = r => A.pad.l + (r - 1) / 2.2 * A.iw, gy = v => A.pad.t + (1 - v / 4) * A.ih;
+    [0, 1, 2, 3, 4].forEach(v => { cg.strokeStyle = "rgba(255,255,255,.14)"; cg.beginPath(); cg.moveTo(A.pad.l, Math.round(gy(v)) + .5); cg.lineTo(A.pad.l + A.iw, Math.round(gy(v)) + .5); cg.stroke(); cg.fillStyle = "rgba(255,255,255,.72)"; cg.textAlign = "right"; cg.fillText(String(v), A.pad.l - 8, gy(v) + 4); });
+    cg.textAlign = "center"; [1, 1.5, 2, 2.5, 3].forEach(r => cg.fillText(String(r), gx(r), h - 10));
+    cg.textAlign = "right"; cg.fillText("r/σ", A.pad.l + A.iw, h - 28); cg.textAlign = "left";
+    cg.strokeStyle = "#fff"; cg.lineWidth = 1; cg.beginPath(); cg.moveTo(A.pad.l + .5, A.pad.t); cg.lineTo(A.pad.l + .5, A.pad.t + A.ih + .5); cg.lineTo(A.pad.l + A.iw, A.pad.t + A.ih + .5); cg.stroke();
+    cg.strokeStyle = "rgba(255,255,255,.35)"; cg.beginPath(); cg.moveTo(A.pad.l, gy(1)); cg.lineTo(A.pad.l + A.iw, gy(1)); cg.stroke();
+    cg.lineWidth = 2.2; cg.strokeStyle = "#E69B0A"; cg.beginPath();
+    g.forEach(([r, v], i) => { const y = gy(Math.min(4, v)); i ? cg.lineTo(gx(r), y) : cg.moveTo(gx(r), y); });
+    cg.stroke();
+    // EOS
+    ({ ctx: cg, w, h } = fit(document.getElementById("eos")));
+    const E = axes(cg, w, h, { min: 0, max: 0.45, ticks: [0, 0.1, 0.2, 0.3, 0.4], label: "η", fmt: v => v.toFixed(1) }, { min: 1, max: 10, ticks: [1, 4, 7, 10] });
+    cg.clearRect(0, 0, w, h);
+    const ex = e => E.pad.l + e / 0.45 * E.iw, ey = v => E.pad.t + (1 - (v - 1) / 9) * E.ih;
+    cg.font = "13px Inter, system-ui, sans-serif";
+    [1, 4, 7, 10].forEach(v => { cg.strokeStyle = "rgba(255,255,255,.14)"; cg.lineWidth = 1; cg.beginPath(); cg.moveTo(E.pad.l, Math.round(ey(v)) + .5); cg.lineTo(E.pad.l + E.iw, Math.round(ey(v)) + .5); cg.stroke(); cg.fillStyle = "rgba(255,255,255,.72)"; cg.textAlign = "right"; cg.fillText(String(v), E.pad.l - 8, ey(v) + 4); });
+    cg.textAlign = "center"; [0, 0.1, 0.2, 0.3, 0.4].forEach(e => cg.fillText(e.toFixed(1), ex(e), h - 10));
+    cg.strokeStyle = "#fff"; cg.beginPath(); cg.moveTo(E.pad.l + .5, E.pad.t); cg.lineTo(E.pad.l + .5, E.pad.t + E.ih + .5); cg.lineTo(E.pad.l + E.iw, E.pad.t + E.ih + .5); cg.stroke();
+    const curve = (fn, dash, col) => { cg.setLineDash(dash); cg.lineWidth = 2.2; cg.strokeStyle = col; cg.beginPath(); for (let i = 0; i <= 120; i++) { const e = 0.45 * i / 120, v = fn(e); i ? cg.lineTo(ex(e), ey(v)) : cg.moveTo(ex(e), ey(v)); } cg.stroke(); cg.setLineDash([]); };
+    curve(pyV, [7, 5], "#D21428"); curve(pyC, [2, 4], "#E69B0A"); curve(csP, [], "#fff");
+    const e = hs.eta, gc = hs.contact(), Pm = 1 + 4 * e * gc;
+    if (isFinite(Pm)) { cg.fillStyle = "#000"; cg.strokeStyle = "#fff"; cg.lineWidth = 2; cg.beginPath(); cg.arc(ex(e), ey(Math.min(10, Math.max(1, Pm))), 6.5, 0, 6.2832); cg.fill(); cg.stroke(); }
+    mG.textContent = isFinite(gc) ? gc.toFixed(2) : "—";
+    mP.textContent = isFinite(Pm) ? Pm.toFixed(2) : "—";
+    mCS.textContent = csP(e).toFixed(2);
+    mNote.textContent = e < 0.12 ? "A baja densidad g(r) casi no tiene estructura y P/nk_BT se parece a 1 + 4η, el virial con B₂."
+      : e < 0.32 ? "Aparece una primera capa de vecinos en contacto y los picos siguientes se atenúan rápido."
+      : "A densidad de líquido, g(r) tiene capas de vecinos bien marcadas y la presión crece con fuerza.";
+  }
+  etaS.addEventListener("input", resetHS);
+  function loopHS() {
+    if (runHS && visHS && hs) {
+      for (let s = 0; s < 3; s++) hs.sweep();
+      if (tick % 2 === 0) hs.measure();
+      if (tick % 3 === 0) drawHS();
+      tick++;
+    }
+    requestAnimationFrame(loopHS);
+  }
+  new IntersectionObserver(es => { visHS = es.some(e => e.isIntersecting); }, { rootMargin: "100px" }).observe(document.getElementById("slab"));
+
+  /* ---------------- Ornstein-Zernike ---------------- */
+  const xc = document.getElementById("xc"), xcOut = document.getElementById("xcOut");
+  const oS0 = document.getElementById("oS0"), oXi = document.getElementById("oXi"), oK = document.getElementById("oKappa"), ozNote = document.getElementById("ozNote");
+  function drawOZ() {
+    const x = +xc.value; xcOut.textContent = x.toFixed(2);
+    const S0 = 1 / (1 - x), xi = 1 / Math.sqrt(1 - x);
+    const { ctx, w, h } = fit(document.getElementById("splot"));
+    const lg = v => Math.log10(v), ymin = 0, ymax = 2.1;
+    const A = axes(ctx, w, h, { min: 0, max: 4, ticks: [0, 1, 2, 3, 4], label: "k a" }, { min: ymin, max: ymax, ticks: [] });
+    [1, 3, 10, 30, 100].forEach(v => { const y = A.Y(lg(v)); ctx.strokeStyle = "#e4e4e4"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.pad.l, Math.round(y) + .5); ctx.lineTo(A.pad.l + A.iw, Math.round(y) + .5); ctx.stroke(); ctx.fillStyle = "#6d6d6d"; ctx.textAlign = "right"; ctx.fillText(String(v), A.pad.l - 8, y + 4); });
+    ctx.textAlign = "left";
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = "#E69B0A"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(A.pad.l, A.Y(lg(S0))); ctx.lineTo(A.pad.l + A.iw, A.Y(lg(S0))); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2.4; ctx.strokeStyle = "#223C6A"; ctx.beginPath();
+    for (let i = 0; i <= 240; i++) { const q = 4 * i / 240, S = (1 + q * q) / (1 - x + q * q); i ? ctx.lineTo(A.X(q), A.Y(lg(S))) : ctx.moveTo(A.X(q), A.Y(lg(S))); }
+    ctx.stroke();
+    oS0.textContent = S0 < 100 ? S0.toFixed(1) : S0.toFixed(0);
+    oXi.textContent = xi.toFixed(1);
+    oK.textContent = S0.toFixed(1);
+    ozNote.textContent = x < 0.5 ? "Lejos del punto crítico S(k) casi no cambia con k: las correlaciones son de uno o dos diámetros."
+      : x < 0.95 ? "S(0) crece y aparece un pico angosto en k pequeño: las correlaciones se extienden varias veces el alcance de c(r)."
+      : "Cerca de n c̃(0) = 1 el pico se vuelve muy angosto y alto. Es la opalescencia crítica: ξ llega a la longitud de onda de la luz.";
+  }
+  xc.addEventListener("input", drawOZ);
+
+  /* ---------------- Quiz ---------------- */
+  Curso.quiz(document.getElementById("quiz"), document.getElementById("score"), document.getElementById("resetQuiz"), [
+    {
+      q: "¿Qué indica B₂ < 0 a una temperatura dada?",
+      opts: [
+        "Que domina la repulsión y la presión supera la del gas ideal.",
+        "Que domina la atracción y la presión es menor que la del gas ideal.",
+        "Que el gas está en su temperatura crítica.",
+        "Que el potencial no tiene parte repulsiva."
+      ],
+      a: 1,
+      why: "A temperatura baja las partículas pasan más tiempo a la distancia del pozo atractivo, la función de Mayer integra a un valor positivo grande y B₂ resulta negativo. La temperatura de Boyle es donde B₂ cambia de signo.",
+      src: "Caltech Physics 127b, lectura 2 · Arovas, notas de termodinámica y mecánica estadística"
+    },
+    {
+      q: "¿Por qué la ecuación de Ornstein-Zernike no basta para calcular g(r)?",
+      opts: [
+        "Porque solo vale para esferas duras.",
+        "Porque contiene dos funciones desconocidas, h(r) y c(r), y solo una ecuación.",
+        "Porque exige conocer la temperatura crítica.",
+        "Porque su transformada de Fourier no existe."
+      ],
+      a: 1,
+      why: "La ecuación define c(r) a partir de h(r). Hace falta un cierre, una segunda relación entre ambas que depende del potencial, como Percus-Yevick o la cadena hiperreticulada.",
+      src: "The Ornstein-Zernike equation: three distinct approaches (SciELO)"
+    },
+    {
+      q: "Percus-Yevick resuelve exactamente las esferas duras. ¿Qué limitación tiene su ecuación de estado?",
+      opts: [
+        "Predice presiones negativas a cualquier densidad.",
+        "Las vías del virial y de la compresibilidad dan presiones distintas desde B₄.",
+        "No reproduce el segundo coeficiente del virial.",
+        "Solo vale en dos dimensiones."
+      ],
+      a: 1,
+      why: "Las dos vías coinciden en B₂ y B₃ pero difieren desde el orden η³ (16 contra 19). Esa inconsistencia termodinámica es el precio de la aproximación, y Carnahan-Starling la corrige con un promedio empírico que da 18.",
+      src: "Playing with Marbles, tesis de la Universidad de Extremadura"
+    }
+  ]);
+
+  /* ---------------- First frames ---------------- */
+  drawB2(); drawOZ(); resetHS();
+  requestAnimationFrame(loopHS);
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawB2(); drawOZ(); drawHS(); }, 200); });
+})();
+</script>
