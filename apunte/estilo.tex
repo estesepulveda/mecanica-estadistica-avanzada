@@ -66,6 +66,8 @@
 \usepackage{fancyhdr}
 \usepackage{graphicx}
 \usepackage[colorlinks=true, linkcolor=azul400, urlcolor=azul400, citecolor=amarillo700]{hyperref}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
 
 % Tablas: cabecera azul con texto claro
 \arrayrulecolor{azul500}
@@ -86,9 +88,9 @@
 \titleformat{\chapter}[block]{}{}{0pt}{\bandacapitulo{CAPÍTULO \thechapter}}
 \titleformat{name=\chapter,numberless}[block]{}{}{0pt}{\bandacapitulo{}}
 \titlespacing*{\chapter}{0pt}{3.6cm}{0pt}
-\titleformat{\section}{\poppinssemi\fontsize{16}{20}\selectfont\color{azul500}}{\cuadrito\hspace{0.5em}\textcolor{amarillo700}{\thesection}}{0.6em}{}
+\titleformat{\section}{\poppinssemi\fontsize{16}{20}\selectfont\color{azul500}\hyphenchar\font=-1\raggedright}{\cuadrito\hspace{0.5em}\textcolor{amarillo700}{\thesection}}{0.6em}{}
 \titleformat{name=\section,numberless}{\poppinssemi\fontsize{16}{20}\selectfont\color{azul500}}{}{0pt}{\cuadrito\hspace{0.5em}}
-\titleformat{\subsection}{\poppinssemi\fontsize{12.5}{16}\selectfont\color{azul400}}{\thesubsection}{0.6em}{}
+\titleformat{\subsection}{\poppinssemi\fontsize{12.5}{16}\selectfont\color{azul400}\hyphenchar\font=-1\raggedright}{\thesubsection}{0.6em}{}
 \titleformat{name=\subsection,numberless}{\poppinssemi\fontsize{12.5}{16}\selectfont\color{azul400}}{}{0pt}{}
 \titlespacing*{\section}{0pt}{1.8em}{0.5em}
 \titlespacing*{\subsection}{0pt}{1.3em}{0.3em}

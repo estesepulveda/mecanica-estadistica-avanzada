@@ -1,0 +1,267 @@
+\chapter{Gases reales clásicos}
+\label{cap:gases-clasicos}
+
+\begin{enestecapitulo}
+  \item Escribir la función de partición de un gas con interacciones entre partículas
+  \item Obtener el desarrollo del virial y calcular el segundo coeficiente $B_2$
+  \item Conectar el virial con la ecuación de van der Waals
+  \item Describir la estructura de un fluido con la función de distribución radial
+  \item Deducir la ecuación de Ornstein-Zernike y la función de correlación directa
+  \item Resolver el problema con los cierres de Percus-Yevick y de cadena hiperreticulada
+\end{enestecapitulo}
+
+El gas ideal de los capítulos anteriores ignora que las moléculas se repelen cuando se acercan y se atraen a distancias moderadas. Esa simplificación funciona a baja densidad, pero no puede producir un líquido ni explicar por qué el vapor de agua se condensa. Para describir un fluido real necesitamos incluir las interacciones, y eso cambia la naturaleza del problema. La función de partición deja de factorizarse en una partícula, y no existe una solución exacta salvo en casos particulares.
+
+En este capítulo seguimos dos caminos que se complementan. El primero parte del gas diluido y corrige el gas ideal con una serie en la densidad, el desarrollo del virial. El segundo describe directamente la estructura del fluido a cualquier densidad con funciones de correlación, cuya ecuación central es la de Ornstein-Zernike. Ese resultado ya apareció en el capítulo~\ref{cap:ising} como la forma de la correlación crítica, y aquí lo deducimos para un fluido.
+
+% ------------------------------------------------------------------
+\section{Cuando el gas ideal no alcanza}
+
+Las moléculas de un gas simple, como el argón, interactúan mediante un \emph{potencial de pares} $u(r)$ que depende solo de la distancia entre dos de ellas. A distancias cortas $u$ es fuertemente repulsivo, porque las nubes electrónicas se solapan, y a distancias intermedias es débilmente atractivo. El modelo más usado es el de Lennard-Jones,
+\begin{equation}
+  u(r) = 4\varepsilon\left[\left(\frac{\sigma}{r}\right)^{12} - \left(\frac{\sigma}{r}\right)^{6}\right],
+  \label{eq:lj}
+\end{equation}
+donde $\sigma$ es el diámetro efectivo de la molécula y $\varepsilon$ la profundidad del pozo atractivo. Para entender qué contribuye cada parte conviene también usar dos versiones simplificadas, las \emph{esferas duras}, que solo repelen, y el \emph{pozo cuadrado}, que agrega a las esferas duras un pozo atractivo de profundidad $\varepsilon$ y alcance $\lambda\sigma$. La Figura~\ref{fig:potenciales} las muestra.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.82\textwidth, height=5.8cm, xlabel={$r/\sigma$}, ylabel={$u/\varepsilon$},
+  xmin=0.8, xmax=2.6, ymin=-1.6, ymax=2.2, axis lines=left, axis line style={azul500},
+  legend style={draw=none, fill=white, font=\small, at={(0.98,0.97)}, anchor=north east}]
+  \addplot[azul500, very thick, domain=0.93:2.6, samples=200] {4*((1/x)^12-(1/x)^6)};
+  \addlegendentry{Lennard-Jones}
+  \addplot[amarillo500, very thick, const plot] coordinates {(1,2.2) (1,-1) (1.5,-1) (1.5,0) (2.6,0)};
+  \addlegendentry{pozo cuadrado, $\lambda = 1.5$}
+  \addplot[rojo500, very thick, dashed, const plot] coordinates {(1,2.2) (1,0) (2.6,0)};
+  \addlegendentry{esferas duras}
+\end{axis}
+\end{tikzpicture}
+\caption{Tres modelos de interacción de pares. En Lennard-Jones el mínimo, de profundidad $\varepsilon$, está en $r = 2^{1/6}\sigma$. Las esferas duras y el pozo cuadrado reemplazan el núcleo repulsivo por una pared infinita en $r = \sigma$.}
+\label{fig:potenciales}
+\end{figure}
+
+Si la energía total es la suma de la energía cinética y de los potenciales de todos los pares, la función de partición canónica de $N$ partículas es
+\begin{equation}
+  Z_N = \frac{1}{N!\,\Lambda^{3N}}\,Q_N, \qquad Q_N = \int \dd^3 r_1\cdots\dd^3 r_N\; \exp\!\Big[-\beta\sum_{i<j} u(r_{ij})\Big],
+  \label{eq:configuracional}
+\end{equation}
+donde $\Lambda$ es la longitud de onda térmica del capítulo~\ref{cap:fundamentos}, $r_{ij}$ es la distancia entre las partículas $i$ y $j$, y $Q_N$ se llama \emph{integral configuracional}. La parte cinética, integrada sobre los momentos, da el mismo factor $\Lambda^{-3N}$ del gas ideal. Toda la diferencia con el gas ideal está en $Q_N$, que para $u = 0$ vale $V^N$ y reproduce la ecuación~\eqref{eq:gas-ideal}.
+
+% ------------------------------------------------------------------
+\section{El desarrollo del virial}
+
+A baja densidad las partículas se encuentran de a pares con mucha más frecuencia que de a tres, y las colisiones triples son aún más raras. Esa observación sugiere corregir la ecuación de estado del gas ideal con una serie en potencias de la densidad $n = N/V$~\cite{arovas},
+\begin{equation}
+  \frac{P}{n\kB T} = 1 + B_2(T)\,n + B_3(T)\,n^2 + B_4(T)\,n^3 + \cdots
+  \label{eq:virial}
+\end{equation}
+Los \emph{coeficientes del virial} $B_k(T)$ dependen de la temperatura y del potencial, y el término $B_k$ recoge los efectos de grupos de $k$ partículas interactuando a la vez. El segundo coeficiente $B_2$ es el que domina a baja densidad y el que se mide con mayor facilidad.
+
+El signo de $B_2$ resume la competencia entre repulsión y atracción. A temperatura baja la atracción manda, porque las partículas pasan más tiempo cerca de la distancia del pozo, y $B_2 < 0$, de modo que la presión resulta menor que la del gas ideal. A temperatura alta, la energía cinética supera a la profundidad del pozo y solo cuenta el volumen excluido por la repulsión, que da $B_2 > 0$. La temperatura donde $B_2$ cambia de signo se llama \emph{temperatura de Boyle}. Ahí los efectos de atracción y de repulsión se compensan a primer orden y el gas se comporta como ideal en un intervalo de densidades.
+
+\begin{recuerda}
+El desarrollo del virial es una serie en la densidad con coeficientes que dependen solo de $T$ y del potencial $u(r)$. Cada coeficiente se calcula a partir de integrales sobre pocas partículas, y esas integrales sí se pueden hacer. Por eso el virial es la corrección sistemática estándar del gas ideal.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Calcular $B_2$: la función de Mayer}
+
+Para calcular $B_2$ conviene reescribir el factor de Boltzmann de~\eqref{eq:configuracional}. A distancias grandes $u \to 0$ y $e^{-\beta u} \to 1$, lo que hace divergente cualquier expansión directa de $Q_N$ en potencias de $u$. Mayer introdujo en su lugar la función
+\begin{equation}
+  f(r) = e^{-\beta u(r)} - 1,
+  \label{eq:mayer}
+\end{equation}
+que se anula a distancias grandes y vale $-1$ donde $u \to +\infty$. Con ella, $e^{-\beta\sum u} = \prod_{i<j}(1 + f_{ij})$, y al multiplicar esos factores aparece una suma de términos ordenados por el número de pares que interactúan.
+
+\begin{tecnico}
+Si conservamos solo los términos con un par interactuando, $Q_N \approx V^N + \binom N2 V^{N-2}\!\int\!\dd^3r_1\,\dd^3r_2\,f(r_{12}) = V^N\big[1 + \tfrac{N^2}{2V}\!\int\! f(r)\,\dd^3 r\big]$, porque la integral sobre la posición del centro de masa del par da un factor $V$. Entonces $\ln Q_N \approx N\ln V + \tfrac{N^2}{2V}\int f\,\dd^3r$, y la presión $P = \kB T\,\partial\ln Z_N/\partial V$ resulta
+\[
+  \frac{P}{n\kB T} = 1 - \frac n2\int f(r)\,\dd^3 r.
+\]
+Comparando con~\eqref{eq:virial} se lee el segundo coeficiente. Los términos con tres o más pares dan $B_3$ y siguientes. En el ensamble gran canónico, con $z = e^{\beta\mu}/\Lambda^3$, el resultado general es $\beta P = \sum_l b_l z^l$, donde cada $b_l$ es una suma de integrales sobre $l$ partículas conectadas por funciones de Mayer, y se obtiene $B_3 = 4b_2^2 - 2b_3$~\cite{caltech,arovas}.
+\end{tecnico}
+
+El resultado es
+\begin{equation}
+  B_2(T) = -\frac12\int f(r)\,\dd^3 r = -2\pi\int_0^\infty \Big(e^{-\beta u(r)} - 1\Big)\,r^2\,\dd r.
+  \label{eq:b2}
+\end{equation}
+Para las esferas duras, $f = -1$ dentro de $r < \sigma$ y $f = 0$ fuera, así que $B_2 = \tfrac12\cdot\tfrac{4\pi}{3}\sigma^3 = \tfrac{2\pi}{3}\sigma^3$. Es cuatro veces el volumen de una esfera de diámetro $\sigma$, y no depende de la temperatura, porque la repulsión dura no tiene escala de energía.
+
+Para el pozo cuadrado, la integral tiene tres tramos. Dentro de $\sigma$ aporta el volumen excluido, entre $\sigma$ y $\lambda\sigma$ la función de Mayer vale $e^{\beta\varepsilon} - 1$, y fuera no aporta. Resulta
+\begin{equation}
+  B_2(T) = \frac{2\pi}{3}\sigma^3\Big[1 - (\lambda^3 - 1)\big(e^{\beta\varepsilon} - 1\big)\Big].
+  \label{eq:b2-pozo}
+\end{equation}
+La Figura~\ref{fig:b2} la grafica. A alta temperatura $B_2$ tiende al valor de esferas duras, y al bajar la temperatura el término atractivo crece exponencialmente y vuelve negativo a $B_2$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.6cm, xlabel={$\kB T/\varepsilon$}, ylabel={$B_2\big/\tfrac{2\pi}{3}\sigma^3$},
+  xmin=0.5, xmax=8, ymin=-7, ymax=1.5, axis lines=left, axis line style={azul500}, ytick={-6,-4,-2,0,1}]
+  \addplot[azul500, very thick, domain=0.5:8, samples=200] {1-2.375*(exp(1/x)-1)};
+  \draw[amarillo500, thick, dashed] (axis cs:2.846,-7) -- (axis cs:2.846,0);
+  \draw[gris700, thin] (axis cs:0.5,0) -- (axis cs:8,0);
+  \node[font=\small, anchor=south west, text=amarillo700] at (axis cs:2.95,-6.5) {temperatura de Boyle};
+\end{axis}
+\end{tikzpicture}
+\caption{Segundo coeficiente del virial para un pozo cuadrado con $\lambda = 1.5$ según~\eqref{eq:b2-pozo}. El cambio de signo ocurre en $\kB T_B = 2.85\,\varepsilon$.}
+\label{fig:b2}
+\end{figure}
+
+% ------------------------------------------------------------------
+\section{Van der Waals visto desde el virial}
+
+La ecuación de van der Waals, $\big(P + a n^2\big)(1/n - b) = \kB T$ por partícula, nació como un ajuste empírico que añade al gas ideal un volumen excluido $b$ y una atracción media $a$. El desarrollo del virial la reproduce a temperatura alta. Expandiendo para $n$ pequeño se obtiene
+\begin{equation}
+  \frac{P}{n\kB T} = 1 + \Big(b - \frac{a}{\kB T}\Big)\,n + \cdots,
+\end{equation}
+que coincide con~\eqref{eq:virial} si $B_2 = b - a/\kB T$. Esa forma sale de~\eqref{eq:b2} cuando $\kB T \gg \varepsilon$, porque entonces $e^{-\beta u} - 1 \approx -\beta u$ fuera del núcleo. Identificamos $b = 2\pi\sigma^3/3$, el volumen excluido de las esferas duras, y $a = -2\pi\int_\sigma^\infty u(r)\,r^2\,\dd r$, la integral del potencial atractivo. La ecuación de van der Waals es entonces una aproximación de campo medio al virial. Su virtud es que, con una forma tan simple, predice una transición líquido-gas con un punto crítico. Su límite es que comparte los exponentes de Landau del capítulo~\ref{cap:transiciones}.
+
+% ------------------------------------------------------------------
+\section{Estructura del fluido: la función de distribución radial}
+
+El virial funciona mientras $n$ sea pequeño. A densidades de líquido necesitamos describir directamente cómo se ordenan las moléculas. La herramienta es la \emph{función de distribución radial} $g(r)$, definida de modo que $n\,g(r)\,\dd^3 r$ sea el número medio de partículas en el elemento de volumen $\dd^3 r$ a distancia $r$ de otra partícula tomada como origen. Sin correlaciones $g = 1$, y las desviaciones $h(r) = g(r) - 1$ miden cuánto se aparta el fluido de un gas ideal.
+
+Para esferas duras, $g(r) = 0$ si $r < \sigma$, porque las partículas no se solapan. Justo en $r = \sigma^+$ hay un máximo, que corresponde a la primera capa de vecinos en contacto. A distancias mayores, $g$ oscila con amplitud decreciente alrededor de $1$, lo que refleja capas sucesivas de vecinos, y converge a $1$ cuando $r \to\infty$. A densidad baja, $g(r) \to e^{-\beta u(r)}$, y al reemplazar esa forma en las fórmulas de más abajo se recupera~\eqref{eq:b2}.
+
+La función $g(r)$ también se mide. La dispersión de rayos X o de neutrones por un fluido es proporcional al \emph{factor de estructura}
+\begin{equation}
+  S(k) = 1 + n\int h(r)\,e^{-i\mathbf k\cdot\mathbf r}\,\dd^3 r,
+  \label{eq:sk}
+\end{equation}
+que es la transformada de Fourier de $h$ más una constante. Los picos de $S(k)$ corresponden a las distancias características entre vecinos.
+
+Conociendo $g(r)$ se pueden calcular las propiedades termodinámicas por tres vías. La ecuación de la energía da la energía media por partícula,
+\begin{equation}
+  \frac{E}{N} = \tfrac32\kB T + 2\pi n\int_0^\infty u(r)\,g(r)\,r^2\,\dd r.
+\end{equation}
+La ecuación de la presión, que sale del teorema del virial de Clausius, da
+\begin{equation}
+  \frac{P}{n\kB T} = 1 - \frac{2\pi n}{3\kB T}\int_0^\infty u'(r)\,g(r)\,r^3\,\dd r,
+  \label{eq:virial-presion}
+\end{equation}
+y la ecuación de la compresibilidad relaciona la compresibilidad isotérmica con las correlaciones de largo alcance,
+\begin{equation}
+  \kB T\left(\frac{\partial n}{\partial P}\right)_T = 1 + n\int h(r)\,\dd^3 r = S(0).
+  \label{eq:compresibilidad}
+\end{equation}
+La última dice que un fluido de compresibilidad alta tiene un $S(0)$ grande, es decir, correlaciones que se extienden mucho. Cerca del punto crítico $S(0)$ diverge, y esa divergencia es la opalescencia crítica descrita en el capítulo~\ref{cap:transiciones}~\cite{arovas,scielo}.
+
+\begin{consejo}
+En un fluido de esferas duras el potencial salta de cero a infinito en $r = \sigma$, y la integral~\eqref{eq:virial-presion} se reduce a un término de contacto,
+\[
+  \frac{P}{n\kB T} = 1 + 4\eta\,g(\sigma^+), \qquad \eta = \frac{\pi}{6}\,n\sigma^3.
+\]
+La presión queda determinada por el valor de $g$ justo en contacto. La cantidad $\eta$ es la \emph{fracción de empaquetamiento}, la fracción del volumen ocupada por las esferas.
+\end{consejo}
+
+% ------------------------------------------------------------------
+\section{La ecuación de Ornstein-Zernike}
+
+Calcular $g(r)$ para un potencial dado es el problema central de la teoría de líquidos. Ornstein y Zernike propusieron en 1914 separar la correlación total $h(r_{12})$ entre dos partículas, 1 y 2, en dos contribuciones. La primera es una correlación \emph{directa} $c(r_{12})$, que actúa entre 1 y 2 sin intermediarios. La segunda es una correlación \emph{indirecta}, que pasa por una tercera partícula 3 correlacionada con 1 directamente y con 2 por todos los caminos posibles~\cite{scielo,dehesa},
+\begin{equation}
+  h(\mathbf r_{12}) = c(\mathbf r_{12}) + n\int c(\mathbf r_{13})\,h(\mathbf r_{32})\,\dd^3 r_3.
+  \label{eq:oz}
+\end{equation}
+Esta ecuación define $c(r)$, y la hace útil la observación de que $c(r)$ es de alcance corto, parecido al del potencial $u(r)$, mientras que $h(r)$ puede ser de alcance largo.
+
+La integral de~\eqref{eq:oz} es una convolución. Con la transformada de Fourier $\tilde f(\mathbf k) = \int f(\mathbf r)\,e^{-i\mathbf k\cdot\mathbf r}\,\dd^3 r$, una convolución se vuelve un producto, y la ecuación pasa a ser algebraica,
+\begin{equation}
+  \tilde h(k) = \frac{\tilde c(k)}{1 - n\,\tilde c(k)}, \qquad S(k) = 1 + n\tilde h(k) = \frac{1}{1 - n\,\tilde c(k)}.
+  \label{eq:oz-fourier}
+\end{equation}
+La segunda forma sale de~\eqref{eq:sk} y relaciona el factor de estructura medido con la correlación directa.
+
+Cerca del punto crítico $S(0) \to\infty$ por~\eqref{eq:compresibilidad}, y entonces~\eqref{eq:oz-fourier} exige $n\tilde c(0) \to 1$. Como $c(r)$ es de alcance corto, $\tilde c(k)$ es analítica en $k = 0$ y se puede expandir en $k^2$, $\tilde c(k) \approx \tilde c(0) - c_2 k^2$. Reemplazando,
+\begin{equation}
+  S(k) \approx \frac{1}{\big[1 - n\tilde c(0)\big] + n c_2 k^2} = \frac{S(0)}{1 + \xi^2 k^2}, \qquad \xi^2 = n c_2\,S(0).
+  \label{eq:oz-forma}
+\end{equation}
+Es la forma de Ornstein-Zernike del capítulo~\ref{cap:transiciones}, con una longitud de correlación $\xi$ que diverge a medida que $S(0)$ lo hace. La ecuación de Ornstein-Zernike liga así la estructura de un fluido ordinario con la teoría de los fenómenos críticos.
+
+\begin{cuidado}
+La ecuación~\eqref{eq:oz} no se puede resolver sola, porque contiene dos funciones desconocidas, $h(r)$ y $c(r)$, y una sola ecuación. Para cerrar el problema hace falta una segunda relación entre ellas, llamada \emph{cierre}, que depende del potencial $u(r)$. Toda la dificultad de la teoría de líquidos está en elegir un buen cierre.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{Los cierres: Percus-Yevick y cadena hiperreticulada}
+
+Existe un cierre exacto, pero incluye una función que nadie sabe calcular. Con $y(r) = g(r)\,e^{\beta u(r)}$, la \emph{función de cavidad}, se cumple
+\begin{equation}
+  \ln y(r) = h(r) - c(r) + B(r),
+  \label{eq:cierre-exacto}
+\end{equation}
+donde $B(r)$ es la \emph{función puente}, una suma infinita de diagramas que no se puede evaluar en forma cerrada~\cite{dehesa}. Los cierres aproximados difieren en cómo tratan $B$.
+
+La aproximación de \emph{cadena hiperreticulada} (HNC) toma $B(r) = 0$. De~\eqref{eq:cierre-exacto} resulta $g(r) = \exp\!\big[-\beta u(r) + h(r) - c(r)\big]$, y combinada con~\eqref{eq:oz} da una ecuación integral que se resuelve numéricamente. Funciona bien para potenciales blandos y de largo alcance, como los de un plasma, donde el apantallamiento colectivo hace pequeños los diagramas puente.
+
+La aproximación de \emph{Percus-Yevick} (PY) supone que la función de cavidad $y(r)$ varía poco, linealiza el logaritmo, $\ln y \approx y - 1$, y obtiene
+\begin{equation}
+  c(r) = g(r)\,\big[1 - e^{\beta u(r)}\big] = y(r)\,f(r).
+  \label{eq:py}
+\end{equation}
+Para esferas duras, $f(r) = 0$ fuera de $\sigma$, así que $c(r) = 0$ para $r > \sigma$, y $g(r) = 0$ para $r < \sigma$. Con esas condiciones de borde Wertheim y Thiele resolvieron PY en forma analítica en 1963, y la correlación directa dentro de la esfera es un polinomio cúbico en $r/\sigma$ cuyos coeficientes dependen solo de $\eta$~\cite{dehesa}. Es uno de los pocos resultados exactos de la teoría de líquidos.
+
+Con la solución de PY se calcula la ecuación de estado de dos maneras. Usando la ecuación de la presión~\eqref{eq:virial-presion} y usando la de la compresibilidad~\eqref{eq:compresibilidad} se obtiene
+\begin{equation}
+  \left(\frac{P}{n\kB T}\right)_{\text{virial}} = \frac{1 + 2\eta + 3\eta^2}{(1 - \eta)^2}, \qquad
+  \left(\frac{P}{n\kB T}\right)_{\text{comp}} = \frac{1 + \eta + \eta^2}{(1 - \eta)^3}.
+  \label{eq:py-estados}
+\end{equation}
+Las dos fórmulas coinciden en $B_2$ y $B_3$ y difieren desde $B_4$. Esta \emph{inconsistencia termodinámica} es el precio de la aproximación, porque una teoría exacta daría la misma presión por cualquier vía. Carnahan y Starling propusieron una combinación empírica, dos tercios de la de compresibilidad y un tercio de la del virial,
+\begin{equation}
+  \frac{P}{n\kB T} = \frac{1 + \eta + \eta^2 - \eta^3}{(1 - \eta)^3},
+  \label{eq:cs}
+\end{equation}
+que reproduce los resultados de simulaciones numéricas del fluido de esferas duras~\cite{dehesa}. La Figura~\ref{fig:py} compara las tres.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.8cm, xlabel={$\eta$}, ylabel={$P/n\kB T$},
+  xmin=0, xmax=0.45, ymin=1, ymax=9, axis lines=left, axis line style={azul500},
+  legend style={draw=none, fill=white, font=\small, at={(0.03,0.97)}, anchor=north west}]
+  \addplot[rojo500, very thick, dashed, domain=0:0.45, samples=100] {(1+2*x+3*x^2)/(1-x)^2};
+  \addlegendentry{PY, virial}
+  \addplot[amarillo500, very thick, densely dotted, domain=0:0.45, samples=100] {(1+x+x^2)/(1-x)^3};
+  \addlegendentry{PY, compresibilidad}
+  \addplot[azul500, very thick, domain=0:0.45, samples=100] {(1+x+x^2-x^3)/(1-x)^3};
+  \addlegendentry{Carnahan-Starling}
+\end{axis}
+\end{tikzpicture}
+\caption{Ecuación de estado del fluido de esferas duras. Las dos vías de Percus-Yevick se separan al crecer $\eta$, y la de Carnahan-Starling queda entre ambas.}
+\label{fig:py}
+\end{figure}
+
+% ------------------------------------------------------------------
+\section{Problemas para practicar}
+
+\problema Calcula $B_2$ para esferas duras de diámetro $\sigma$ con~\eqref{eq:b2} y exprésalo en términos del volumen de una esfera, $v_0 = \pi\sigma^3/6$.
+
+\problema Deduce~\eqref{eq:b2-pozo} para el pozo cuadrado y calcula la temperatura de Boyle para $\lambda = 1.5$.
+
+\problema A alta temperatura, aproxima $e^{-\beta u} - 1 \approx -\beta u$ fuera de $\sigma$ en~\eqref{eq:b2} y muestra que $B_2 = b - a/\kB T$ con $b = 2\pi\sigma^3/3$.
+
+\problema Con~\eqref{eq:oz-fourier}, calcula $n\tilde c(0)$ para un fluido con $S(0) = 10$. ¿Qué pasa con $S(0)$ cuando $n\tilde c(0)\to 1$?
+
+\problema Expande en serie de $\eta$ las ecuaciones de estado~\eqref{eq:py-estados} y~\eqref{eq:cs} hasta orden $\eta^3$ y compara los coeficientes. Compáralos con $B_2 = 4v_0$ y $B_3 = 10\,v_0^2$ del fluido de esferas duras.
+
+\problema Con $\eta = 0.3$, calcula la presión con~\eqref{eq:cs} y el valor de contacto $g(\sigma^+)$ que implica la relación del Consejo.
+
+\subsection*{Respuestas}
+
+\resp{4.1} $f = -1$ en $r < \sigma$, así que $B_2 = \tfrac12\cdot\tfrac{4\pi}{3}\sigma^3 = \tfrac{2\pi}{3}\sigma^3 = 4v_0$.
+
+\resp{4.2} Con $f = -1$ en $r < \sigma$, $f = e^{\beta\varepsilon} - 1$ entre $\sigma$ y $\lambda\sigma$ y $f = 0$ fuera, $B_2 = -2\pi\big[-\sigma^3/3 + (e^{\beta\varepsilon} - 1)(\lambda^3 - 1)\sigma^3/3\big]$, que ordenado es~\eqref{eq:b2-pozo}. De $B_2 = 0$ sale $e^{\varepsilon/\kB T_B} = \lambda^3/(\lambda^3 - 1)$, y para $\lambda = 1.5$, $\kB T_B = \varepsilon/\ln(3.375/2.375) \approx 2.85\,\varepsilon$.
+
+\resp{4.3} Con $-\beta u$, $B_2 = 2\pi\int_0^\sigma r^2\,\dd r + 2\pi\beta\int_\sigma^\infty u\,r^2\,\dd r = \tfrac{2\pi}{3}\sigma^3 - a/\kB T$, con $a = -2\pi\int_\sigma^\infty u\,r^2\,\dd r$.
+
+\resp{4.4} De $S(0) = 1/[1 - n\tilde c(0)] = 10$ sale $n\tilde c(0) = 0.9$. Cuando $n\tilde c(0)\to 1$, $S(0)\to\infty$, que es la divergencia de la compresibilidad en el punto crítico.
+
+\resp{4.5} PY virial, $1 + 4\eta + 10\eta^2 + 16\eta^3$. PY compresibilidad, $1 + 4\eta + 10\eta^2 + 19\eta^3$. Carnahan-Starling, $1 + 4\eta + 10\eta^2 + 18\eta^3$. Todas coinciden con $B_2 n = 4\eta$ y $B_3 n^2 = 10\eta^2$ y se separan en el orden $\eta^3$. La de Carnahan-Starling queda en el promedio $\tfrac23\cdot 19 + \tfrac13\cdot 16 = 18$.
+
+\resp{4.6} Con $\eta = 0.3$, $P/n\kB T = 1.363/0.343 \approx 3.97$ y $g(\sigma^+) = (3.97 - 1)/(4\times0.3) \approx 2.48$.
