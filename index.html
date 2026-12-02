@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mecánica estadística avanzada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="shared/curso.css">
+<style>
+  .home-hero { background: var(--obsidian); color: var(--on-dark); padding-block: clamp(72px, 12vw, 160px) clamp(48px, 7vw, 96px); }
+  .home-hero h1 { font-size: clamp(56px, 11vw, 150px); line-height: .82; font-weight: 400; letter-spacing: -0.04em; margin-left: -0.04em; }
+  .home-hero p { font-size: clamp(20px, 2.4vw, 28px); font-weight: 300; line-height: 1.3; color: var(--on-dark-muted); max-width: 34ch; margin-top: 28px; }
+  .home-hero .pillrow { margin-top: 36px; }
+  .mods a { grid-template-columns: minmax(0,1fr) auto; }
+  .mods small { display: block; color: var(--felt); font-size: 15px; margin-top: 2px; }
+  .soon { color: var(--ash); }
+  .soon:hover { opacity: 1; }
+</style>
+</head>
+<body>
+<header class="home-hero dark">
+  <div class="wrap">
+    <h1>Mecánica<br>estadística</h1>
+    <p>Páginas interactivas y apunte del curso de posgrado.</p>
+    <div class="pillrow">
+      <a class="pill" href="apunte/Mecanica-estadistica-desde-cero.pdf">Descargar el apunte en PDF</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><h2>Módulos interactivos</h2>
+        <p>Cada módulo tiene simulaciones, ideas clave y preguntas rápidas. Los capítulos del apunte siguen el mismo orden.</p></div>
+      <div class="sources mods">
+        <a href="modulo1-basicos.html"><div>1 · Conceptos básicos y fundamentos<small>Microestados, entropía, factor de Boltzmann, ensambles, fermiones y bosones</small></div><span>Abrir</span></a>
+        <a href="modulo2-transiciones.html"><div>2 · Transiciones de fase y Ginzburg-Landau<small>Energía libre de Landau, histéresis, clasificación de Ehrenfest, paredes de dominio</small></div><span>Abrir</span></a>
+        <a href="modulo3-ising.html"><div>3 · Fenómenos críticos, Ising y renormalización<small>Monte Carlo en vivo, bloques de Kadanoff, decimación en 1D, exponentes de Onsager</small></div><span>Abrir</span></a>
+        <a class="soon" href="#" aria-disabled="true" tabindex="-1"><div>4 · Gases reales clásicos<small>En preparación</small></div><span>Pronto</span></a>
+        <a class="soon" href="#" aria-disabled="true" tabindex="-1"><div>5 · Gases reales cuánticos<small>En preparación</small></div><span>Pronto</span></a>
+        <a class="soon" href="#" aria-disabled="true" tabindex="-1"><div>6 · Dinámica y correlaciones temporales<small>En preparación</small></div><span>Pronto</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

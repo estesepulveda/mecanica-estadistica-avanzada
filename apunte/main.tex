@@ -1,0 +1,103 @@
+% Apunte: Mecánica Estadística Avanzada desde cero
+% Compilar con: tectonic main.tex
+\documentclass[11pt,openany,oneside]{book}
+\input{estilo}
+
+\begin{document}
+
+% ---------- Portada ----------
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[azul800] (current page.south west) rectangle (current page.north east);
+    % Red de espines estilizada: cuadros azules con algunos amarillos
+    \pgfmathsetseed{31}
+    \foreach \i in {0,...,13} {\foreach \j in {0,...,8} {
+      \pgfmathsetmacro{\r}{rnd}
+      \ifdim \r pt < 0.10pt \fill[amarillo500] ([xshift=\i*1.5cm, yshift=-\j*1.5cm-0.4cm]current page.north west) rectangle ++(1.3cm,-1.3cm);
+      \else \ifdim \r pt < 0.55pt \fill[azul600] ([xshift=\i*1.5cm, yshift=-\j*1.5cm-0.4cm]current page.north west) rectangle ++(1.3cm,-1.3cm);
+      \else \fill[azul700] ([xshift=\i*1.5cm, yshift=-\j*1.5cm-0.4cm]current page.north west) rectangle ++(1.3cm,-1.3cm); \fi\fi}}
+    \fill[azul800, opacity=0.35] (current page.north west) rectangle ([yshift=-14cm]current page.north east);
+    \fill[amarillo500] ([xshift=2.6cm,yshift=-15.6cm]current page.north west) rectangle ++(2.4cm,-0.2cm);
+    \node[anchor=north west, inner sep=0pt, text width=16cm, align=left]
+      at ([xshift=2.6cm,yshift=-16.4cm]current page.north west)
+      {{\poppinsbold\fontsize{46}{50}\selectfont\spaceskip=0.3em\relax\textcolor{white}{Mecánica\\estadística}}};
+    \node[anchor=north west, inner sep=0pt, text width=16cm, align=left]
+      at ([xshift=2.6cm,yshift=-20.6cm]current page.north west)
+      {{\poppinsmedio\fontsize{17}{22}\selectfont\textcolor{gris100}{Un apunte para aprenderla desde cero}}};
+    \node[anchor=south west, inner sep=0pt, text width=16cm, align=left]
+      at ([xshift=2.6cm,yshift=2.4cm]current page.south west)
+      {{\poppinssemi\textcolor{gris50}{Mecánica Estadística Avanzada}}\\[3pt]{\textcolor{azul100}{Postgrado · Universidad de Concepción}}};
+  \end{tikzpicture}
+\end{titlepage}
+
+\frontmatter
+\hypersetup{pageanchor=true}
+\tableofcontents
+
+\chapter*{Antes de empezar}
+\addcontentsline{toc}{chapter}{Antes de empezar}
+\markboth{Antes de empezar}{Antes de empezar}
+
+Este apunte acompaña el curso Mecánica Estadística Avanzada y está escrito para quien llega al tema sin haberlo visto antes, o lo vio hace años y lo recuerda como una lista de fórmulas. Partimos de cero en cada idea, pero llegamos hasta donde llega un curso de posgrado: transiciones de fase, fenómenos críticos, gases reales clásicos y cuánticos, y funciones de correlación dependientes del tiempo.
+
+El apunte se puede leer de corrido o por partes. Cada capítulo corresponde a un módulo del curso y tiene su página interactiva, con simulaciones que conviene abrir mientras se lee.
+
+\section*{Lo que suponemos que sabes}
+
+Suponemos que manejas cálculo en varias variables, que sabes resolver ecuaciones diferenciales sencillas y que viste termodinámica y mecánica cuántica a nivel de pregrado. No suponemos que hayas visto mecánica estadística. Cuando un capítulo necesita una herramienta matemática menos común, como una integral gaussiana o la aproximación de Stirling, la presentamos en el momento en que hace falta.
+
+\section*{Convenciones}
+
+Los términos nuevos aparecen en \emph{cursiva} la primera vez, seguidos de su definición. Usamos $\kB$ para la constante de Boltzmann y $\beta = 1/\kB T$ para la temperatura inversa. Los promedios térmicos se escriben $\avg{A}$. Las referencias a la bibliografía van entre corchetes, por ejemplo~\cite{tong}.
+
+\section*{Íconos de este apunte}
+
+\begin{recuerda}
+Marca una idea que conviene tener a mano siempre: una ley, una definición o una ecuación que vuelve a aparecer en los capítulos siguientes.
+\end{recuerda}
+
+\begin{consejo}
+Señala un atajo práctico, por lo general para resolver problemas o para revisar si un resultado tiene sentido.
+\end{consejo}
+
+\begin{tecnico}
+Contiene una derivación más completa o un detalle fino. Puedes saltarlo en la primera lectura sin perder el hilo.
+\end{tecnico}
+
+\begin{cuidado}
+Advierte sobre un error conceptual o de cálculo que aparece seguido, incluso entre estudiantes avanzados.
+\end{cuidado}
+
+\mainmatter
+
+\parte{Las bases: contar, pesar y promediar}{Aquí construimos todo lo que usa el resto del curso. Partimos contando microestados, de ahí sale la entropía, de la entropía sale la temperatura, y de un sistema pequeño en contacto con un baño sale el factor de Boltzmann. Con esas piezas calculamos cualquier propiedad termodinámica de un sistema en equilibrio.}
+
+\include{capitulos/cap01-fundamentos}
+
+\parte{Transiciones de fase y fenómenos críticos}{Aquí estudiamos qué pasa cuando la materia cambia de estado. Empezamos con la teoría de Landau, que describe una transición con una energía libre escrita a partir de la simetría, y vemos por qué sus predicciones fallan cerca del punto crítico. Corregir esa falla requiere tratar las fluctuaciones a todas las escalas, y esa es la tarea del modelo de Ising y del grupo de renormalización.}
+
+\include{capitulos/cap02-transiciones}
+\include{capitulos/cap03-ising}
+
+\backmatter
+\begin{thebibliography}{9}
+\bibitem{tong} D.~Tong, \emph{Statistical Physics}, apuntes de curso, University of Cambridge. \url{http://www.damtp.cam.ac.uk/user/tong/statphys/sp.pdf}
+\bibitem{utrecht} \emph{Advanced Statistical Physics 2024}, apuntes de curso, Universiteit Utrecht. \url{https://webspace.science.uu.nl/~graaf156/doc/notes_asm_2024.pdf}
+\bibitem{arovas} D.~Arovas, \emph{Lecture Notes on Thermodynamics and Statistical Mechanics}, University of California, San Diego. \url{https://scalettar.physics.ucdavis.edu/p219a/ArovasStatMechnotes.pdf}
+\bibitem{cambridge} \emph{Statistical Physics}, apuntes de curso, DAMTP, University of Cambridge. \url{https://www.damtp.cam.ac.uk/user/us248/Lectures/Notes/statphys.pdf}
+\bibitem{bruus} H.~Bruus y K.~Flensberg, \emph{Many-Body Quantum Theory in Condensed Matter Physics} (Oxford University Press, 2004).
+\bibitem{tcm} \emph{Phase Transitions and Collective Phenomena}, apuntes de curso, TCM Group, University of Cambridge. \url{https://www.tcm.phy.cam.ac.uk/~achc2/phase/notes.pdf}
+\bibitem{ssb} A.~J.~Beekman, L.~Rademaker y J.~van Wezel, \emph{An introduction to spontaneous symmetry breaking}, SciPost Phys.\ Lect.\ Notes 11 (2019). arXiv:1909.01820.
+\bibitem{zhou} K.~Zhou, \emph{Statistical Field Theory}, apuntes. \url{https://knzhou.github.io/notes/sft.pdf}
+\bibitem{cugliandolo} L.~F.~Cugliandolo, \emph{Out of equilibrium dynamics of complex systems}, apuntes de la Boulder School for Condensed Matter and Materials Physics. \url{https://boulderschool.yale.edu/sites/default/files/files/Notes-dynamics-Leticia.pdf}
+\bibitem{ubc} \emph{Critical Phenomena and the Renormalization Group}, proyecto de curso PHYS 502, University of British Columbia. \url{https://phas.ubc.ca/~berciu/TEACHING/PHYS502/PROJECTS/20-RG-PS2.pdf}
+\bibitem{mcgreevy} J.~McGreevy, \emph{Physics 217: The Renormalization Group}, apuntes de curso, University of California, San Diego (2018). \url{https://mcgreevy.physics.ucsd.edu/f18/2018F-217-lectures.pdf}
+\bibitem{tongsft} D.~Tong, \emph{Statistical Field Theory}, apuntes de curso, University of Cambridge. \url{http://www.damtp.cam.ac.uk/user/tong/sft/sft.pdf}
+\bibitem{colorado} L.~Radzihovsky, \emph{Physics 7240: Advanced Statistical Mechanics}, lección 5, University of Colorado Boulder. \url{https://www.colorado.edu/faculty/leo-radzihovsky/media/28}
+\bibitem{delamotte} B.~Delamotte, \emph{An introduction to the nonperturbative renormalization group}, arXiv:cond-mat/0702365.
+\bibitem{cugliandolo2017} L.~F.~Cugliandolo, \emph{Advanced Statistical Physics: Phase Transitions}, apuntes de curso, LPTHE. \url{https://www.lpthe.jussieu.fr/~leticia/TEACHING/Master2017/intro-phase-transitions.pdf}
+\end{thebibliography}
+
+\end{document}

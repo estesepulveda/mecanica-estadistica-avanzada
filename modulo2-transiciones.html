@@ -1,0 +1,523 @@
+<meta charset="utf-8">
+<title>Transiciones y Landau</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="shared/curso.css">
+<style>
+/* Page-specific figure sizes. */
+.land { width: 100%; height: 340px; display: block; }
+.phase { width: 100%; height: 300px; display: block; }
+.ehr-grid { display: grid; gap: 28px; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .ehr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ehr { width: 100%; height: 220px; display: block; }
+.wall { width: 100%; height: 320px; display: block; }
+.check { font-size: 15px; color: var(--felt); }
+</style>
+<script src="shared/curso.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+
+<header class="hero" id="inicio">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <div class="topbar">
+      <span>Mecánica Estadística Avanzada · Módulo 2 de 6</span>
+      <nav aria-label="Secciones">
+        <a href="#landau">Landau</a>
+        <a href="#ehrenfest">Clasificación</a>
+        <a href="#pared">Paredes</a>
+        <a href="#ideas">Ideas</a>
+        <a href="#exponentes">Exponentes</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+    </div>
+    <div>
+      <h1>Landau</h1>
+      <div class="hero-lede">
+        <p>Simetría, parámetro de orden y fluctuaciones</p>
+        <small>Fondo: dinámica de Ginzburg-Landau en vivo, \(\partial_t\phi = \nabla^2\phi + \phi - \phi^3\), partiendo de ruido. El color sigue el signo de \(\phi\).</small>
+      </div>
+      <div class="hero-meta dark">
+        <a class="pill" href="#landau">Empezar</a>
+        <button class="pill" id="heroToggle" type="button" aria-pressed="false">Pausar fondo</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Landau -->
+  <section id="landau">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Deforma la energía libre de Landau</h2>
+        <p>Cerca de la transición, la energía libre se expande en potencias del parámetro de orden \(\phi\), con solo los términos que permite la simetría \(\phi \to -\phi\). El sistema se sienta en el mínimo global. Con \(\phi^4\) positivo el mínimo se abre de a poco: transición continua. Con \(\phi^4\) negativo y \(\phi^6\) positivo aparece un segundo mínimo que gana de golpe: transición de primer orden.</p>
+      </div>
+
+      <div class="control" style="margin-bottom:32px">
+        <span class="label" id="typeLabel">Tipo de transición</span>
+        <div class="pillrow" role="group" aria-labelledby="typeLabel">
+          <button class="pill" type="button" id="type2" aria-pressed="true">Continua · \(\tfrac t2\phi^2 + \tfrac14\phi^4\)</button>
+          <button class="pill" type="button" id="type1" aria-pressed="false">Primer orden · \(\tfrac t2\phi^2 - \tfrac14\phi^4 + \tfrac16\phi^6\)</button>
+        </div>
+      </div>
+
+      <div class="lab">
+        <div class="plot-wrap">
+          <span class="label">Energía libre \(f(\phi) - f(0)\)</span>
+          <canvas class="land" id="land" role="img" aria-label="Energía libre de Landau en función del parámetro de orden, con sus mínimos marcados"></canvas>
+          <div class="legend"><span><i class="dot"></i>mínimo global (equilibrio)</span><span><i class="ring"></i>mínimo local (metaestable)</span></div>
+        </div>
+        <div class="panel">
+          <div class="control">
+            <div class="control-head"><label for="tt">Temperatura reducida \(t\)</label><output id="ttOut" for="tt" class="num">−0.30</output></div>
+            <input type="range" id="tt" min="-1" max="1" step="0.005" value="-0.3">
+            <p class="hint" id="ttHint"></p>
+          </div>
+          <div class="control">
+            <div class="control-head"><label for="hh">Campo conjugado \(h\)</label><output id="hhOut" for="hh" class="num">0.00</output></div>
+            <input type="range" id="hh" min="-0.3" max="0.3" step="0.005" value="0">
+          </div>
+          <div class="pillrow">
+            <button class="pill" type="button" id="track" aria-pressed="false">Seguir el mínimo local</button>
+            <button class="pill" type="button" id="sweepUp">Calentar de −1 a 1</button>
+            <button class="pill" type="button" id="sweepDown">Enfriar de 1 a −1</button>
+          </div>
+          <div class="readouts">
+            <div><b class="num" id="rPhi">0</b><span>\(\phi\) de equilibrio</span></div>
+            <div><b class="num" id="rLoc">—</b><span>\(\phi\) seguido</span></div>
+            <div><b class="num" id="rJump">0</b><span>salto de \(\phi\) en \(t^*\)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plot-wrap" style="margin-top:44px">
+        <span class="label">Parámetro de orden de equilibrio \(\phi(t)\)</span>
+        <canvas class="phase" id="phase" role="img" aria-label="Parámetro de orden de equilibrio en función de t, con la temperatura actual marcada"></canvas>
+        <div class="legend"><span><i></i>equilibrio</span><span><i class="dash"></i>mínimo seguido al barrer t (histéresis)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ehrenfest -->
+  <section id="ehrenfest" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Qué derivada salta</h2>
+        <p>La clasificación de Ehrenfest mira la primera derivada de la energía libre que es discontinua. Los tres gráficos salen del mismo modelo de arriba, con \(F(t) = \min_\phi f\). Como \(\partial F/\partial t = \phi^2/2\), la entropía sigue a \(\phi^2\): si \(\phi\) salta, la entropía salta y aparece calor latente \(L = T_c\,\Delta S\).</p>
+      </div>
+      <div class="ehr-grid">
+        <div class="plot-wrap"><span class="label">\(F(t)\)</span><canvas class="ehr" id="e0" role="img" aria-label="Energía libre en función de t"></canvas></div>
+        <div class="plot-wrap"><span class="label">\(-\partial F/\partial t\) · entropía</span><canvas class="ehr" id="e1" role="img" aria-label="Menos la derivada de F, proporcional a la entropía"></canvas></div>
+        <div class="plot-wrap"><span class="label">\(-\partial^2 F/\partial t^2\) · capacidad calorífica</span><canvas class="ehr" id="e2" role="img" aria-label="Menos la segunda derivada de F, proporcional a la capacidad calorífica"></canvas></div>
+      </div>
+      <p class="block-read" id="ehrRead" aria-live="polite" style="max-width:52ch"></p>
+    </div>
+  </section>
+
+  <!-- Paredes -->
+  <section id="pared" class="dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Ginzburg-Landau: el orden cuesta al doblarse</h2>
+        <p>Si \(\phi\) puede variar en el espacio, el funcional agrega un costo por gradientes, \(\tfrac K2(\nabla\phi)^2\). Entre un dominio con \(+\phi_0\) y otro con \(-\phi_0\) se forma una pared de ancho finito. Al acercarse a \(T_c\), la pared se ensancha como \(|t|^{-1/2}\), el mismo exponente \(\nu = 1/2\) de la longitud de correlación, y cuesta cada vez menos.</p>
+      </div>
+      <div class="lab">
+        <div class="plot-wrap">
+          <span class="label">Perfil \(\phi(x) = \phi_0\tanh(x/w)\) y densidad de energía de la pared</span>
+          <canvas class="wall" id="wall" role="img" aria-label="Perfil del parámetro de orden a través de una pared de dominio, con su densidad de energía"></canvas>
+          <div class="legend"><span><i></i>\(\phi(x)\)</span><span><i class="dash"></i>\(K\,(\mathrm d\phi/\mathrm dx)^2\), escalada</span></div>
+        </div>
+        <div class="panel">
+          <div class="control">
+            <div class="control-head"><label for="tw">Temperatura reducida \(t < 0\)</label><output id="twOut" for="tw" class="num">−0.50</output></div>
+            <input type="range" id="tw" min="-1" max="-0.02" step="0.005" value="-0.5">
+          </div>
+          <div class="readouts">
+            <div><b class="num" id="wPhi">0</b><span>\(\phi_0 = \sqrt{|t|/u}\)</span></div>
+            <div><b class="num" id="wW">0</b><span>\(w = \sqrt{2K/|t|}\)</span></div>
+            <div><b class="num" id="wS">0</b><span>\(\sigma\), tensión</span></div>
+          </div>
+          <p class="hint">Con \(K = u = 1\). La tensión es \(\sigma = \tfrac43 K\phi_0^2/w = \tfrac{2\sqrt2}{3}\sqrt{K|t|}\,\phi_0^2 \propto |t|^{3/2}\).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ideas -->
+  <section id="ideas">
+    <div class="wrap">
+      <div class="sec-head"><h2>Tres ideas para llevarse</h2></div>
+      <div class="ideas">
+        <article class="idea">
+          <h3>Se clasifica por la derivada que salta</h3>
+          <div class="idea-body">
+            <p>En una transición de primer orden la primera derivada de la energía libre (entropía o volumen) es discontinua: hay coexistencia de fases y calor latente. En una continua las primeras derivadas son continuas y lo singular aparece más arriba, en la capacidad calorífica o la susceptibilidad.</p>
+            <div class="eq">\[L = T_c\,\Delta S = -T_c\,\Delta\!\left(\frac{\partial F}{\partial T}\right)\]</div>
+            <p class="src">An Introduction to Spontaneous Symmetry Breaking (arXiv:1909.01820), sec. 2.5 · Advanced Statistical Physics 2024 (Utrecht), sec. 6.6.1</p>
+          </div>
+        </article>
+        <article class="idea">
+          <h3>Landau escribe lo que la simetría permite</h3>
+          <div class="idea-body">
+            <p>Se expande la energía libre en el parámetro de orden y se dejan solo los términos invariantes. El signo del coeficiente cuadrático cambia en \(T_c\). Si el cuártico es negativo, un séxtico positivo estabiliza la expansión y aparece un mínimo secundario que vuelve discontinua la transición.</p>
+            <div class="eq">\[f(T,\phi) = f_0 + \tfrac12 r(T)\,\phi^2 + \tfrac14 u_4\,\phi^4 + \tfrac16 u_6\,\phi^6, \qquad r \propto T - T_c\]</div>
+            <p class="src">An Introduction to Spontaneous Symmetry Breaking (arXiv:1909.01820), sec. 5.2.2 · D. Arovas, sec. 7.6.3</p>
+          </div>
+        </article>
+        <article class="idea">
+          <h3>El campo medio falla bajo cuatro dimensiones</h3>
+          <div class="idea-body">
+            <p>Landau ignora las fluctuaciones. El criterio de Ginzburg compara las fluctuaciones dentro de un volumen \(\xi^d\) con el orden medio en ese volumen. Esa razón crece como \(|t|^{(d-4)/2}\): para \(d < 4\) diverge al acercarse a \(T_c\) y los exponentes de campo medio dejan de valer.</p>
+            <div class="eq">\[\frac{\int_{r<\xi} d^dr\,\langle\delta\phi(\mathbf r)\,\delta\phi(0)\rangle}{\int_{r<\xi} d^dr\,\bar\phi^{\,2}} \sim |t|^{\frac{d-4}{2}} \ll 1\]</div>
+            <p class="src">Phase Transitions and Collective Phenomena (Cambridge TCM), sec. 2.9 · K. Zhou, Statistical Field Theory, sec. 3.3</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exponentes -->
+  <section id="exponentes" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Los exponentes de campo medio</h2>
+        <p>Landau da los mismos exponentes para todo sistema, sin importar la dimensión. Cumplen las relaciones de escala termodinámicas. La de hiperescala, que sí contiene \(d\), solo se cumple en \(d = 4\).</p>
+      </div>
+      <div class="table-scroll">
+        <table class="exp-table num">
+          <thead><tr><th>Exponente</th><th>Qué mide</th><th>Campo medio</th></tr></thead>
+          <tbody>
+            <tr><td class="big">\(\alpha\)</td><td class="what">calor específico, \(C \sim |t|^{-\alpha}\)</td><td class="big">0 <span class="muted" style="font-size:15px">(salto)</span></td></tr>
+            <tr><td class="big">\(\beta\)</td><td class="what">parámetro de orden, \(\phi \sim (-t)^{\beta}\)</td><td class="big">1/2</td></tr>
+            <tr><td class="big">\(\gamma\)</td><td class="what">susceptibilidad, \(\chi \sim |t|^{-\gamma}\)</td><td class="big">1</td></tr>
+            <tr><td class="big">\(\delta\)</td><td class="what">isoterma crítica, \(h \sim \phi^{\delta}\)</td><td class="big">3</td></tr>
+            <tr><td class="big">\(\nu\)</td><td class="what">longitud de correlación, \(\xi \sim |t|^{-\nu}\)</td><td class="big">1/2</td></tr>
+            <tr><td class="big">\(\eta\)</td><td class="what">correlación en \(T_c\), \(G \sim r^{-(d-2+\eta)}\)</td><td class="big">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll" style="margin-top:40px">
+        <table class="exp-table">
+          <thead><tr><th>Relación</th><th>Con los exponentes de campo medio</th><th>¿Se cumple?</th></tr></thead>
+          <tbody>
+            <tr><td class="what">Rushbrooke · \(\alpha + 2\beta + \gamma = 2\)</td><td class="what">\(0 + 1 + 1 = 2\)</td><td class="what">Sí</td></tr>
+            <tr><td class="what">Widom · \(\gamma = \beta(\delta - 1)\)</td><td class="what">\(1 = \tfrac12 \cdot 2\)</td><td class="what">Sí</td></tr>
+            <tr><td class="what">Hiperescala · \(d\nu = 2 - \alpha\)</td><td class="what">\(d \cdot \tfrac12 = 2\)</td><td class="what">Solo en \(d = 4\)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:22px">Fuentes: K. Zhou, Statistical Field Theory, sec. 3.2 · Phase Transitions and Collective Phenomena (Cambridge TCM), sec. 3.1–3.2 · Phase Transitions above the Upper Critical Dimension (SciPost Lecture Notes 60), sec. 2.</p>
+    </div>
+  </section>
+
+  <!-- Preguntas -->
+  <section id="preguntas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Tres preguntas rápidas</h2>
+        <p>Responde antes de mirar la explicación. Sirven también para abrir la discusión en clase.</p>
+      </div>
+      <div class="quiz" id="quiz"></div>
+      <div class="score" style="margin-top:56px">
+        <p id="score" class="num" aria-live="polite">0 de 3 respondidas</p>
+        <button class="pill" type="button" id="resetQuiz">Reiniciar preguntas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fuentes -->
+  <section id="fuentes" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Fuentes</h2></div>
+      <div class="sources">
+        <a href="https://arxiv.org/pdf/1909.01820" target="_blank" rel="noopener">An Introduction to Spontaneous Symmetry Breaking · arXiv:1909.01820 <span>PDF</span></a>
+        <a href="https://www.tcm.phy.cam.ac.uk/~achc2/phase/notes.pdf" target="_blank" rel="noopener">Phase Transitions and Collective Phenomena · Cambridge TCM <span>PDF</span></a>
+        <a href="https://knzhou.github.io/notes/sft.pdf" target="_blank" rel="noopener">K. Zhou, Statistical Field Theory <span>PDF</span></a>
+        <a href="https://webspace.science.uu.nl/~graaf156/doc/notes_asm_2024.pdf" target="_blank" rel="noopener">Advanced Statistical Physics 2024 · Universiteit Utrecht <span>PDF</span></a>
+        <a href="https://scalettar.physics.ucdavis.edu/p219a/ArovasStatMechnotes.pdf" target="_blank" rel="noopener">D. Arovas, Lecture Notes on Thermodynamics and Statistical Mechanics · UCSD <span>PDF</span></a>
+        <a href="https://boulderschool.yale.edu/sites/default/files/files/Notes-dynamics-Leticia.pdf" target="_blank" rel="noopener">L. Cugliandolo, Out of equilibrium dynamics of complex systems · Boulder School <span>PDF</span></a>
+        <a href="https://scipost.org/SciPostPhysLectNotes.60/pdf" target="_blank" rel="noopener">Phase transitions above the upper critical dimension · SciPost Lecture Notes <span>PDF</span></a>
+        <a href="http://www.damtp.cam.ac.uk/user/tong/sft/sft.pdf" target="_blank" rel="noopener">D. Tong, Statistical Field Theory · Cambridge DAMTP <span>PDF</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const { iri, fit, axes } = Curso;
+
+  /* ---------------- Hero: Allen-Cahn (model A) coarsening ---------------- */
+  Curso.hero({
+    canvas: document.getElementById("heroCanvas"),
+    toggle: document.getElementById("heroToggle"),
+    interval: 40,
+    init(ctx, w, h) {
+      const H = 96, W = Math.max(48, Math.round(H * w / h));
+      ctx.canvas.width = W; ctx.canvas.height = H;
+      const st = { W, H, a: new Float32Array(W * H), b: new Float32Array(W * H), img: ctx.createImageData(W, H), n: 0 };
+      seed(st);
+      for (let k = 0; k < 60; k++) stepAC(st);
+      return st;
+    },
+    frame(ctx, st, t) {
+      if (t > 0) { stepAC(st); stepAC(st); st.n++; if (st.n > 1500) { seed(st); st.n = 0; } }
+      const { W, H, a, img } = st, d = img.data;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x, j = i * 4, p = Math.max(-1, Math.min(1, a[i]));
+        const s = (p + 1) / 2;
+        const c = iri(0.1 + 0.8 * (x / W) + 0.12 * Math.sin(6.283 * y / H + t * 0.0002));
+        const k = 0.06 + 0.94 * Math.pow(s, 1.6);
+        d[j] = c[0] * k; d[j + 1] = c[1] * k; d[j + 2] = c[2] * k; d[j + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+  });
+  function seed(st) { for (let i = 0; i < st.a.length; i++) st.a[i] = (Math.random() - 0.5) * 0.2; }
+  function stepAC(st) {
+    const { W, H } = st, a = st.a, b = st.b, dt = 0.18;
+    for (let y = 0; y < H; y++) {
+      const yu = (y === 0 ? H - 1 : y - 1) * W, yd = (y === H - 1 ? 0 : y + 1) * W, row = y * W;
+      for (let x = 0; x < W; x++) {
+        const xl = x === 0 ? W - 1 : x - 1, xr = x === W - 1 ? 0 : x + 1, p = a[row + x];
+        const lap = a[row + xl] + a[row + xr] + a[yu + x] + a[yd + x] - 4 * p;
+        b[row + x] = p + dt * (lap + p - p * p * p);
+      }
+    }
+    st.a = b; st.b = a;
+  }
+
+  /* ---------------- Landau model ---------------- */
+  let type = 2, tracking = false, phiTrack = null, sweepPath = [];
+  const tt = document.getElementById("tt"), ttOut = document.getElementById("ttOut"), ttHint = document.getElementById("ttHint");
+  const hh = document.getElementById("hh"), hhOut = document.getElementById("hhOut");
+  const type1 = document.getElementById("type1"), type2 = document.getElementById("type2"), trackBtn = document.getElementById("track");
+  const rPhi = document.getElementById("rPhi"), rLoc = document.getElementById("rLoc"), rJump = document.getElementById("rJump");
+  const fmt = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+
+  const f = (p, t, h) => type === 2 ? t * p * p / 2 + p ** 4 / 4 - h * p : t * p * p / 2 - p ** 4 / 4 + p ** 6 / 6 - h * p;
+  const df = (p, t, h) => type === 2 ? t * p + p ** 3 - h : t * p - p ** 3 + p ** 5 - h;
+  const d2f = (p, t) => type === 2 ? t + 3 * p * p : t - 3 * p * p + 5 * p ** 4;
+  function newton(p, t, h) {
+    for (let k = 0; k < 60; k++) { const g = d2f(p, t); if (Math.abs(g) < 1e-9) break; const s = df(p, t, h) / g; p -= s; if (Math.abs(s) < 1e-12) break; }
+    return p;
+  }
+  function minima(t, h) {
+    const out = [], N = 1600, lo = -1.8, hi = 1.8;
+    let prev = df(lo, t, h);
+    for (let i = 1; i <= N; i++) {
+      const p = lo + (hi - lo) * i / N, cur = df(p, t, h);
+      if (prev < 0 && cur >= 0) { const r = newton(p, t, h); if (d2f(r, t) > 0 && !out.some(q => Math.abs(q - r) < 1e-4)) out.push(r); }
+      prev = cur;
+    }
+    return out;
+  }
+  function globalMin(t, h) {
+    const ms = minima(t, h);
+    let best = ms[0], fb = Infinity;
+    for (const m of ms) { const v = f(m, t, h); if (v < fb - 1e-12 || (Math.abs(v - fb) <= 1e-12 && m > best)) { fb = v; best = m; } }
+    return best ?? 0;
+  }
+  function followLocal(p, t, h) { // gradient descent from p to the nearest local minimum
+    if (d2f(p, t) < 0) p += p >= 0 ? 1e-3 : -1e-3; // leave an unstable extremum the way a real fluctuation would
+    for (let k = 0; k < 6000; k++) { const g = df(p, t, h); if (Math.abs(g) < 1e-9) break; p -= 0.02 * g; }
+    return p;
+  }
+  const tStar = () => type === 2 ? 0 : 3 / 16;
+
+  function drawLandau() {
+    const t = +tt.value, h = +hh.value;
+    ttOut.textContent = fmt(t); hhOut.textContent = fmt(h);
+    type1.setAttribute("aria-pressed", String(type === 1)); type2.setAttribute("aria-pressed", String(type === 2));
+    trackBtn.setAttribute("aria-pressed", String(tracking));
+    ttHint.textContent = type === 2
+      ? "Transición en t = 0. Para t < 0 el mínimo se abre como φ = √(−t)."
+      : "Coexistencia en t* = 3/16. El mínimo ordenado sobrevive hasta t = 1/4 y el desordenado aparece desde t = 0: entre ambos hay histéresis.";
+    const ms = minima(t, h), g = globalMin(t, h);
+    if (tracking) { phiTrack = followLocal(phiTrack ?? g, t, h); }
+    // f(phi)
+    const { ctx, w, h: H } = fit(document.getElementById("land"));
+    const xs = { min: -1.6, max: 1.6, ticks: [-1.5, -1, -0.5, 0, 0.5, 1, 1.5], label: "φ", fmt: v => (v < 0 ? "−" : "") + Math.abs(v) };
+    let ymin = Infinity, ymax = -Infinity;
+    const f0 = f(0, t, h), pts = [];
+    for (let i = 0; i <= 320; i++) { const p = -1.6 + 3.2 * i / 320, v = f(p, t, h) - f0; pts.push([p, v]); if (Math.abs(p) <= 1.35) { ymin = Math.min(ymin, v); ymax = Math.max(ymax, v); } }
+    ymin = Math.min(ymin, -0.02); ymax = Math.max(ymax, 0.05);
+    const padY = (ymax - ymin) * 0.12;
+    const A = axes(ctx, w, H, xs, { min: ymin - padY, max: ymax + padY, ticks: [0], fmt: () => "0" });
+    ctx.save(); ctx.beginPath(); ctx.rect(A.pad.l, A.pad.t, A.iw, A.ih); ctx.clip();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#000"; ctx.beginPath();
+    pts.forEach(([p, v], i) => i ? ctx.lineTo(A.X(p), A.Y(v)) : ctx.moveTo(A.X(p), A.Y(v)));
+    ctx.stroke(); ctx.restore();
+    ms.forEach(m => {
+      const isG = Math.abs(m - g) < 1e-4;
+      ctx.beginPath(); ctx.arc(A.X(m), A.Y(f(m, t, h) - f0), isG ? 7 : 6, 0, 2 * Math.PI);
+      ctx.fillStyle = isG ? "#000" : "#fff"; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+    if (tracking && phiTrack != null) {
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = "#000"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(A.X(phiTrack), A.pad.t); ctx.lineTo(A.X(phiTrack), A.pad.t + A.ih); ctx.stroke(); ctx.setLineDash([]);
+    }
+    rPhi.textContent = fmt(g);
+    rLoc.textContent = tracking && phiTrack != null ? fmt(phiTrack) : "—";
+    rJump.textContent = type === 2 ? "0" : Math.sqrt(0.75).toFixed(3);
+    drawPhase(t, h);
+    drawEhrenfest(t, h);
+  }
+
+  function drawPhase(t, h) {
+    const { ctx, w, h: H } = fit(document.getElementById("phase"));
+    const A = axes(ctx, w, H, { min: -1, max: 1, ticks: [-1, -0.5, 0, 0.5, 1], label: "t", fmt: v => (v < 0 ? "−" : "") + Math.abs(v) },
+      { min: -1.15, max: 1.15, ticks: [-1, 0, 1], fmt: v => (v < 0 ? "−" : "") + Math.abs(v) });
+    ctx.lineWidth = 2; ctx.strokeStyle = "#000"; ctx.beginPath();
+    let prev = null;
+    for (let i = 0; i <= 400; i++) {
+      const ti = -1 + 2 * i / 400, p = globalMin(ti, h);
+      if (prev !== null && Math.abs(p - prev) > 0.15) ctx.moveTo(A.X(ti), A.Y(p)); else i ? ctx.lineTo(A.X(ti), A.Y(p)) : ctx.moveTo(A.X(ti), A.Y(p));
+      prev = p;
+    }
+    ctx.stroke();
+    if (sweepPath.length > 1) {
+      ctx.setLineDash([7, 5]); ctx.lineWidth = 1.5; ctx.beginPath();
+      sweepPath.forEach(([ti, p], i) => i ? ctx.lineTo(A.X(ti), A.Y(p)) : ctx.moveTo(A.X(ti), A.Y(p)));
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    const ts = tStar();
+    ctx.strokeStyle = "#9a9a9a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.X(ts), A.pad.t); ctx.lineTo(A.X(ts), A.pad.t + A.ih); ctx.stroke();
+    ctx.fillStyle = "#6d6d6d"; ctx.font = "13px Inter, system-ui, sans-serif"; ctx.fillText("t*", A.X(ts) + 5, A.pad.t + 14);
+    const g = globalMin(t, h);
+    ctx.beginPath(); ctx.arc(A.X(t), A.Y(g), 6, 0, 2 * Math.PI); ctx.fillStyle = "#000"; ctx.fill();
+    if (tracking && phiTrack != null) { ctx.beginPath(); ctx.arc(A.X(t), A.Y(phiTrack), 6, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = 1.5; ctx.stroke(); }
+  }
+
+  /* ---------------- Ehrenfest ---------------- */
+  const ehrRead = document.getElementById("ehrRead");
+  function drawEhrenfest(tNow, h) {
+    const N = 600, T = [], F = [], S = [], C = [];
+    for (let i = 0; i <= N; i++) { const t = -1 + 2 * i / N, p = globalMin(t, h); T.push(t); F.push(f(p, t, h)); S.push(-p * p / 2); }
+    for (let i = 0; i <= N; i++) { const a = Math.max(0, i - 1), b = Math.min(N, i + 1); C.push(-(S[b] - S[a]) / (T[b] - T[a])); }
+    // entropy-like quantity: -dF/dt = -phi^2/2, heat-capacity-like: -d2F/dt2 = d(phi^2/2)/dt
+    const panels = [["e0", F], ["e1", S], ["e2", C.map(v => -v)]];
+    panels.forEach(([id, Y]) => {
+      const { ctx, w, h: H } = fit(document.getElementById(id));
+      let lo = Math.min(...Y), hi = Math.max(...Y);
+      if (id === "e2") { hi = Math.min(hi, 2.2); lo = Math.min(0, lo); }
+      if (hi - lo < 1e-6) { hi = lo + 1; }
+      const pad = (hi - lo) * 0.1;
+      const A = axes(ctx, w, H, { min: -1, max: 1, ticks: [-1, 0, 1], label: "t", fmt: v => (v < 0 ? "−" : "") + Math.abs(v) }, { min: lo - pad, max: hi + pad, ticks: [] }, { l: 14, r: 8, t: 8, b: 30 });
+      ctx.save(); ctx.beginPath(); ctx.rect(A.pad.l, A.pad.t, A.iw, A.ih); ctx.clip();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#000"; ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const jump = i > 0 && Math.abs(Y[i] - Y[i - 1]) > (hi - lo) * 0.2;
+        jump || i === 0 ? ctx.moveTo(A.X(T[i]), A.Y(Y[i])) : ctx.lineTo(A.X(T[i]), A.Y(Y[i]));
+      }
+      ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = "#9a9a9a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.X(tNow), A.pad.t); ctx.lineTo(A.X(tNow), A.pad.t + A.ih); ctx.stroke();
+    });
+    if (Math.abs(h) > 1e-9) ehrRead.textContent = "Con campo h ≠ 0 la simetría ya está rota y la transición continua se suaviza: no hay salto ni singularidad.";
+    else ehrRead.textContent = type === 2
+      ? "Continua: F y la entropía son continuas; la capacidad calorífica salta en t = 0. Es el α = 0 de campo medio: un salto finito, no una divergencia."
+      : "Primer orden: F tiene un quiebre en t* = 3/16 y la entropía salta en Δ(φ²/2) = 0.375. Ese salto por T_c es el calor latente.";
+  }
+
+  /* controls */
+  tt.addEventListener("input", drawLandau);
+  hh.addEventListener("input", () => { sweepPath = []; drawLandau(); });
+  type1.addEventListener("click", () => { type = 1; phiTrack = null; sweepPath = []; drawLandau(); });
+  type2.addEventListener("click", () => { type = 2; phiTrack = null; sweepPath = []; drawLandau(); });
+  trackBtn.addEventListener("click", () => { tracking = !tracking; phiTrack = tracking ? globalMin(+tt.value, +hh.value) : null; drawLandau(); });
+  let sweepTimer = null;
+  function sweep(from, to) {
+    clearInterval(sweepTimer);
+    tracking = true; sweepPath = [];
+    const h = +hh.value;
+    phiTrack = Math.abs(globalMin(from, h));
+    let t = from;
+    const step = (to - from) / 120;
+    sweepTimer = setInterval(() => {
+      t += step;
+      if ((step > 0 && t >= to) || (step < 0 && t <= to)) { t = to; clearInterval(sweepTimer); }
+      tt.value = t;
+      phiTrack = followLocal(phiTrack, t, h);
+      sweepPath.push([t, phiTrack]);
+      drawLandau();
+    }, Curso.reduceMotion ? 0 : 25);
+  }
+  document.getElementById("sweepUp").addEventListener("click", () => sweep(-1, 1));
+  document.getElementById("sweepDown").addEventListener("click", () => sweep(1, -1));
+
+  /* ---------------- Domain wall ---------------- */
+  const tw = document.getElementById("tw"), twOut = document.getElementById("twOut");
+  const wPhi = document.getElementById("wPhi"), wW = document.getElementById("wW"), wS = document.getElementById("wS");
+  function drawWall() {
+    const t = +tw.value, at = Math.abs(t);
+    twOut.textContent = fmt(t);
+    const phi0 = Math.sqrt(at), wd = Math.sqrt(2 / at), sigma = (4 / 3) * phi0 * phi0 / wd;
+    wPhi.textContent = phi0.toFixed(3); wW.textContent = wd.toFixed(2); wS.textContent = sigma.toFixed(3);
+    const { ctx, w, h } = fit(document.getElementById("wall"));
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 40, r: 10, t: 12, b: 30 }, iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+    const X = x => pad.l + (x + 15) / 30 * iw, Y = v => pad.t + (1 - (v + 1.1) / 2.2) * ih;
+    ctx.font = "13px Inter, system-ui, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.72)"; ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1;
+    [-1, 0, 1].forEach(v => { ctx.beginPath(); ctx.moveTo(pad.l, Y(v) + .5); ctx.lineTo(pad.l + iw, Y(v) + .5); ctx.stroke(); ctx.textAlign = "right"; ctx.fillText((v < 0 ? "−" : "") + Math.abs(v), pad.l - 8, Y(v) + 4); });
+    ctx.textAlign = "center"; [-10, 0, 10].forEach(x => ctx.fillText((x < 0 ? "−" : "") + Math.abs(x), X(x), h - 10));
+    ctx.textAlign = "right"; ctx.fillText("x", pad.l + iw, h - 10); ctx.textAlign = "left";
+    // shaded wall width
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(X(-wd), pad.t, X(wd) - X(-wd), ih);
+    // energy density (scaled to max 1)
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let i = 0; i <= 400; i++) { const x = -15 + 30 * i / 400, s = 1 / Math.cosh(x / wd), e = s ** 4; i ? ctx.lineTo(X(x), Y(-1 + 2 * e)) : ctx.moveTo(X(x), Y(-1 + 2 * e)); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let i = 0; i <= 400; i++) { const x = -15 + 30 * i / 400, v = phi0 * Math.tanh(x / wd); i ? ctx.lineTo(X(x), Y(v)) : ctx.moveTo(X(x), Y(v)); }
+    ctx.stroke();
+  }
+  tw.addEventListener("input", drawWall);
+
+  /* ---------------- Quiz ---------------- */
+  Curso.quiz(document.getElementById("quiz"), document.getElementById("score"), document.getElementById("resetQuiz"), [
+    {
+      q: "En Landau con simetría φ → −φ, ¿qué caracteriza a una transición de primer orden?",
+      opts: [
+        "El parámetro de orden crece continuamente desde cero en T_c.",
+        "La longitud de correlación diverge en la temperatura de transición.",
+        "Coexisten un mínimo estable y uno metaestable, y φ salta a un valor no nulo en la transición.",
+        "La capacidad calorífica no tiene ni salto ni divergencia."
+      ],
+      a: 2,
+      why: "Con φ⁴ negativo y φ⁶ positivo aparece un segundo mínimo. En t* los dos tienen la misma energía libre y φ salta: hay coexistencia y metaestabilidad, que es lo que ves en el barrido con histéresis.",
+      src: "Renormalization Group and Critical Phenomena (LPTMC), sec. 10.1.2 · arXiv:1909.01820, sec. 5.2.2"
+    },
+    {
+      q: "¿Por qué la dimensión crítica superior del modelo φ⁴ es d_c = 4?",
+      opts: [
+        "Porque en d ≥ 4 las fluctuaciones dominan dentro de un volumen de correlación.",
+        "Porque en d > 4 el acoplamiento cuártico es irrelevante y manda el punto fijo gaussiano, con exponentes de campo medio.",
+        "Porque en d < 4 la longitud de correlación nunca diverge.",
+        "Porque en d = 4 el parámetro de orden salta para cualquier temperatura."
+      ],
+      a: 1,
+      why: "La dimensión de escala del término cuártico es y_u = 4 − d. Para d > 4 es negativa: u se apaga a grandes escalas y los exponentes de campo medio son exactos. Bajo 4, u es relevante.",
+      src: "Phase Transitions and Collective Phenomena (Cambridge TCM), sec. 4.3 · McGreevy, Physics 217, sec. 6"
+    },
+    {
+      q: "En el funcional de Ginzburg-Landau, ¿qué representa el término (K/2)(∇φ)²?",
+      opts: [
+        "El costo en energía libre de que el parámetro de orden varíe en el espacio.",
+        "El acoplamiento con el campo externo h.",
+        "La energía del estado desordenado φ = 0.",
+        "Una masa de la pared de dominio que no depende de T."
+      ],
+      a: 0,
+      why: "El gradiente penaliza las inhomogeneidades: es la rigidez del orden. Por eso una pared entre +φ₀ y −φ₀ tiene ancho finito y cuesta una tensión σ.",
+      src: "arXiv:1909.01820, sec. 5.3.1 · D. Tong, Statistical Field Theory, sec. 1.3"
+    }
+  ]);
+
+  drawLandau(); drawWall();
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawLandau(); drawWall(); }, 200); });
+})();
+</script>

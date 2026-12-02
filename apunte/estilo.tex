@@ -1,0 +1,178 @@
+% Estilo del apunte según el Design System UdeC (paleta, Poppins + Roboto, tarjetas cuadradas, sin sombras).
+
+% ---------- Página ----------
+\usepackage[a4paper,top=2.6cm,bottom=2.8cm,left=2.6cm,right=2.4cm,headheight=15pt]{geometry}
+
+% ---------- Fuentes ----------
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmainfont{Roboto-Regular.otf}[BoldFont=Roboto-Bold.otf, ItalicFont=Roboto-Italic.otf, BoldItalicFont=Roboto-BoldItalic.otf]
+\setsansfont{Roboto-Regular.otf}[BoldFont=Roboto-Bold.otf, ItalicFont=Roboto-Italic.otf, BoldItalicFont=Roboto-BoldItalic.otf]
+\newfontfamily\poppins{Poppins}[Path=fuentes/, Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold, ItalicFont=*-Italic]
+\newfontfamily\poppinsmedio{Poppins-Medium}[Path=fuentes/, Extension=.ttf]
+\newfontfamily\poppinssemi{Poppins-SemiBold}[Path=fuentes/, Extension=.ttf, ItalicFont=Poppins-SemiBoldItalic]
+\newfontfamily\poppinsbold{Poppins-Bold}[Path=fuentes/, Extension=.ttf, ItalicFont=Poppins-BoldItalic, WordSpace=2.2]
+\setmathfont{FiraMath-Regular.otf}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+\linespread{1.2}
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+
+% ---------- Paleta UdeC ----------
+\usepackage[table]{xcolor}
+\definecolor{azul50}{HTML}{C7D5ED}
+\definecolor{azul100}{HTML}{A6B6D3}
+\definecolor{azul400}{HTML}{435B84}
+\definecolor{azul500}{HTML}{223C6A}
+\definecolor{azul600}{HTML}{1B3055}
+\definecolor{azul700}{HTML}{142440}
+\definecolor{azul800}{HTML}{0E182A}
+\definecolor{azul900}{HTML}{070C15}
+\definecolor{amarillo50}{HTML}{F6F4EE}
+\definecolor{amarillo100}{HTML}{ECDFC5}
+\definecolor{amarillo300}{HTML}{EAB653}
+\definecolor{amarillo500}{HTML}{E69B0A}
+\definecolor{amarillo700}{HTML}{825A0C}
+\definecolor{rojo50}{HTML}{F5EFF0}
+\definecolor{rojo500}{HTML}{D21428}
+\definecolor{rojo600}{HTML}{991523}
+\definecolor{gris50}{HTML}{F5F5F5}
+\definecolor{gris100}{HTML}{E6E6E6}
+\definecolor{gris400}{HTML}{ABABAB}
+\definecolor{gris700}{HTML}{5E5E5E}
+\definecolor{ciencia}{HTML}{5798DC}
+% Nombres usados en los capítulos
+\colorlet{tinta}{azul900}
+\colorlet{grafito}{azul900}
+\colorlet{fieltro}{gris700}
+\colorlet{ceniza}{gris400}
+\colorlet{niebla}{gris50}
+
+\color{azul900}
+
+% ---------- Paquetes ----------
+\usepackage{tikz}
+\usetikzlibrary{calc,shapes.geometric,arrows.meta,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfplotsset{every axis/.append style={axis line style={azul500}, tick style={azul500},
+  every tick label/.append style={font=\small, color=azul900}, label style={font=\small, color=azul900},
+  legend style={text=azul900}}}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, linkcolor=azul400, urlcolor=azul400, citecolor=amarillo700]{hyperref}
+
+% Tablas: cabecera azul con texto claro
+\arrayrulecolor{azul500}
+\newcommand{\cab}[1]{\textcolor{gris50}{\poppinsmedio #1}}
+\newcommand{\filacab}{\rowcolor{azul700}}
+
+% ---------- Títulos ----------
+\newcommand{\cuadrito}[1][amarillo500]{\textcolor{#1}{\rule{0.55em}{0.55em}}}
+\newcommand{\bandacapitulo}[2]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[azul700] (current page.north west) rectangle ([yshift=-6.4cm]current page.north east);
+    \fill[amarillo500] ([yshift=-6.4cm]current page.north west) rectangle ([yshift=-6.62cm]current page.north east);
+    \node[anchor=south west, inner sep=0pt, text width=15.6cm, align=left]
+      at ([xshift=2.6cm, yshift=-5.5cm]current page.north west)
+      {{\poppinssemi\fontsize{12}{14}\selectfont\textcolor{amarillo500}{#1}}\\[8pt]
+       {\poppinssemi\fontsize{28}{34}\selectfont\hyphenchar\font=-1\spaceskip=0.3em\relax\textcolor{white}{#2}}};
+  \end{tikzpicture}}
+\titleformat{\chapter}[block]{}{}{0pt}{\bandacapitulo{CAPÍTULO \thechapter}}
+\titleformat{name=\chapter,numberless}[block]{}{}{0pt}{\bandacapitulo{}}
+\titlespacing*{\chapter}{0pt}{3.6cm}{0pt}
+\titleformat{\section}{\poppinssemi\fontsize{16}{20}\selectfont\color{azul500}}{\cuadrito\hspace{0.5em}\textcolor{amarillo700}{\thesection}}{0.6em}{}
+\titleformat{name=\section,numberless}{\poppinssemi\fontsize{16}{20}\selectfont\color{azul500}}{}{0pt}{\cuadrito\hspace{0.5em}}
+\titleformat{\subsection}{\poppinssemi\fontsize{12.5}{16}\selectfont\color{azul400}}{\thesubsection}{0.6em}{}
+\titleformat{name=\subsection,numberless}{\poppinssemi\fontsize{12.5}{16}\selectfont\color{azul400}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.8em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.3em}{0.3em}
+
+% Índice
+\usepackage{tocloft}
+\renewcommand{\cftpartfont}{\poppinssemi\color{azul500}}
+\renewcommand{\cftchapfont}{\poppinssemi\color{azul500}}
+\renewcommand{\cftchappagefont}{\poppinssemi\color{azul500}}
+\renewcommand{\cftsecfont}{\color{azul900}}
+\renewcommand{\cftsecpagefont}{\color{azul400}}
+\renewcommand{\cfttoctitlefont}{\poppinssemi\fontsize{28}{33}\selectfont\color{azul500}}
+
+% ---------- Encabezado y pie ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris700}\leftmark}
+\fancyhead[R]{\small\color{gris700}\rightmark}
+\fancyfoot[R]{\poppinssemi\small\colorbox{azul700}{\textcolor{gris50}{\,\thepage\,}}}
+\fancyfoot[L]{\small\color{gris700}Mecánica Estadística Avanzada}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\chaptermark}[1]{\markboth{Capítulo \thechapter}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ #1}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\poppinssemi\small\colorbox{azul700}{\textcolor{gris50}{\,\thepage\,}}}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Íconos (glifos blancos sobre un cuadrado de color) ----------
+\newcommand{\iconoRecuerda}{\begin{tikzpicture}[x=1mm,y=1mm,line width=0.8pt,white]
+  \draw (0,0) -- (0,7) -- (5,7) -- (5,0) -- (2.5,2) -- cycle;\end{tikzpicture}}
+\newcommand{\iconoConsejo}{\begin{tikzpicture}[x=1mm,y=1mm,line width=0.8pt,azul900]
+  \draw (2.5,4.6) circle (2.4); \draw (1.5,1.8) -- (1.5,0.8) -- (3.5,0.8) -- (3.5,1.8); \draw (1.8,-0.2) -- (3.2,-0.2);\end{tikzpicture}}
+\newcommand{\iconoTecnico}{\begin{tikzpicture}[x=1mm,y=1mm,line width=0.8pt,white]
+  \draw (2.5,3) circle (1.1); \draw (2.5,3) circle (2.1);
+  \foreach \a in {0,45,...,315} \draw ($(2.5,3)+(\a:2.1)$) -- ($(2.5,3)+(\a:3)$);\end{tikzpicture}}
+\newcommand{\iconoCuidado}{\begin{tikzpicture}[x=1mm,y=1mm,line width=0.8pt,white]
+  \draw (0,0) -- (6,0) -- (3,6) -- cycle; \draw (3,2.2) -- (3,4.2); \fill (3,1.1) circle (0.4);\end{tikzpicture}}
+
+\tcbset{
+  aviso/.style n args={5}{enhanced, breakable, sharp corners, boxrule=0pt, frame hidden,
+    colback=#2, left=17mm, right=4.5mm, top=3mm, bottom=3mm, before skip=1em, after skip=1em,
+    overlay unbroken and first={
+      \fill[#1] ([xshift=3.5mm,yshift=-3mm]frame.north west) rectangle ++(10mm,-10mm);
+      \node at ([xshift=8.5mm,yshift=-8mm]frame.north west) {#3};},
+    before upper={{\poppinssemi\small\textcolor{#4}{#5}}\par\smallskip}},
+}
+\newtcolorbox{recuerda}{aviso={azul500}{azul50!40}{\iconoRecuerda}{azul500}{RECUERDA}}
+\newtcolorbox{consejo}{aviso={amarillo500}{amarillo50}{\iconoConsejo}{amarillo700}{CONSEJO}}
+\newtcolorbox{tecnico}{aviso={azul700}{gris50}{\iconoTecnico}{azul700}{MATERIAL TÉCNICO, PUEDES SALTARLO}}
+\newtcolorbox{cuidado}{aviso={rojo500}{rojo50}{\iconoCuidado}{rojo600}{CUIDADO}}
+
+% ---------- Apertura de capítulo y de parte ----------
+\newenvironment{enestecapitulo}
+  {\begin{tcolorbox}[enhanced, sharp corners, boxrule=0pt, frame hidden, colback=azul50!35, left=5mm, right=5mm, top=3.5mm, bottom=3mm, before skip=0.6em, after skip=1.2em]
+   {\poppinssemi\small\textcolor{azul500}{EN ESTE CAPÍTULO}}\par\smallskip
+   \begin{itemize}[label=\cuadrito, leftmargin=1.3em, itemsep=2pt, topsep=2pt]}
+  {\end{itemize}\end{tcolorbox}}
+
+\newcommand{\parte}[2]{%
+  \clearpage\thispagestyle{empty}\refstepcounter{part}%
+  \addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[azul800] (current page.south west) rectangle (current page.north east);
+    \fill[amarillo500] ([xshift=2.6cm,yshift=-4.2cm]current page.north west) rectangle ++(2.2cm,-0.18cm);
+    \fill[ciencia] ([xshift=2.6cm,yshift=-5.4cm]current page.north west) rectangle ++(0.35cm,-0.35cm);
+    \node[anchor=north west, text width=15cm, align=left, inner sep=0pt]
+      at ([xshift=3.2cm,yshift=-5.3cm]current page.north west)
+      {{\poppinssemi\large\textcolor{amarillo500}{PARTE \Roman{part}}}};
+    \node[anchor=north west, text width=15cm, align=left, inner sep=0pt]
+      at ([xshift=2.6cm,yshift=-6.6cm]current page.north west)
+      {{\poppinssemi\fontsize{34}{41}\selectfont\hyphenchar\font=-1\spaceskip=0.3em\relax\raggedright\textcolor{white}{#1}\par}};
+    \node[anchor=north west, text width=13.5cm, align=left, inner sep=0pt]
+      at ([xshift=2.6cm,yshift=-13.2cm]current page.north west)
+      {{\poppinssemi\small\textcolor{azul100}{EN ESTA PARTE}}\\[6pt]{\large\color{gris50}#2}};
+  \end{tikzpicture}
+  \clearpage}
+
+% ---------- Ejemplos y problemas ----------
+\newtcolorbox{ejemplo}[1]{enhanced, breakable, sharp corners, boxrule=0.6pt, colframe=azul50, colback=white,
+  colbacktitle=azul700, coltitle=gris50, fonttitle=\poppinssemi,
+  title={\textcolor{amarillo500}{EJEMPLO}\quad #1}, left=4mm, right=4mm, top=3mm, bottom=3mm, toptitle=1.5mm, bottomtitle=1.5mm}
+\newcounter{problema}[chapter]
+\newcommand{\problema}{\par\medskip\stepcounter{problema}\noindent{\poppinssemi\textcolor{azul500}{\thechapter.\theproblema}}\quad}
+\newcommand{\resp}[1]{\par\medskip\noindent{\poppinssemi\textcolor{azul500}{#1}}\quad}
+
+% ---------- Notación ----------
+\newcommand{\kB}{k_{\mathrm B}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\avg}[1]{\langle #1\rangle}

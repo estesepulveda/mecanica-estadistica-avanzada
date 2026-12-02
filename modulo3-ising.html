@@ -1,0 +1,707 @@
+<meta charset="utf-8">
+<title>Ising y renormalización</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="shared/curso.css">
+
+<script src="shared/curso.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+
+<header class="hero" id="inicio">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <div class="topbar">
+      <span>Mecánica Estadística Avanzada · Módulo 3 de 6</span>
+      <nav aria-label="Secciones">
+        <a href="#laboratorio">Laboratorio</a>
+        <a href="#bloques">Bloques</a>
+        <a href="#decimacion">Decimación</a>
+        <a href="#ideas">Ideas</a>
+        <a href="#exponentes">Exponentes</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+    </div>
+    <div>
+      <h1>Ising</h1>
+      <div class="hero-lede">
+        <p>Orden, escala y renormalización</p>
+        <small>Fondo: Monte Carlo en vivo a T un poco sobre T<sub>c</sub>. Espines +1 en color, −1 en negro.</small>
+      </div>
+      <div class="hero-meta dark">
+        <a class="pill" href="#laboratorio">Abrir el laboratorio</a>
+        <button class="pill" id="heroToggle" type="button" aria-pressed="false">Pausar fondo</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Laboratorio -->
+  <section id="laboratorio">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Calienta la red y mira cómo se rompe el orden</h2>
+        <p>Modelo de Ising 2D en red cuadrada de 243 × 243 con condiciones periódicas, \(H = -J\sum_{\langle ij\rangle} s_i s_j - h\sum_i s_i\). Mueve la temperatura. Cerca de \(T_c\) aparecen islas de todos los tamaños y la longitud de correlación \(\xi\) se dispara. Usa Wolff cerca de \(T_c\): Metropolis se vuelve lento justo ahí.</p>
+      </div>
+
+      <div class="lab">
+        <div class="lattice-frame">
+          <canvas class="lattice" id="lab" width="243" height="243" role="img" aria-label="Red de espines de Ising 243 por 243. Negro: espín +1. Blanco: espín −1."></canvas>
+          <p class="state-note" id="stateNote" aria-live="polite"></p>
+        </div>
+
+        <div class="panel">
+          <div class="control">
+            <div class="control-head">
+              <label for="temp">Temperatura \(k_BT/J\)</label>
+              <output id="tempOut" for="temp" class="num">2.269</output>
+            </div>
+            <input type="range" id="temp" min="1" max="4" step="0.005" value="2.269" aria-describedby="tempRatio">
+            <div class="scale-ticks" aria-hidden="true">
+              <span style="left:0%">1.0</span>
+              <span class="tc" id="tcTick" style="left:42.3%">T<sub>c</sub></span>
+              <span style="left:100%; transform:translateX(-100%)">4.0</span>
+            </div>
+            <p class="hint num" id="tempRatio">T / T<sub>c</sub> = 1.000</p>
+          </div>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="field">Campo externo \(h/J\)</label>
+              <output id="fieldOut" for="field" class="num">0.00</output>
+            </div>
+            <input type="range" id="field" min="-0.5" max="0.5" step="0.01" value="0">
+            <p class="hint" id="fieldHint">El campo rompe la simetría \(s \to -s\) y elige un signo.</p>
+          </div>
+
+          <div class="control">
+            <span class="label" id="algoLabel">Algoritmo</span>
+            <div class="pillrow" role="group" aria-labelledby="algoLabel">
+              <button class="pill" type="button" id="algoMetro" aria-pressed="false">Metropolis</button>
+              <button class="pill" type="button" id="algoWolff" aria-pressed="true">Wolff</button>
+            </div>
+          </div>
+
+          <div class="pillrow">
+            <button class="pill on" type="button" id="goTc">Ir a T<sub>c</sub></button>
+            <button class="pill" type="button" id="playLab" aria-pressed="false">Pausar</button>
+            <button class="pill" type="button" id="hot">Desordenar</button>
+            <button class="pill" type="button" id="cold">Ordenar</button>
+          </div>
+
+          <div class="readouts" aria-live="off">
+            <div><b class="num" id="rM">0.00</b><span>\(\langle |m| \rangle\)</span></div>
+            <div><b class="num" id="rE">0.00</b><span>\(\langle E \rangle / NJ\)</span></div>
+            <div><b class="num" id="rXi">0.0</b><span>\(\xi\) (sitios)</span></div>
+          </div>
+
+          <div class="plot-wrap">
+            <span class="label">Correlación \(\langle s_0\, s_r \rangle\)</span>
+            <canvas class="plot" id="plot" aria-label="Gráfico de la correlación entre espines en función de la distancia r, comparada con la ley de potencia de Onsager en Tc"></canvas>
+            <div class="legend"><span><i></i>medida en la red</span><span><i class="dash"></i>\(r^{-1/4}\), ley exacta en \(T_c\)</span></div>
+            <p class="hint">Sobre \(T_c\) cae a cero en pocos sitios. Bajo \(T_c\) se queda en \(m^2\). En \(T_c\) sigue la ley de potencia.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bloques de Kadanoff -->
+  <section id="bloques" class="dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Aleja la cámara: bloques de Kadanoff</h2>
+        <p>Cada imagen reemplaza bloques de 3 × 3 espines por su mayoría y vuelve a dibujar la red al mismo tamaño. Es un paso del grupo de renormalización: la distancia entre espines pasa de \(a\) a \(3a\) y \(\xi\) se divide por 3. Las tres imágenes leen la red del laboratorio en vivo.</p>
+      </div>
+      <div class="blocks">
+        <figure>
+          <canvas id="b0" width="243" height="243" role="img" aria-label="Red original"></canvas>
+          <figcaption><strong>Red original</strong>243 × 243, espaciado \(a\)</figcaption>
+        </figure>
+        <figure>
+          <canvas id="b1" width="81" height="81" role="img" aria-label="Red tras un paso de bloques"></canvas>
+          <figcaption><strong>Un paso</strong>81 × 81, espaciado \(3a\)</figcaption>
+        </figure>
+        <figure>
+          <canvas id="b2" width="27" height="27" role="img" aria-label="Red tras dos pasos de bloques"></canvas>
+          <figcaption><strong>Dos pasos</strong>27 × 27, espaciado \(9a\)</figcaption>
+        </figure>
+      </div>
+      <div class="block-controls">
+        <span class="label" id="presetLabel">Fijar temperatura</span>
+        <div class="pillrow" role="group" aria-labelledby="presetLabel">
+          <button class="pill" type="button" data-t="1.8">T = 0.8 T<sub>c</sub></button>
+          <button class="pill" type="button" data-t="tc">T = T<sub>c</sub></button>
+          <button class="pill" type="button" data-t="2.95">T = 1.3 T<sub>c</sub></button>
+        </div>
+      </div>
+      <p class="block-read" id="blockRead" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- Decimación 1D -->
+  <section id="decimacion">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Decimación en 1D: el flujo que no se detiene</h2>
+        <p>En la cadena de Ising sin campo, sumar sobre un espín de cada dos da un acoplamiento renormalizado exacto, \(K' = \tfrac12 \ln\cosh 2K\), con \(K = J/k_BT\). Equivale a \(\tanh K' = \tanh^2 K\), así que \(\xi = -1/\ln\tanh K\) se divide exactamente por 2 en cada paso. El único punto fijo finito es \(K^* = 0\): todo acoplamiento fluye a alta temperatura y la cadena no tiene transición a \(T > 0\).</p>
+      </div>
+      <div class="cobweb">
+        <div>
+          <svg id="cob" viewBox="0 0 440 440" role="img" aria-label="Diagrama de telaraña de la recursión K prima igual a un medio logaritmo de coseno hiperbólico de 2K"></svg>
+          <div class="legend" style="margin-top:12px"><span><i></i>\(K' = \tfrac12\ln\cosh 2K\)</span><span><i class="dash"></i>\(K' = K\)</span><span><i class="dot"></i>\(K^* = 0\), punto fijo estable (\(T = \infty\))</span></div>
+        </div>
+        <div class="panel">
+          <div class="control">
+            <div class="control-head">
+              <label for="k0">Acoplamiento inicial \(K_0\)</label>
+              <output id="k0Out" for="k0" class="num">1.50</output>
+            </div>
+            <input type="range" id="k0" min="0.1" max="2.2" step="0.01" value="1.5">
+            <p class="hint">Un \(K_0\) grande es una cadena fría. Aun así, el flujo la lleva a \(K = 0\).</p>
+          </div>
+          <table class="iter-table num" aria-label="Iteraciones de la decimación">
+            <thead><tr><th>Paso</th><th>\(K_n\)</th><th>\(\xi_n\) (sitios)</th><th>\(\xi_{n-1}/\xi_n\)</th></tr></thead>
+            <tbody id="iterBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ideas -->
+  <section id="ideas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Tres ideas para llevarse</h2>
+      </div>
+      <div class="ideas">
+        <article class="idea">
+          <h3>Cuando ξ diverge, el sistema pierde su escala</h3>
+          <div class="idea-body">
+            <p>Lejos de \(T_c\) un espín solo “siente” a sus vecinos hasta una distancia \(\xi\). En \(T_c\) esa distancia crece sin límite: hay islas dentro de islas, la red se ve igual a cualquier aumento y la correlación pasa de decaer exponencialmente a decaer como potencia.</p>
+            <div class="eq">\[G(r) \sim \frac{e^{-r/\xi}}{r^{(d-1)/2}}\ (T \neq T_c), \qquad G(r) \sim \frac{1}{r^{\,d-2+\eta}}\ (T = T_c), \qquad \xi \sim |T - T_c|^{-\nu}\]</div>
+            <p class="src">Advanced Statistical Physics 2024 (Utrecht), cap. 11 · Critical Phenomena and the RG (UBC), sección longitud de correlación</p>
+          </div>
+        </article>
+        <article class="idea">
+          <h3>En 1D la entropía siempre gana</h3>
+          <div class="idea-body">
+            <p>Una pared de dominio en una cadena abierta cuesta una energía fija \(2J\), pero puede ponerse en cualquiera de \(N\) lugares. A cualquier \(T > 0\) y \(N\) grande, crear paredes baja la energía libre y el orden se destruye. En 2D la pared cuesta \(\sim 2JL\) y el orden sobrevive a baja \(T\).</p>
+            <div class="eq">\[\Delta F = 2J - k_B T \ln N \;\xrightarrow{\,N\to\infty\,}\; -\infty\]</div>
+            <p class="src">Advanced Statistical Physics: Phase Transitions (LPTHE), sec. 1.2 · McGreevy, Physics 217, sec. 3.1</p>
+          </div>
+        </article>
+        <article class="idea">
+          <h3>El RG olvida los detalles y conserva la clase</h3>
+          <div class="idea-body">
+            <p>Agrupar espines en bloques y reescalar mueve los acoplamientos por un flujo. Un punto crítico es un punto fijo de ese flujo. Las direcciones relevantes, como la temperatura, se alejan de él; las irrelevantes se apagan. Sistemas con microfísica distinta caen al mismo punto fijo y comparten exponentes: eso es la universalidad.</p>
+            <div class="eq">\[K' = R_b(K), \qquad \xi' = \xi / b, \qquad \delta g_i' = b^{\,y_i}\,\delta g_i\]</div>
+            <p class="src">Phase Transitions and Collective Phenomena (Cambridge TCM), sec. 3.2 · Physics 7240 (Colorado), lección 5</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exponentes -->
+  <section id="exponentes" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Los números exactos de Onsager</h2>
+        <p>Campo medio (Landau) ignora las fluctuaciones y falla en \(d = 2\). La solución exacta de la red cuadrada da exponentes muy distintos.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="exp-table num">
+          <thead><tr><th>Exponente</th><th>Qué mide</th><th>Ising 2D exacto</th><th>Campo medio</th></tr></thead>
+          <tbody>
+            <tr><td class="big">\(\alpha\)</td><td class="what">calor específico, \(C \sim |t|^{-\alpha}\)</td><td class="big">0 <span class="muted" style="font-size:15px">(log)</span></td><td class="big">0 <span class="muted" style="font-size:15px">(salto)</span></td></tr>
+            <tr><td class="big">\(\beta\)</td><td class="what">magnetización, \(m \sim (-t)^{\beta}\)</td><td class="big">1/8</td><td class="big">1/2</td></tr>
+            <tr><td class="big">\(\gamma\)</td><td class="what">susceptibilidad, \(\chi \sim |t|^{-\gamma}\)</td><td class="big">7/4</td><td class="big">1</td></tr>
+            <tr><td class="big">\(\delta\)</td><td class="what">isoterma crítica, \(m \sim h^{1/\delta}\)</td><td class="big">15</td><td class="big">3</td></tr>
+            <tr><td class="big">\(\nu\)</td><td class="what">longitud de correlación, \(\xi \sim |t|^{-\nu}\)</td><td class="big">1</td><td class="big">1/2</td></tr>
+            <tr><td class="big">\(\eta\)</td><td class="what">correlación en \(T_c\), \(G \sim r^{-(d-2+\eta)}\)</td><td class="big">1/4</td><td class="big">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tc-line">
+        <span>\(\dfrac{k_B T_c}{J} = \dfrac{2}{\ln(1+\sqrt 2)} \approx 2.269\)</span>
+        <span>\(K_c = \tfrac12\ln(1+\sqrt2) \approx 0.4407\)</span>
+      </div>
+      <p class="hint" style="margin-top:22px">Fuentes: Phase Transitions and Collective Phenomena (Cambridge TCM), tabla 3.1 · Critical Phenomena and the RG (UBC), ec. (22) · Advanced Statistical Physics 2024 (Utrecht), sec. 7.4. Con \(t = (T - T_c)/T_c\).</p>
+    </div>
+  </section>
+
+  <!-- Preguntas -->
+  <section id="preguntas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Tres preguntas rápidas</h2>
+        <p>Responde antes de mirar la explicación. Sirven también para abrir la discusión en clase.</p>
+      </div>
+      <div class="quiz" id="quiz"></div>
+      <div class="score" style="margin-top:56px">
+        <p id="score" class="num" aria-live="polite">0 de 3 respondidas</p>
+        <button class="pill" type="button" id="resetQuiz">Reiniciar preguntas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fuentes -->
+  <section id="fuentes" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Fuentes</h2></div>
+      <div class="sources">
+        <a href="https://webspace.science.uu.nl/~graaf156/doc/notes_asm_2024.pdf" target="_blank" rel="noopener">Advanced Statistical Physics 2024 · Universiteit Utrecht <span>PDF</span></a>
+        <a href="https://www.lpthe.jussieu.fr/~leticia/TEACHING/Master2017/intro-phase-transitions.pdf" target="_blank" rel="noopener">L. Cugliandolo, Advanced Statistical Physics: Phase Transitions · LPTHE <span>PDF</span></a>
+        <a href="https://phas.ubc.ca/~berciu/TEACHING/PHYS502/PROJECTS/20-RG-PS2.pdf" target="_blank" rel="noopener">Critical Phenomena and the Renormalization Group · UBC <span>PDF</span></a>
+        <a href="https://www.tcm.phy.cam.ac.uk/~achc2/phase/notes.pdf" target="_blank" rel="noopener">Phase Transitions and Collective Phenomena · Cambridge TCM <span>PDF</span></a>
+        <a href="https://mcgreevy.physics.ucsd.edu/f18/2018F-217-lectures.pdf" target="_blank" rel="noopener">J. McGreevy, Physics 217: The Renormalization Group · UCSD <span>PDF</span></a>
+        <a href="https://www.colorado.edu/faculty/leo-radzihovsky/media/28" target="_blank" rel="noopener">L. Radzihovsky, Physics 7240, lección 5 · Colorado <span>PDF</span></a>
+        <a href="http://www.damtp.cam.ac.uk/user/tong/sft/sft.pdf" target="_blank" rel="noopener">D. Tong, Statistical Field Theory · Cambridge DAMTP <span>PDF</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<script>
+(() => {
+  "use strict";
+  const TC = 2 / Math.log(1 + Math.SQRT2);
+  const reduceMotion = Curso.reduceMotion;
+
+  /* ---------------- Ising engine ---------------- */
+  class Ising {
+    constructor(W, H) {
+      this.W = W; this.H = H; this.N = W * H;
+      this.s = new Int8Array(this.N);
+      this.stack = new Int32Array(this.N);
+      this.acc = new Float64Array(10);
+      this.randomize();
+      this.setParams(TC, 0);
+    }
+    randomize() { const s = this.s; for (let i = 0; i < this.N; i++) s[i] = Math.random() < 0.5 ? 1 : -1; }
+    order(sign = 1) { this.s.fill(sign); }
+    setParams(T, h) {
+      this.T = T; this.h = h; this.beta = 1 / T;
+      for (let a = 0; a < 2; a++) {
+        const si = a ? 1 : -1;
+        for (let k = 0; k < 5; k++) {
+          const sum = 2 * k - 4;
+          const dE = 2 * si * (sum + h);
+          this.acc[a * 5 + k] = dE <= 0 ? 1 : Math.exp(-this.beta * dE);
+        }
+      }
+      this.pAdd = 1 - Math.exp(-2 * this.beta);
+    }
+    metropolisSweep() {
+      const { W, H, N, s, acc } = this;
+      for (let n = 0; n < N; n++) {
+        const i = (Math.random() * N) | 0;
+        const x = i % W, y = (i - x) / W;
+        const r = y * W + (x + 1 === W ? 0 : x + 1);
+        const l = y * W + (x === 0 ? W - 1 : x - 1);
+        const d = (y + 1 === H ? 0 : y + 1) * W + x;
+        const u = (y === 0 ? H - 1 : y - 1) * W + x;
+        const sum = s[r] + s[l] + s[d] + s[u];
+        const si = s[i];
+        const a = acc[((si + 1) >> 1) * 5 + ((sum + 4) >> 1)];
+        if (a >= 1 || Math.random() < a) s[i] = -si;
+      }
+    }
+    wolffCluster() {
+      const { W, H, N, s, stack, pAdd } = this;
+      const seed = (Math.random() * N) | 0;
+      const spin = s[seed];
+      let top = 0, size = 1;
+      s[seed] = -spin; stack[top++] = seed;
+      while (top > 0) {
+        const i = stack[--top];
+        const x = i % W, y = (i - x) / W;
+        const nb0 = y * W + (x + 1 === W ? 0 : x + 1);
+        const nb1 = y * W + (x === 0 ? W - 1 : x - 1);
+        const nb2 = (y + 1 === H ? 0 : y + 1) * W + x;
+        const nb3 = (y === 0 ? H - 1 : y - 1) * W + x;
+        if (s[nb0] === spin && Math.random() < pAdd) { s[nb0] = -spin; stack[top++] = nb0; size++; }
+        if (s[nb1] === spin && Math.random() < pAdd) { s[nb1] = -spin; stack[top++] = nb1; size++; }
+        if (s[nb2] === spin && Math.random() < pAdd) { s[nb2] = -spin; stack[top++] = nb2; size++; }
+        if (s[nb3] === spin && Math.random() < pAdd) { s[nb3] = -spin; stack[top++] = nb3; size++; }
+      }
+      return size;
+    }
+    wolffSweep() { let flipped = 0, guard = 0; while (flipped < this.N && guard++ < 4000) flipped += this.wolffCluster(); }
+  }
+
+  /* ---------------- Rendering helpers ---------------- */
+  function drawSpins(ctx, img, spins, up, down) {
+    const d = img.data;
+    for (let i = 0, j = 0; i < spins.length; i++, j += 4) {
+      const c = spins[i] > 0 ? up : down;
+      d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function block3(src, Ws) {
+    const Wb = Ws / 3, out = new Int8Array(Wb * Wb);
+    for (let by = 0; by < Wb; by++) for (let bx = 0; bx < Wb; bx++) {
+      let sum = 0;
+      for (let dy = 0; dy < 3; dy++) { const row = (by * 3 + dy) * Ws + bx * 3; sum += src[row] + src[row + 1] + src[row + 2]; }
+      out[by * Wb + bx] = sum > 0 ? 1 : -1;
+    }
+    return out;
+  }
+
+  /* ---------------- Hero: lattice on molten light ---------------- */
+  Curso.hero({
+    canvas: document.getElementById("heroCanvas"),
+    toggle: document.getElementById("heroToggle"),
+    interval: 66,
+    init(ctx, w, h) {
+      const H = 84, W = Math.max(48, Math.round(H * w / h));
+      const sim = new Ising(W, H);
+      sim.setParams(2.42, 0);
+      for (let k = 0; k < 220; k++) sim.metropolisSweep();
+      ctx.canvas.width = W; ctx.canvas.height = H;
+      return { sim, img: ctx.createImageData(W, H) };
+    },
+    frame(ctx, st, t) {
+      if (t > 0) st.sim.metropolisSweep();
+      const { W, H, s } = st.sim, d = st.img.data;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x, j = i * 4;
+        if (s[i] > 0) {
+          const u = 0.08 + 0.84 * (x / W) + 0.14 * Math.sin(6.283 * y / H + t * 0.00021) + 0.08 * Math.sin(t * 0.00013 + 3 * x / W);
+          const c = Curso.iri(u);
+          d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2];
+        } else { d[j] = 6; d[j + 1] = 6; d[j + 2] = 6; }
+        d[j + 3] = 255;
+      }
+      ctx.putImageData(st.img, 0, 0);
+    }
+  });
+  let resizeTimer;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { resizePlot(); drawPlot(); }, 200); });
+
+  /* ---------------- Lab ---------------- */
+  const L = 243;
+  const lab = new Ising(L, L);
+  const labCanvas = document.getElementById("lab"), labCtx = labCanvas.getContext("2d"), labImg = labCtx.createImageData(L, L);
+  const INK = [0, 0, 0], PAPER = [255, 255, 255];
+  const bCtx = [0, 1, 2].map(k => document.getElementById("b" + k).getContext("2d"));
+  const bImg = [bCtx[0].createImageData(243, 243), bCtx[1].createImageData(81, 81), bCtx[2].createImageData(27, 27)];
+  const ON_DARK_UP = [255, 255, 255], ON_DARK_DOWN = [0, 0, 0];
+
+  const temp = document.getElementById("temp"), tempOut = document.getElementById("tempOut"), tempRatio = document.getElementById("tempRatio");
+  const field = document.getElementById("field"), fieldOut = document.getElementById("fieldOut"), fieldHint = document.getElementById("fieldHint");
+  const algoMetro = document.getElementById("algoMetro"), algoWolff = document.getElementById("algoWolff");
+  const playLab = document.getElementById("playLab");
+  const stateNote = document.getElementById("stateNote"), blockRead = document.getElementById("blockRead");
+  const rM = document.getElementById("rM"), rE = document.getElementById("rE"), rXi = document.getElementById("rXi");
+  document.getElementById("tcTick").style.left = ((TC - 1) / 3 * 100).toFixed(2) + "%";
+
+  let algo = "wolff", labRunning = !reduceMotion, labVisible = true;
+  const R = Math.floor(L / 2);
+  const cosT = new Float64Array(L), sinT = new Float64Array(L);
+  for (let x = 0; x < L; x++) { cosT[x] = Math.cos(2 * Math.PI * x / L); sinT[x] = Math.sin(2 * Math.PI * x / L); }
+
+  const avg = { n: 0, absM: 0, m2: 0, e: 0, F: 0, corr: new Float64Array(R + 1) };
+  function resetAvg() { avg.n = 0; }
+  function accumulate(key, v, a) { avg[key] = avg.n === 0 ? v : avg[key] + a * (v - avg[key]); }
+
+  function measure(withCorr) {
+    const s = lab.s;
+    let M = 0, E = 0, re1 = 0, im1 = 0, re2 = 0, im2 = 0;
+    for (let y = 0; y < L; y++) {
+      const yd = (y + 1 === L ? 0 : y + 1) * L, row = y * L;
+      for (let x = 0; x < L; x++) {
+        const si = s[row + x];
+        M += si;
+        E -= si * (s[row + (x + 1 === L ? 0 : x + 1)] + s[yd + x]);
+        re1 += si * cosT[x]; im1 += si * sinT[x];
+        re2 += si * cosT[y]; im2 += si * sinT[y];
+      }
+    }
+    const N = lab.N, m = M / N;
+    const a = Math.max(1 / (avg.n + 1), 0.025);
+    accumulate("absM", Math.abs(m), a);
+    accumulate("m2", m * m, a);
+    accumulate("e", (E - lab.h * M) / N, a);
+    accumulate("F", (re1 * re1 + im1 * im1 + re2 * re2 + im2 * im2) / (2 * N), a);
+    if (withCorr) {
+      const c = new Float64Array(R + 1);
+      for (let y = 0; y < L; y++) {
+        const row = y * L;
+        for (let x = 0; x < L; x++) {
+          const si = s[row + x];
+          for (let r = 0; r <= R; r++) {
+            const xr = x + r < L ? x + r : x + r - L;
+            const yr = y + r < L ? y + r : y + r - L;
+            c[r] += si * (s[row + xr] + s[yr * L + x]);
+          }
+        }
+      }
+      for (let r = 0; r <= R; r++) {
+        const v = c[r] / (2 * N);
+        avg.corr[r] = avg.n === 0 ? v : avg.corr[r] + Math.max(a, 0.05) * (v - avg.corr[r]);
+      }
+    }
+    avg.n++;
+  }
+  function xiEstimate() {
+    const r = lab.T / TC;
+    if (r >= 0.97 && r <= 1.05) {
+      // Critical window: finite-size second-moment length from S(0) and S(2π/L).
+      const chi = avg.m2 * lab.N;
+      if (avg.F <= 0 || chi <= avg.F) return 0;
+      return Math.sqrt(chi / avg.F - 1) / (2 * Math.sin(Math.PI / L));
+    }
+    // Away from Tc: distance at which the connected correlation falls to 1/e of its r = 0 value.
+    const sub = r < 0.97 ? avg.absM * avg.absM : 0;
+    const g0 = avg.corr[0] - sub;
+    if (g0 <= 0) return 0;
+    const target = g0 / Math.E;
+    for (let k = 1; k <= R; k++) {
+      const g = avg.corr[k] - sub;
+      if (g <= target) {
+        const gp = avg.corr[k - 1] - sub;
+        return (k - 1) + (gp - target) / Math.max(1e-9, gp - g);
+      }
+    }
+    return R;
+  }
+
+  function setTemp(T, fromSlider) {
+    T = Math.min(4, Math.max(1, T));
+    if (!fromSlider) temp.value = T;
+    lab.setParams(T, lab.h);
+    tempOut.textContent = T.toFixed(3);
+    tempRatio.innerHTML = "T / T<sub>c</sub> = " + (T / TC).toFixed(3);
+    resetAvg();
+    updateNotes();
+  }
+  function setField(h) {
+    lab.setParams(lab.T, h);
+    fieldOut.textContent = (h >= 0 ? "" : "−") + Math.abs(h).toFixed(2);
+    resetAvg();
+  }
+  function setAlgo(a) {
+    algo = a;
+    algoMetro.setAttribute("aria-pressed", String(a === "metro"));
+    algoWolff.setAttribute("aria-pressed", String(a === "wolff"));
+    field.disabled = a === "wolff";
+    if (a === "wolff" && lab.h !== 0) { field.value = 0; setField(0); }
+    fieldHint.textContent = a === "wolff"
+      ? "Wolff solo trabaja con h = 0. Cambia a Metropolis para aplicar campo."
+      : "El campo rompe la simetría s → −s y elige un signo.";
+    resetAvg();
+  }
+  function updateNotes() {
+    const r = lab.T / TC;
+    let s, b;
+    if (r < 0.93) {
+      s = "Fase ordenada. Domina un signo y las islas del otro son pequeñas: ξ es corta, aunque la magnetización sea grande.";
+      b = "Bajo T_c los bloques se vuelven de un solo color: el flujo va al punto fijo de T = 0.";
+    } else if (r <= 1.04) {
+      s = "Cerca del punto crítico. Hay islas de todos los tamaños y ξ es comparable al tamaño de la red.";
+      b = "En T_c las tres imágenes se parecen: la red es autosemejante, un punto fijo del RG.";
+    } else {
+      s = "Fase desordenada. Los espines solo se alinean con vecinos cercanos: ξ son unos pocos sitios.";
+      b = "Sobre T_c los bloques se vuelven ruido: el flujo va al punto fijo de T = ∞.";
+    }
+    stateNote.textContent = s;
+    blockRead.textContent = b.replace(/T_c/g, "Tc");
+  }
+
+  temp.addEventListener("input", () => setTemp(parseFloat(temp.value), true));
+  field.addEventListener("input", () => setField(parseFloat(field.value)));
+  algoMetro.addEventListener("click", () => setAlgo("metro"));
+  algoWolff.addEventListener("click", () => setAlgo("wolff"));
+  document.getElementById("goTc").addEventListener("click", () => setTemp(TC));
+  document.getElementById("hot").addEventListener("click", () => { lab.randomize(); resetAvg(); render(); });
+  document.getElementById("cold").addEventListener("click", () => { lab.order(1); resetAvg(); render(); });
+  function syncPlay() { playLab.textContent = labRunning ? "Pausar" : "Reanudar"; playLab.setAttribute("aria-pressed", String(!labRunning)); }
+  playLab.addEventListener("click", () => { labRunning = !labRunning; syncPlay(); });
+  document.querySelectorAll("[data-t]").forEach(btn => btn.addEventListener("click", () => {
+    const v = btn.dataset.t;
+    setTemp(v === "tc" ? TC : parseFloat(v));
+  }));
+
+  /* plot */
+  const plot = document.getElementById("plot"), pctx = plot.getContext("2d");
+  let PW = 0, PH = 0, DPR = 1;
+  function resizePlot() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    const r = plot.getBoundingClientRect();
+    PW = Math.max(200, r.width); PH = r.height || 220;
+    plot.width = Math.round(PW * DPR); plot.height = Math.round(PH * DPR);
+  }
+  function drawPlot() {
+    if (!PW) return;
+    const ctx = pctx;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, PW, PH);
+    const padL = 40, padR = 8, padT = 10, padB = 30;
+    const w = PW - padL - padR, h = PH - padT - padB;
+    const X = r => padL + (r / R) * w, Y = g => padT + (1 - g) * h;
+    ctx.font = "13px Inter, system-ui, sans-serif";
+    ctx.fillStyle = "#6d6d6d"; ctx.strokeStyle = "#dcdcdc"; ctx.lineWidth = 1;
+    [0, 0.5, 1].forEach(g => { ctx.beginPath(); ctx.moveTo(padL, Y(g) + .5); ctx.lineTo(padL + w, Y(g) + .5); ctx.stroke(); ctx.fillText(g.toFixed(1), 6, Y(g) + 4); });
+    [0, 40, 80, 120].forEach(r => { if (r <= R) ctx.fillText(String(r), X(r) - 6, PH - 10); });
+    ctx.fillText("r (sitios)", padL + w - 60, PH - 10);
+    ctx.strokeStyle = "#000"; ctx.beginPath(); ctx.moveTo(padL + .5, padT); ctx.lineTo(padL + .5, padT + h); ctx.lineTo(padL + w, padT + h + .5); ctx.stroke();
+    if (avg.n < 2) return;
+    ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = "#000"; ctx.beginPath();
+    for (let r = 1; r <= R; r++) { const g = Math.pow(r, -0.25); r === 1 ? ctx.moveTo(X(r), Y(g)) : ctx.lineTo(X(r), Y(g)); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2; ctx.beginPath();
+    for (let r = 0; r <= R; r++) {
+      const g = Math.max(-0.05, Math.min(1, avg.corr[r]));
+      r === 0 ? ctx.moveTo(X(r), Y(g)) : ctx.lineTo(X(r), Y(g));
+    }
+    ctx.stroke();
+  }
+
+  function render() {
+    drawSpins(labCtx, labImg, lab.s, INK, PAPER);
+    const b1 = block3(lab.s, 243), b2 = block3(b1, 81);
+    drawSpins(bCtx[0], bImg[0], lab.s, ON_DARK_UP, ON_DARK_DOWN);
+    drawSpins(bCtx[1], bImg[1], b1, ON_DARK_UP, ON_DARK_DOWN);
+    drawSpins(bCtx[2], bImg[2], b2, ON_DARK_UP, ON_DARK_DOWN);
+  }
+
+  let frame = 0;
+  function labLoop() {
+    if (labRunning && labVisible) {
+      if (algo === "wolff") lab.wolffSweep(); else { lab.metropolisSweep(); lab.metropolisSweep(); }
+      measure(frame % 6 === 0);
+      render();
+      if (frame % 6 === 0) {
+        rM.textContent = avg.absM.toFixed(3);
+        rE.textContent = avg.e.toFixed(3);
+        const xi = xiEstimate();
+        rXi.textContent = xi > 0.6 * L ? "≈ L" : xi.toFixed(1);
+        drawPlot();
+      }
+      frame++;
+    }
+    requestAnimationFrame(labLoop);
+  }
+  const labIO = new IntersectionObserver(es => { labVisible = es.some(e => e.isIntersecting); }, { rootMargin: "200px" });
+  labIO.observe(labCanvas); labIO.observe(document.getElementById("b0"));
+
+  /* warm start so the first frame is already a critical configuration */
+  setAlgo("wolff");
+  setTemp(TC);
+  for (let k = 0; k < 60; k++) lab.wolffSweep();
+  for (let k = 0; k < 12; k++) { lab.wolffSweep(); measure(k % 3 === 0); }
+  render();
+  resizePlot();
+  rM.textContent = avg.absM.toFixed(3); rE.textContent = avg.e.toFixed(3); { const xi0 = xiEstimate(); rXi.textContent = xi0 > 0.6 * L ? "≈ L" : xi0.toFixed(1); }
+  drawPlot();
+  syncPlay();
+  requestAnimationFrame(labLoop);
+
+  /* ---------------- Cobweb ---------------- */
+  const svg = document.getElementById("cob"), NS = "http://www.w3.org/2000/svg";
+  const KMAX = 2.25, P = 48, S = 440 - P - 16;
+  const sx = k => P + (k / KMAX) * S, sy = k => 440 - P - (k / KMAX) * S;
+  const f = K => 0.5 * Math.log(Math.cosh(2 * K));
+  function el(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; return e; }
+  function drawCobweb(K0) {
+    svg.textContent = "";
+    for (let k = 0; k <= 2; k += 0.5) {
+      svg.appendChild(el("line", { x1: sx(k), x2: sx(k), y1: sy(0), y2: sy(KMAX), stroke: "#ececec", "stroke-width": 1 }));
+      svg.appendChild(el("line", { y1: sy(k), y2: sy(k), x1: sx(0), x2: sx(KMAX), stroke: "#ececec", "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: sx(k), y: sy(0) + 22, "text-anchor": "middle", "font-size": 13, fill: "#6d6d6d" }, k.toFixed(1)));
+      if (k > 0) svg.appendChild(el("text", { x: sx(0) - 10, y: sy(k) + 4, "text-anchor": "end", "font-size": 13, fill: "#6d6d6d" }, k.toFixed(1)));
+    }
+    svg.appendChild(el("line", { x1: sx(0), y1: sy(0), x2: sx(KMAX), y2: sy(0), stroke: "#000" }));
+    svg.appendChild(el("line", { x1: sx(0), y1: sy(0), x2: sx(0), y2: sy(KMAX), stroke: "#000" }));
+    svg.appendChild(el("text", { x: sx(KMAX), y: sy(0) + 40, "text-anchor": "end", "font-size": 14, fill: "#000" }, "K"));
+    svg.appendChild(el("text", { x: sx(0) - 34, y: sy(KMAX) + 4, "font-size": 14, fill: "#000" }, "K′"));
+    svg.appendChild(el("line", { x1: sx(0), y1: sy(0), x2: sx(KMAX), y2: sy(KMAX), stroke: "#000", "stroke-width": 1.2, "stroke-dasharray": "6 5", fill: "none" }));
+    let d = "";
+    for (let i = 0; i <= 120; i++) { const k = KMAX * i / 120; d += (i ? "L" : "M") + sx(k).toFixed(1) + " " + sy(f(k)).toFixed(1); }
+    svg.appendChild(el("path", { d, stroke: "#000", "stroke-width": 2, fill: "none" }));
+    let web = "M" + sx(K0) + " " + sy(0), K = K0;
+    const ks = [K0];
+    for (let n = 0; n < 10; n++) {
+      const Kn = f(K);
+      web += " L" + sx(K) + " " + sy(Kn) + " L" + sx(Kn) + " " + sy(Kn);
+      K = Kn; ks.push(K);
+    }
+    const path = el("path", { d: web, stroke: "#000", "stroke-width": 1.4, fill: "none", opacity: 0.55 });
+    svg.appendChild(path);
+    if (!reduceMotion && path.getTotalLength) {
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+      path.getBoundingClientRect();
+      path.style.transition = "stroke-dashoffset 1.25s cubic-bezier(0.19, 1, 0.22, 1)";
+      path.style.strokeDashoffset = 0;
+    }
+    svg.appendChild(el("circle", { cx: sx(K0), cy: sy(f(K0)), r: 5, fill: "#fff", stroke: "#000", "stroke-width": 1.5 }));
+    svg.appendChild(el("circle", { cx: sx(0), cy: sy(0), r: 6, fill: "#000" }));
+    return ks;
+  }
+  const k0 = document.getElementById("k0"), k0Out = document.getElementById("k0Out"), iterBody = document.getElementById("iterBody");
+  const xi1D = K => { const t = Math.tanh(K); return t > 0 ? -1 / Math.log(t) : 0; };
+  function updateCobweb() {
+    const K0 = parseFloat(k0.value);
+    k0Out.textContent = K0.toFixed(2);
+    const ks = drawCobweb(K0).slice(0, 6);
+    iterBody.textContent = "";
+    ks.forEach((K, n) => {
+      const tr = document.createElement("tr");
+      const xi = xi1D(K), prev = n ? xi1D(ks[n - 1]) : null;
+      tr.innerHTML = "<td>" + n + "</td><td>" + K.toFixed(4) + "</td><td>" + (xi < 1e-3 ? "≈ 0" : xi.toFixed(3)) + "</td><td>" + (prev && xi > 1e-6 ? (prev / xi).toFixed(3) : "—") + "</td>";
+      iterBody.appendChild(tr);
+    });
+  }
+  k0.addEventListener("input", updateCobweb);
+  updateCobweb();
+
+  /* ---------------- Quiz ---------------- */
+  const QUIZ = [
+    {
+      q: "¿Cómo decae la correlación conexa G(r) justo en T = Tc?",
+      opts: [
+        "Exponencialmente, con una ξ finita.",
+        "Se anula para distancias mayores que un sitio.",
+        "Como una potencia de r, G ∼ 1/r^(d−2+η).",
+        "Se queda constante e igual a 1."
+      ],
+      a: 2,
+      why: "En Tc la longitud de correlación diverge, así que no queda escala para un decaimiento exponencial. Lo que sobrevive es una ley de potencia fijada por el exponente η (η = 1/4 en 2D).",
+      src: "Critical Phenomena and the RG (UBC), sección longitud de correlación"
+    },
+    {
+      q: "¿Por qué Ising 2D sí ordena a T > 0 y la cadena 1D no?",
+      opts: [
+        "En 2D una pared de dominio cuesta energía ∼ L, que a baja T supera a su entropía.",
+        "En 2D la entropía de las fluctuaciones es nula.",
+        "En 2D no existen paredes de dominio.",
+        "En 2D el orden requiere un campo externo."
+      ],
+      a: 0,
+      why: "En 1D la pared cuesta 2J fijo contra una entropía ∼ ln N. En 2D su energía crece con el perímetro, ∼ 2JL, y a T suficientemente baja ya no compensa crearla.",
+      src: "McGreevy, Physics 217, sec. 3.1"
+    },
+    {
+      q: "Cerca de un punto fijo del RG, ¿qué define a un acoplamiento relevante?",
+      opts: [
+        "Decrece hacia cero al reescalar.",
+        "Crece al reescalar y aleja al sistema del punto fijo.",
+        "No cambia con el factor de escala b.",
+        "Es tangente a la superficie crítica y no cambia la temperatura."
+      ],
+      a: 1,
+      why: "Un acoplamiento relevante tiene autovalor y > 0, así que crece como b^y al alejar la cámara. La temperatura es relevante: por eso hay que ajustarla para estar en Tc.",
+      src: "Phase Transitions and Collective Phenomena (Cambridge TCM), sec. 3.2"
+    }
+  ];
+  Curso.quiz(document.getElementById("quiz"), document.getElementById("score"), document.getElementById("resetQuiz"), QUIZ);
+})();
+</script>

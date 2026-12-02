@@ -1,0 +1,289 @@
+\chapter{Transiciones de fase y la teoría de Landau}
+\label{cap:transiciones}
+
+\begin{enestecapitulo}
+  \item Reconocer una transición de fase y su parámetro de orden
+  \item Clasificar las transiciones según la derivada de la energía libre que salta
+  \item Describir la materia cerca de un punto crítico con exponentes críticos
+  \item Construir la energía libre de Landau a partir de la simetría
+  \item Obtener transiciones continuas y de primer orden con un mismo esquema
+  \item Agregar gradientes con Ginzburg-Landau y calcular una pared de dominio
+  \item Saber cuándo falla la teoría de campo medio
+\end{enestecapitulo}
+
+El agua hierve a 100~°C a presión atmosférica, el hierro deja de ser un imán sobre los 770~°C y ciertos metales pierden toda su resistencia eléctrica bajo unos pocos kelvin. En los tres casos, un cambio pequeño de temperatura produce un cambio cualitativo en el estado de la materia. Esos cambios son \emph{transiciones de fase}, y su explicación microscópica ocupó buena parte de la física del siglo~XX.
+
+En este capítulo trabajamos con la herramienta más económica para describirlas, la teoría de Landau. Con una energía libre escrita en pocas líneas, y sin resolver ningún modelo microscópico, Landau obtiene la forma de las transiciones, sus exponentes críticos y la estructura de las paredes entre dominios. Al final vemos dónde deja de funcionar, porque esa falla motiva todo el capítulo siguiente.
+
+La página interactiva de este módulo permite deformar la energía libre de Landau y ver aparecer la histéresis: \url{https://claude.ai/artifact/1NoJ3KyWknNBW3YkAJ83CC}.
+
+% ------------------------------------------------------------------
+\section{Cuando la materia cambia de golpe}
+
+Una transición de fase aparece como una singularidad en alguna función termodinámica. El volumen del agua salta al hervir, la magnetización del hierro cae a cero en la temperatura de Curie, y la capacidad calorífica del helio líquido forma un pico agudo, con forma de letra lambda, a 2.17~K. Esas singularidades tienen un origen preciso en la mecánica estadística, y conviene verlo antes de seguir.
+
+\begin{tecnico}
+Para un sistema finito, la función de partición $Z = \sum_m e^{-\beta\epsilon_m}$ es una suma finita de exponenciales, y cada una es una función analítica de $\beta$. La suma también lo es, y como $Z > 0$, la energía libre $F = -\kB T\ln Z$ resulta analítica a toda temperatura. Ningún sistema finito puede tener entonces un salto o una divergencia verdadera. Las singularidades aparecen solo en el \emph{límite termodinámico}, $N \to \infty$, donde una suma infinita de funciones analíticas puede dejar de ser analítica~\cite{utrecht}.
+\end{tecnico}
+
+La consecuencia práctica es que en una simulación, como la del módulo de Ising, nunca vemos una divergencia, sino picos que se angostan y crecen a medida que aumentamos el tamaño del sistema.
+
+% ------------------------------------------------------------------
+\section{El parámetro de orden}
+
+Para describir una transición necesitamos una cantidad que distinga las dos fases. Esa cantidad es el \emph{parámetro de orden}, que se anula en la fase desordenada, normalmente la de alta temperatura, y toma un valor distinto de cero en la fase ordenada~\cite{ssb}. La Tabla~\ref{tab:orden} muestra algunos ejemplos.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\filacab \cab{Sistema} & \cab{Parámetro de orden} & \cab{Simetría que se rompe} \\
+\midrule
+Ferroimán uniaxial & magnetización $m$ & $m \to -m$ \\
+Líquido y gas cerca del punto crítico & $\rho_{\text{líquido}} - \rho_{\text{gas}}$ & aproximada, solo cerca de $T_c$ \\
+Ferroimán isótropo & vector $\mathbf m$ & rotaciones \\
+Superfluido y superconductor & función de onda compleja $\psi$ & fase global de $\psi$ \\
+\bottomrule
+\end{tabular}
+\caption{Ejemplos de parámetros de orden. La fase ordenada tiene menos simetría que el hamiltoniano que la produce.}
+\label{tab:orden}
+\end{table}
+
+En casi todos los ejemplos, la fase de alta temperatura comparte la simetría del hamiltoniano y la fase de baja temperatura no. El hamiltoniano de un imán uniaxial no distingue entre ``arriba'' y ``abajo'', pero bajo la temperatura de Curie el imán elige una de las dos direcciones. Ese fenómeno se llama \emph{ruptura espontánea de simetría}, y es la idea que Landau usó para construir su teoría.
+
+\begin{recuerda}
+El parámetro de orden $\phi$ vale cero en la fase simétrica y distinto de cero en la fase con simetría rota. Su comportamiento cerca de la transición, continuo o con un salto, decide el tipo de transición.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Qué derivada salta}
+
+La primera clasificación de las transiciones se debe a Ehrenfest y mira la energía libre de Gibbs, $G = F + PV$, que es el potencial natural cuando se fijan la temperatura y la presión. En una transición de \emph{primer orden}, la primera derivada de $G$ es discontinua. Como $S = -\partial G/\partial T$ y $V = \partial G/\partial P$, la entropía y el volumen saltan, y el sistema absorbe un \emph{calor latente} sin cambiar de temperatura~\cite{ssb,utrecht},
+\begin{equation}
+  L = T_c\,\Delta S.
+  \label{eq:calor-latente}
+\end{equation}
+Para el agua a 100~°C el calor latente de vaporización es de unos 2257~kJ/kg, la energía que hay que entregar para separar las moléculas del líquido. Durante la transición coexisten las dos fases.
+
+En una transición \emph{continua}, llamada de segundo orden en la nomenclatura de Ehrenfest, la entropía y el volumen son continuos, no hay calor latente y el parámetro de orden crece desde cero sin saltar. Lo singular aparece en las segundas derivadas, como la capacidad calorífica o la susceptibilidad, que divergen o saltan.
+
+\begin{consejo}
+La línea de coexistencia de una transición de primer orden obedece la ecuación de Clausius-Clapeyron, $\dd P/\dd T = L/(T\,\Delta V)$, que sale de igualar la energía libre de Gibbs de las dos fases a lo largo de la línea. Es una forma rápida de revisar si un calor latente y un cambio de volumen tienen sentido.
+\end{consejo}
+
+La clasificación moderna conserva solo dos categorías, transiciones de primer orden y transiciones continuas. Las de orden superior en el sentido de Ehrenfest prácticamente no aparecen, y la divergencia de la capacidad calorífica en muchas transiciones continuas no encaja bien en su esquema.
+
+% ------------------------------------------------------------------
+\section{Cerca del punto crítico: exponentes críticos}
+
+El final de una línea de primer orden, como el punto crítico del agua a 374~°C y 218~atm, o la temperatura de Curie de un imán, es un \emph{punto crítico}. Cerca de él las magnitudes termodinámicas siguen leyes de potencia en la temperatura reducida $t = (T - T_c)/T_c$. Dos de esas leyes usan la \emph{función de correlación} $G(r)$, que mide cuánto se parecen las fluctuaciones del parámetro de orden en dos puntos separados por una distancia $r$, y la \emph{longitud de correlación} $\xi$, la distancia típica en que esa semejanza se pierde. Los exponentes de esas leyes son los \emph{exponentes críticos}, y la Tabla~\ref{tab:exponentes} los define.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\filacab \cab{Exponente} & \cab{Magnitud} & \cab{Ley} & \cab{Condición} \\
+\midrule
+$\alpha$ & capacidad calorífica & $C \sim |t|^{-\alpha}$ & $h = 0$ \\
+$\beta$ & parámetro de orden & $\phi \sim (-t)^{\beta}$ & $t < 0$, $h = 0$ \\
+$\gamma$ & susceptibilidad & $\chi \sim |t|^{-\gamma}$ & $h = 0$ \\
+$\delta$ & isoterma crítica & $h \sim \phi^{\delta}$ & $t = 0$ \\
+$\nu$ & longitud de correlación & $\xi \sim |t|^{-\nu}$ & $h = 0$ \\
+$\eta$ & correlación en $T_c$ & $G(r) \sim r^{-(d-2+\eta)}$ & $t = 0$ \\
+\bottomrule
+\end{tabular}
+\caption{Definición de los exponentes críticos. El símbolo $h$ es el campo conjugado al parámetro de orden, por ejemplo un campo magnético, y $d$ es la dimensión del espacio.}
+\label{tab:exponentes}
+\end{table}
+
+Los exponentes no dependen de los detalles del sistema. El punto crítico líquido-gas de cualquier fluido simple y la transición de un imán uniaxial tienen el mismo $\beta$, cercano a $1/3$, aunque la física microscópica sea completamente distinta. Ese fenómeno se llama \emph{universalidad}, y los sistemas que comparten exponentes forman una \emph{clase de universalidad}~\cite{tcm}.
+
+\begin{cuidado}
+El exponente crítico $\beta$ no tiene relación con la temperatura inversa $\beta = 1/\kB T$ del capítulo anterior. La notación es la estándar en ambos casos, y el contexto los distingue.
+\end{cuidado}
+
+Cerca del punto crítico, la longitud de correlación $\xi$ llega a ser comparable con la longitud de onda de la luz visible. Las fluctuaciones de densidad dispersan entonces la luz con fuerza y un fluido transparente se vuelve lechoso. Esa \emph{opalescencia crítica} se observa con dióxido de carbono cerca de 31~°C, su temperatura crítica.
+
+Los exponentes tampoco son independientes. La termodinámica y la hipótesis de escala imponen relaciones entre ellos, entre las cuales las más usadas son~\cite{tcm}
+\begin{equation}
+  \alpha + 2\beta + \gamma = 2, \qquad \gamma = \beta(\delta - 1).
+  \label{eq:escala}
+\end{equation}
+La primera es la relación de Rushbrooke y la segunda la de Widom. Con dos exponentes medidos, las relaciones~\eqref{eq:escala} fijan otros dos.
+
+% ------------------------------------------------------------------
+\section{La idea de Landau}
+
+Landau propuso no calcular la energía libre a partir de un modelo microscópico, sino escribirla directamente como función del parámetro de orden. Cerca de una transición continua $\phi$ es pequeño, así que la densidad de energía libre $f$ admite una expansión en potencias de $\phi$. La simetría decide qué términos entran. Para un imán uniaxial sin campo, $f$ no puede cambiar al invertir $\phi \to -\phi$, y solo sobreviven las potencias pares. Agregando el acoplamiento con un campo externo $h$ obtenemos~\cite{ssb,arovas}
+\begin{equation}
+  f(\phi, T) = f_0(T) + \frac{a(T)}{2}\,\phi^2 + \frac{b}{4}\,\phi^4 - h\,\phi, \qquad a(T) = a_0\,(T - T_c),
+  \label{eq:landau}
+\end{equation}
+con $a_0 > 0$ y $b > 0$. El único coeficiente que cambia de signo es el cuadrático, y ese cambio de signo en $T_c$ es toda la transición.
+
+El estado de equilibrio minimiza $f$. Sin campo, la condición $\partial f/\partial\phi = a\phi + b\phi^3 = 0$ tiene la solución $\phi = 0$ a toda temperatura, y bajo $T_c$ también las soluciones
+\begin{equation}
+  \phi_0 = \pm\sqrt{\frac{a_0\,(T_c - T)}{b}}.
+  \label{eq:phi0}
+\end{equation}
+Sobre $T_c$ el único mínimo es $\phi = 0$. Bajo $T_c$ el punto $\phi = 0$ se vuelve un máximo y aparecen dos mínimos simétricos, como muestra la Figura~\ref{fig:landau}. El parámetro de orden crece como $(T_c - T)^{1/2}$, así que la teoría de Landau predice $\beta = 1/2$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.6cm, xlabel={$\phi$}, ylabel={$f - f_0$},
+  xmin=-1.6, xmax=1.6, ymin=-0.3, ymax=0.6, axis lines=middle, every axis label/.style={font=\small},
+  xtick={-1,1}, ytick=\empty, legend style={draw=none, font=\small, fill=white, at={(0.98,0.98)}, anchor=north east}]
+  \addplot[azul500, very thick, domain=-1.6:1.6, samples=200] {0.5*0.5*x^2+0.25*x^4};
+  \addlegendentry{$T > T_c$}
+  \addplot[amarillo500, very thick, dashed, domain=-1.6:1.6, samples=200] {0.25*x^4};
+  \addlegendentry{$T = T_c$}
+  \addplot[rojo500, very thick, densely dotted, domain=-1.6:1.6, samples=200] {-0.5*0.8*x^2+0.25*x^4};
+  \addlegendentry{$T < T_c$}
+\end{axis}
+\end{tikzpicture}
+\caption{Energía libre de Landau~\eqref{eq:landau} sin campo. Bajo $T_c$ el mínimo en $\phi = 0$ se parte en dos mínimos simétricos.}
+\label{fig:landau}
+\end{figure}
+
+En $T = T_c$ el término cuadrático desaparece, y la condición de mínimo con campo da $h = b\phi^3$, es decir, $\delta = 3$. La susceptibilidad $\chi = \partial\phi/\partial h$ diverge como $|t|^{-1}$ a ambos lados de $T_c$, así que $\gamma = 1$. Reemplazando~\eqref{eq:phi0} en~\eqref{eq:landau}, la energía libre bajo $T_c$ es $f - f_0 = -a^2/4b$, y la capacidad calorífica $C = -T\,\partial^2 f/\partial T^2$ tiene un salto finito en $T_c$,
+\begin{equation}
+  \Delta C = \frac{T_c\,a_0^2}{2b},
+  \label{eq:salto-c}
+\end{equation}
+sin divergencia, de modo que $\alpha = 0$. Con estos valores, $\alpha + 2\beta + \gamma = 0 + 1 + 1 = 2$ y $\beta(\delta - 1) = 1 = \gamma$, así que Landau cumple las relaciones~\eqref{eq:escala}.
+
+\begin{tecnico}
+Con campo pequeño, la condición de mínimo es $a\phi + b\phi^3 = h$. Derivando respecto de $h$ se obtiene $\chi\,(a + 3b\phi^2) = 1$. Sobre $T_c$, con $\phi = 0$, resulta $\chi = 1/a = 1/[a_0(T - T_c)]$. Bajo $T_c$, con $\phi^2 = -a/b$, resulta $\chi = 1/(-2a) = 1/[2a_0(T_c - T)]$. La divergencia es la misma a ambos lados, pero la amplitud bajo $T_c$ es la mitad.
+\end{tecnico}
+
+\begin{cuidado}
+Los exponentes de Landau son los mismos para cualquier sistema y en cualquier dimensión. Ese resultado contradice los experimentos, que miden $\beta$ cercano a $1/3$ en tres dimensiones. También contradice al modelo de Ising, una red de espines que solo apuntan hacia arriba o hacia abajo, cuya solución exacta en dos dimensiones da $\beta = 1/8$. La teoría de Landau acierta la forma cualitativa de la transición y falla en los números cerca de $T_c$, porque reemplaza el parámetro de orden por su valor más probable e ignora sus fluctuaciones.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{Transiciones de primer orden en Landau}
+
+Si el coeficiente cuártico es negativo, $b < 0$, la expansión~\eqref{eq:landau} no tiene mínimo y hay que agregar un término séxtico positivo para estabilizarla~\cite{ssb,arovas},
+\begin{equation}
+  f = \frac{a}{2}\,\phi^2 + \frac{b}{4}\,\phi^4 + \frac{c}{6}\,\phi^6, \qquad b < 0, \quad c > 0.
+  \label{eq:landau6}
+\end{equation}
+El término negativo crea, a temperatura suficientemente baja, dos mínimos laterales que compiten con el mínimo en $\phi = 0$. A diferencia del caso anterior, los mínimos laterales aparecen con $\phi$ finito, antes de que $\phi = 0$ deje de ser un mínimo.
+
+La transición ocurre cuando los tres mínimos tienen la misma energía libre, es decir, cuando $f(\phi^*) = f(0) = 0$ y $\partial f/\partial\phi = 0$ en $\phi^*$. Resolviendo esas dos condiciones se obtiene
+\begin{equation}
+  a^* = \frac{3b^2}{16c}, \qquad \phi^{*2} = -\frac{3b}{4c}.
+  \label{eq:primer-orden}
+\end{equation}
+En $a = a^*$ el parámetro de orden salta de cero a $|\phi^*|$, la entropía salta con él y aparece un calor latente. Es una transición de primer orden descrita con las mismas herramientas que la continua.
+
+El modelo~\eqref{eq:landau6} también explica la \emph{histéresis}. Al calentar desde la fase ordenada, el mínimo lateral sigue existiendo como mínimo local hasta $a = b^2/4c$, más allá de la transición, y el sistema puede quedar atrapado en él. Al enfriar desde la fase desordenada, $\phi = 0$ sigue siendo mínimo local hasta $a = 0$. Entre esos dos límites hay estados \emph{metaestables}, como el agua sobreenfriada que se mantiene líquida bajo 0~°C hasta que una perturbación inicia el congelamiento.
+
+\begin{consejo}
+En la página interactiva del módulo, elige el modo de primer orden y usa los botones de calentar y enfriar. La curva que sigue el mínimo local se separa del equilibrio y forma el lazo de histéresis entre $t = 0$ y $t = 1/4$, con la transición de equilibrio en $t^* = 3/16$, los mismos números de~\eqref{eq:primer-orden} con $b = -1$ y $c = 1$.
+\end{consejo}
+
+Una transición de primer orden también aparece cuando la simetría no prohíbe un término cúbico $\phi^3$, como ocurre en la transición de un cristal líquido nemático. En ese caso la energía libre deja de ser simétrica y el salto del parámetro de orden aparece incluso con $b > 0$~\cite{tcm}.
+
+% ------------------------------------------------------------------
+\section{Ginzburg-Landau: cuando el orden varía en el espacio}
+
+Hasta aquí $\phi$ fue un número, el mismo en todo el sistema. En un material real el parámetro de orden puede variar de un punto a otro, como en un imán con dominios magnetizados en direcciones opuestas. Ginzburg y Landau extendieron la teoría en 1950, pensando en superconductores, con un término que cobra energía por las variaciones espaciales de $\phi(\mathbf r)$. La energía libre se vuelve un funcional~\cite{ssb,zhou},
+\begin{equation}
+  F[\phi] = \int \dd^d r\left[\frac{K}{2}\,(\nabla\phi)^2 + \frac{a}{2}\,\phi^2 + \frac{b}{4}\,\phi^4 - h\,\phi\right],
+  \label{eq:gl}
+\end{equation}
+donde la constante $K > 0$ mide la rigidez del orden. Un gradiente grande cuesta energía, así que el sistema prefiere que $\phi$ cambie lentamente.
+
+\subsection{Una pared de dominio}
+
+Bajo $T_c$, con $a < 0$, el sistema puede estar en $+\phi_0$ en una región y en $-\phi_0$ en otra. La frontera entre ambas es una \emph{pared de dominio}. Si $\phi$ varía solo a lo largo de $x$, minimizar~\eqref{eq:gl} da la ecuación $K\phi'' = a\phi + b\phi^3$. Su solución con $\phi \to \pm\phi_0$ en $x \to \pm\infty$ es~\cite{cugliandolo,zhou}
+\begin{equation}
+  \phi(x) = \phi_0\tanh\!\left(\frac{x}{w}\right), \qquad w = \sqrt{\frac{2K}{|a|}}.
+  \label{eq:pared}
+\end{equation}
+La pared tiene un ancho finito $w$, porque un cambio brusco costaría mucha energía de gradiente y un cambio lento dejaría una región grande lejos de los mínimos. Su costo por unidad de área es la \emph{tensión superficial}
+\begin{equation}
+  \sigma = \frac{4}{3}\,\frac{K\phi_0^2}{w} = \frac{2\sqrt2}{3}\,\sqrt{K|a|}\,\phi_0^2 \;\propto\; |t|^{3/2},
+  \label{eq:tension}
+\end{equation}
+que se anula al acercarse a $T_c$, donde la pared se ensancha como $|t|^{-1/2}$.
+
+\begin{tecnico}
+Con $\phi = \phi_0\tanh(x/w)$ se cumple $\phi'' = -(2/w^2)\,\phi\,(1 - \phi^2/\phi_0^2)$. Por otra parte, usando $b\phi_0^2 = -a$, el lado derecho de la ecuación es $a\phi + b\phi^3 = a\phi\,(1 - \phi^2/\phi_0^2)$. Las dos expresiones coinciden si $-2K/w^2 = a$, es decir, si $w = \sqrt{2K/|a|}$. Para la tensión, en la solución la energía de gradiente y la de potencial son iguales punto a punto, así que $\sigma = \int K\phi'^2\,\dd x = K\phi_0^2 w^{-1}\int \mathrm{sech}^4 u\,\dd u = \tfrac43 K\phi_0^2/w$.
+\end{tecnico}
+
+\subsection{La longitud de correlación}
+
+El mismo funcional da la longitud de correlación. Si aplicamos un campo $h$ concentrado en un punto, sobre $T_c$ la respuesta $\phi(\mathbf r)$ decae a grandes distancias como $e^{-r/\xi}$, con
+\begin{equation}
+  \xi = \sqrt{\frac{K}{a}} \propto |t|^{-1/2} \quad (T > T_c), \qquad \xi = \sqrt{\frac{K}{2|a|}} \quad (T < T_c).
+  \label{eq:xi-gl}
+\end{equation}
+La longitud de correlación diverge en $T_c$ con $\nu = 1/2$. Justo en $T_c$ la respuesta decae como una potencia, $G(r) \sim r^{-(d-2)}$, que corresponde a $\eta = 0$. En el espacio de Fourier, la función de correlación sobre $T_c$ toma la forma de Ornstein-Zernike, $G(k) \propto 1/(Kk^2 + a)$.
+
+\begin{recuerda}
+La teoría de Landau, o de campo medio, da los exponentes
+\[
+  \alpha = 0, \quad \beta = \tfrac12, \quad \gamma = 1, \quad \delta = 3, \quad \nu = \tfrac12, \quad \eta = 0,
+\]
+para cualquier sistema y en cualquier dimensión.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Cuándo falla Landau: el criterio de Ginzburg}
+\label{sec:ginzburg}
+
+La teoría de Landau reemplaza $\phi(\mathbf r)$ por su valor más probable e ignora las fluctuaciones a su alrededor. Esa aproximación vale mientras las fluctuaciones sean pequeñas comparadas con el propio parámetro de orden. El criterio de Ginzburg compara ambas cantidades dentro de un volumen de correlación, $\xi^d$, y con los exponentes de campo medio la razón resulta~\cite{tcm,zhou}
+\begin{equation}
+  \frac{\int_{r<\xi} \dd^d r\,\avg{\delta\phi(\mathbf r)\,\delta\phi(0)}}{\int_{r<\xi} \dd^d r\,\phi_0^2} \sim |t|^{(d-4)/2}.
+  \label{eq:ginzburg}
+\end{equation}
+Para $d > 4$ la razón se anula al acercarse a $T_c$, y Landau es cada vez mejor. Para $d < 4$ la razón diverge, y siempre existe una región cerca de $T_c$ donde las fluctuaciones dominan y los exponentes de campo medio fallan. La dimensión $d_c = 4$ es la \emph{dimensión crítica superior}.
+
+El tamaño de esa región crítica depende del material. En los superconductores convencionales la longitud de coherencia, que hace el papel de la escala microscópica de $\xi$, mide cientos de nanómetros, y la región donde falla Landau es tan angosta que no se observa. En un imán o en un fluido esa escala es del orden de la distancia entre átomos, la región crítica es ancha y los exponentes medidos se apartan claramente de los de Landau.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\filacab  & \cab{$\alpha$} & \cab{$\beta$} & \cab{$\gamma$} & \cab{$\delta$} & \cab{$\nu$} & \cab{$\eta$} \\
+\midrule
+Campo medio (Landau) & 0 & $1/2$ & 1 & 3 & $1/2$ & 0 \\
+Ising en 2D, exacto & 0 (log) & $1/8$ & $7/4$ & 15 & 1 & $1/4$ \\
+\bottomrule
+\end{tabular}
+\caption{Exponentes de campo medio frente a la solución exacta de Onsager para el modelo de Ising en dos dimensiones~\cite{tcm,ubc}. En 2D, el $\alpha = 0$ corresponde a una divergencia logarítmica de $C$ y no a un salto.}
+\label{tab:mf-ising}
+\end{table}
+
+La Tabla~\ref{tab:mf-ising} cuantifica el problema en dos dimensiones. Corregir Landau exige tratar las fluctuaciones a todas las escalas a la vez, y esa es la tarea del grupo de renormalización.
+
+% ------------------------------------------------------------------
+\section{Problemas para practicar}
+
+\problema A partir de~\eqref{eq:landau} sin campo, demuestra que la energía libre bajo $T_c$ es $f - f_0 = -a^2/4b$ y obtén el salto de capacidad calorífica~\eqref{eq:salto-c}.
+
+\problema Usa la ecuación de Clausius-Clapeyron para estimar $\dd P/\dd T$ en la línea líquido-vapor del agua a 100~°C. Toma $L = 2257$~kJ/kg y aproxima $\Delta V$ por el volumen específico del vapor tratado como gas ideal.
+
+\problema Para la energía libre~\eqref{eq:landau6}, resuelve las condiciones $f(\phi^*) = 0$ y $f'(\phi^*) = 0$ y verifica~\eqref{eq:primer-orden}.
+
+\problema Una pared de dominio tiene $K = 1$, $a = -0.5$ y $b = 1$ en unidades adimensionales. Calcula $\phi_0$, el ancho $w$ y la tensión $\sigma$.
+
+\problema Con $\xi \propto |t|^{-1/2}$ y $\phi_0^2 \propto |t|$, estima cómo escala el numerador de~\eqref{eq:ginzburg} en $d$ dimensiones, usando $G(r) \sim r^{-(d-2)}$ para $r < \xi$, y recupera el exponente $(d-4)/2$.
+
+\subsection*{Respuestas}
+
+\resp{2.1} El mínimo bajo $T_c$ está en $\phi_0^2 = -a/b$, y ahí $f - f_0 = a\phi_0^2/2 + b\phi_0^4/4 = -a^2/4b$. Con $a = a_0(T - T_c)$, $C = -T\,\partial^2 f/\partial T^2 = T a_0^2/2b$ bajo $T_c$ y cero sobre $T_c$. En $T_c$ el salto es $T_c a_0^2/2b$.
+
+\resp{2.2} El volumen específico del vapor es $RT/(PM) \approx 1.70~\mathrm{m^3/kg}$, así que $\dd P/\dd T \approx 2.257\times10^6/(373 \times 1.70) \approx 3.6~\mathrm{kPa/K}$, que coincide con el valor medido a dos cifras.
+
+\resp{2.3} De $f' = 0$ con $\phi \neq 0$ sale $a = -b\phi^2 - c\phi^4$. Reemplazando en $f = 0$ queda $-b\phi^2/4 - c\phi^4/3 = 0$, es decir, $\phi^{*2} = -3b/4c$, y entonces $a^* = 3b^2/16c$.
+
+\resp{2.4} $\phi_0 = \sqrt{0.5} \approx 0.707$, $w = \sqrt{2/0.5} = 2$ y $\sigma = \tfrac43 \times 0.5/2 \approx 0.333$.
+
+\resp{2.5} El numerador es $\int_0^\xi r^{d-1} r^{-(d-2)}\,\dd r \sim \xi^2$ y el denominador es $\phi_0^2\,\xi^d$. La razón escala como $\xi^{2-d}/\phi_0^2 \sim |t|^{(d-2)/2}\,|t|^{-1} = |t|^{(d-4)/2}$.

@@ -1,0 +1,248 @@
+\chapter{Fenómenos críticos: Ising y el grupo de renormalización}
+\label{cap:ising}
+
+\begin{enestecapitulo}
+  \item Plantear el modelo de Ising y resolverlo en campo medio
+  \item Resolver exactamente la cadena de Ising con la matriz de transferencia
+  \item Entender por qué hay orden en dos dimensiones y no en una
+  \item Usar la función de correlación para medir el alcance de las fluctuaciones
+  \item Pasar de una red de espines a una integral de camino sobre un campo
+  \item Aplicar el grupo de renormalización y explicar la universalidad
+\end{enestecapitulo}
+
+La teoría de Landau describe bien la forma de una transición de fase, pero sus exponentes no coinciden con los medidos en tres dimensiones ni con los exactos en dos. Para entender qué falla necesitamos un modelo microscópico que se pueda resolver y que, aun así, tenga una transición. Ese modelo es el de Ising, un imán de juguete que se volvió el laboratorio teórico de los fenómenos críticos.
+
+En este capítulo resolvemos el modelo de Ising de tres maneras complementarias. El campo medio reproduce los resultados de Landau, la solución exacta en una y dos dimensiones muestra lo que el campo medio pierde, y el grupo de renormalización explica por qué sistemas microscópicamente distintos comparten los mismos exponentes.
+
+La página interactiva de este módulo tiene una simulación de Monte Carlo en vivo, los bloques de Kadanoff y la decimación en una dimensión: \url{https://claude.ai/artifact/LTLnz7fHgTh2TsdcggmUkp}.
+
+% ------------------------------------------------------------------
+\section{Un imán de juguete}
+
+Coloquemos en cada sitio $i$ de una red un espín $s_i$ que solo puede valer $+1$ o $-1$. Los espines vecinos interactúan y prefieren estar alineados, y un campo externo $h$ favorece uno de los dos signos. La energía de una configuración es
+\begin{equation}
+  H = -J\sum_{\langle ij\rangle} s_i s_j - h\sum_i s_i,
+  \label{eq:ising}
+\end{equation}
+donde $\langle ij\rangle$ recorre los pares de vecinos más cercanos y $J > 0$ hace que la alineación baje la energía. Lenz propuso el modelo y su estudiante Ising lo resolvió en una dimensión en 1925, con una conclusión decepcionante. La cadena no tiene transición de fase a ninguna temperatura positiva~\cite{mcgreevy}.
+
+El mismo hamiltoniano describe sistemas que no son imanes. Si $s_i = +1$ representa un sitio ocupado por una molécula y $s_i = -1$ un sitio vacío, \eqref{eq:ising} es un \emph{gas de red}, y la transición del imán se convierte en la condensación de un gas en líquido. Por eso el punto crítico líquido-gas y el de un imán uniaxial pertenecen a la misma clase de universalidad.
+
+% ------------------------------------------------------------------
+\section{Campo medio: Landau desde un modelo}
+
+La aproximación más directa reemplaza los vecinos de cada espín por su valor medio $m = \avg{s}$. Cada espín siente entonces un campo efectivo $h + qJm$, donde $q$ es el número de vecinos, y se comporta como un espín aislado en ese campo. Su valor medio debe coincidir con $m$, lo que da la ecuación de autoconsistencia
+\begin{equation}
+  m = \tanh\!\big[\beta\,(qJm + h)\big].
+  \label{eq:mf-ising}
+\end{equation}
+Sin campo, \eqref{eq:mf-ising} siempre tiene la solución $m = 0$. Bajo la temperatura $\kB T_c^{\text{MF}} = qJ$ aparecen además dos soluciones simétricas $\pm m_0$, como muestra la Figura~\ref{fig:mf}. Para la red cuadrada, con $q = 4$, el campo medio predice $\kB T_c = 4J$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\textwidth, height=5.4cm, xlabel={$m$}, ylabel={},
+  xmin=0, xmax=1.4, ymin=0, ymax=1.2, axis lines=left,
+  legend style={draw=none, fill=white, font=\small, at={(0.98,0.04)}, anchor=south east}]
+  \addplot[azul400, thick, domain=0:1.4] {x};
+  \addlegendentry{$m$}
+  \addplot[amarillo500, very thick, domain=0:1.4, samples=120] {tanh(1.5*x)};
+  \addlegendentry{$\tanh(m\,T_c/T)$, $T < T_c$}
+  \addplot[rojo500, very thick, dashed, domain=0:1.4, samples=120] {tanh(0.7*x)};
+  \addlegendentry{$\tanh(m\,T_c/T)$, $T > T_c$}
+\end{axis}
+\end{tikzpicture}
+\caption{Solución gráfica de~\eqref{eq:mf-ising} sin campo. Bajo $T_c$ la curva $\tanh$ parte con pendiente mayor que uno y corta a la recta en un $m_0 \neq 0$.}
+\label{fig:mf}
+\end{figure}
+
+Expandiendo~\eqref{eq:mf-ising} para $m$ pequeño se obtiene $m_0 \propto (T_c - T)^{1/2}$, la susceptibilidad diverge como $|T - T_c|^{-1}$ y en $T_c$ se cumple $h \propto m^3$. Son los exponentes de Landau, $\beta = 1/2$, $\gamma = 1$ y $\delta = 3$, ahora deducidos a partir de un modelo microscópico.
+
+\begin{cuidado}
+El campo medio sobrestima la temperatura crítica. Para la red cuadrada da $4J/\kB$, mientras que el valor exacto es $2.269\,J/\kB$. Al reemplazar los vecinos por su promedio, la aproximación ignora que los vecinos fluctúan juntos, y esas fluctuaciones correlacionadas son las que destruyen el orden a temperaturas más bajas de lo que predice la teoría.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{La cadena de Ising, exacta}
+
+En una dimensión el modelo se resuelve sin aproximaciones. Con condiciones periódicas, el factor de Boltzmann de~\eqref{eq:ising} se escribe como un producto de factores que conectan cada sitio con el siguiente. Cada factor es un elemento de la \emph{matriz de transferencia}
+\begin{equation}
+  \mathcal{T} = \begin{pmatrix} e^{K + \beta h} & e^{-K} \\ e^{-K} & e^{K - \beta h} \end{pmatrix}, \qquad K = \beta J,
+\end{equation}
+y la suma sobre todas las configuraciones se convierte en una traza, $Z = \mathrm{Tr}\,\mathcal{T}^N = \lambda_+^N + \lambda_-^N$, donde $\lambda_\pm$ son los dos autovalores de $\mathcal{T}$. Para $N$ grande domina el mayor, y la energía libre por espín es $f = -\kB T\ln\lambda_+$~\cite{utrecht,mcgreevy}.
+
+Sin campo, los autovalores son $\lambda_+ = 2\cosh K$ y $\lambda_- = 2\sinh K$, ambos funciones analíticas de la temperatura, así que $f$ no tiene singularidad alguna a $T > 0$. La correlación entre dos espines separados por $r$ sitios también sale de la matriz de transferencia,
+\begin{equation}
+  \avg{s_0\, s_r} = (\tanh K)^r = e^{-r/\xi}, \qquad \xi = -\frac{1}{\ln\tanh K}.
+  \label{eq:xi-1d}
+\end{equation}
+La longitud de correlación es finita a toda temperatura positiva y solo diverge cuando $T \to 0$, donde $\tanh K \to 1$.
+
+\begin{recuerda}
+La cadena de Ising no se ordena a $T > 0$ por un argumento de energía contra entropía. En una cadena abierta de $N$ espines, una pared de dominio, un punto donde los espines cambian de signo, cuesta una energía fija $2J$, pero puede ubicarse en cualquiera de unas $N$ posiciones. El cambio de energía libre es $\Delta F = 2J - \kB T\ln N$, que para $N$ grande es negativo a cualquier temperatura positiva. Las paredes proliferan y destruyen el orden~\cite{cugliandolo2017,mcgreevy}.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Dos dimensiones: Peierls y Onsager}
+
+En dos dimensiones el balance cambia. Una pared que separa una región de tamaño $L$ tiene una longitud del orden de $L$ y cuesta una energía $\sim 2JL$. Su entropía también crece con $L$, porque la pared es un camino cerrado que en cada paso elige entre unas pocas direcciones, $\mu$ por paso, y aporta $\kB L\ln\mu$. El cambio de energía libre resulta
+\begin{equation}
+  \Delta F \sim L\,(2J - \kB T\ln\mu),
+\end{equation}
+que es positivo a temperatura suficientemente baja. Las paredes grandes no se forman y el orden sobrevive. Este razonamiento, debido a Peierls, prueba que hay una transición a una temperatura finita, aunque no dice cuál~\cite{mcgreevy}.
+
+Onsager resolvió exactamente el modelo bidimensional sin campo en 1944. La temperatura crítica de la red cuadrada es
+\begin{equation}
+  \frac{\kB T_c}{J} = \frac{2}{\ln\big(1 + \sqrt2\big)} \approx 2.269,
+  \label{eq:onsager-tc}
+\end{equation}
+y la magnetización espontánea, calculada por Yang en 1952, es $m = \big[1 - \sinh^{-4}(2\beta J)\big]^{1/8}$ bajo $T_c$~\cite{utrecht}. La Figura~\ref{fig:onsager} la compara con el campo medio. El exponente $1/8$ de la magnetización, lejos del $1/2$ de Landau, es la huella de las fluctuaciones.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.6cm, xlabel={$\kB T/J$}, ylabel={$m$},
+  xmin=0, xmax=4.4, ymin=0, ymax=1.08, axis lines=left,
+  legend style={draw=none, fill=white, font=\small, at={(0.98,0.96)}, anchor=north east}]
+  \addplot[azul500, very thick, domain=0.3:2.2689, samples=200] {(1-1/(sinh(2/x))^4)^(0.125)};
+  \addlegendentry{Onsager y Yang, exacto}
+  \addplot[rojo500, very thick, dashed, variable=\t, domain=0.02:0.995, samples=120] ({8*\t/ln((1+\t)/(1-\t))}, {\t});
+  \addlegendentry{campo medio, $q = 4$}
+  \draw[amarillo500, thick] (axis cs:2.269,0) -- (axis cs:2.269,1.0);
+\end{axis}
+\end{tikzpicture}
+\caption{Magnetización espontánea del modelo de Ising en la red cuadrada. El campo medio predice una transición en $4J/\kB$ y una caída más lenta. La solución exacta cae a cero en $2.269\,J/\kB$ con exponente $1/8$.}
+\label{fig:onsager}
+\end{figure}
+
+% ------------------------------------------------------------------
+\section{La función de correlación}
+
+Cerca de $T_c$, la \emph{función de correlación conexa} mide cuánto se parece la fluctuación de un espín a la de otro situado a distancia $r$,
+\begin{equation}
+  G(r) = \avg{s_0\, s_r} - \avg{s}^2.
+\end{equation}
+Lejos de $T_c$ decae exponencialmente, $G(r) \sim e^{-r/\xi}/r^{(d-1)/2}$, con una longitud de correlación $\xi$ que fija el tamaño típico de las regiones que fluctúan juntas. Al acercarse a $T_c$ la longitud de correlación diverge, $\xi \sim |t|^{-\nu}$. Justo en $T_c$ no queda ninguna escala, así que la correlación decae como una potencia~\cite{ubc},
+\begin{equation}
+  G(r) \sim \frac{1}{r^{\,d-2+\eta}} \qquad (T = T_c).
+  \label{eq:g-critica}
+\end{equation}
+En el punto crítico el sistema tiene islas de todos los tamaños, islas dentro de islas, y se ve igual a cualquier aumento. Esa \emph{invariancia de escala} es la propiedad que explota el grupo de renormalización.
+
+\begin{recuerda}
+La susceptibilidad es la suma de las correlaciones, $\chi = \beta\sum_r G(r)$. Una respuesta grande a un campo externo es lo mismo que fluctuaciones correlacionadas a largas distancias. Integrando~\eqref{eq:g-critica} hasta $r \sim \xi$ se obtiene $\chi \sim \xi^{2-\eta}$, es decir, la \emph{relación de Fisher}
+\[
+  \gamma = \nu\,(2 - \eta).
+\]
+\end{recuerda}
+
+\begin{consejo}
+En la página interactiva, el gráfico de $\avg{s_0 s_r}$ se compara con la ley exacta $r^{-1/4}$ de Onsager. Pon la temperatura en $T_c$ y mira cómo la curva medida sigue la potencia, y luego sube a $1.3\,T_c$ para ver cómo cae a cero en uno o dos sitios.
+\end{consejo}
+
+% ------------------------------------------------------------------
+\section{De la red al campo: integrales de camino}
+
+Cerca de $T_c$ las regiones correlacionadas miden muchas constantes de red, y los detalles de la red dejan de importar. Conviene entonces reemplazar los espines por un campo continuo $\phi(\mathbf r)$, el promedio de los espines en una región pequeña. La función de partición se escribe como una integral sobre todas las configuraciones de ese campo~\cite{tongsft,zhou},
+\begin{equation}
+  Z = \int \mathcal{D}\phi\; e^{-S[\phi]}, \qquad
+  S[\phi] = \int \dd^d r\left[\frac12(\nabla\phi)^2 + \frac{t}{2}\,\phi^2 + \frac{u}{4!}\,\phi^4\right].
+  \label{eq:path-integral}
+\end{equation}
+Aquí $t \propto T - T_c$ cumple el papel del coeficiente $a$ de Landau, la rigidez $K$ quedó absorbida en la escala de $\phi$, y $u > 0$ mide la intensidad de la interacción.
+El símbolo $\int\mathcal{D}\phi$ significa integrar sobre el valor del campo en cada punto del espacio. Es la misma construcción que la integral de camino de Feynman en mecánica cuántica, con la diferencia de que aquí el peso es real, $e^{-S}$, en lugar de una fase.
+
+La aproximación de punto de silla reemplaza la integral por el valor de $\phi$ que minimiza $S$, y reproduce exactamente la teoría de Ginzburg-Landau. Las fluctuaciones gaussianas alrededor de ese mínimo dan, sobre $T_c$, la función de correlación $G(k) = 1/(k^2 + t)$, con $\xi = t^{-1/2}$. Todo lo que va más allá, el efecto del término $\phi^4$ sobre las fluctuaciones, requiere el grupo de renormalización.
+
+\begin{tecnico}
+La integral básica de este formalismo es la gaussiana en $n$ variables,
+\[
+  \int \dd^n x\; e^{-\frac12\,\mathbf x^{\mathsf T} A\,\mathbf x} = \frac{(2\pi)^{n/2}}{\sqrt{\det A}},
+\]
+válida para una matriz $A$ simétrica y definida positiva. Con $\phi$ en el espacio de Fourier, la parte cuadrática de~\eqref{eq:path-integral} es diagonal, $A_{kk} = k^2 + t$, y la correlación $\avg{\phi_k\phi_{-k}} = (A^{-1})_{kk} = 1/(k^2 + t)$ es la forma de Ornstein-Zernike. Además, una red de Ising clásica en $d$ dimensiones se relaciona con un sistema cuántico en $d - 1$ dimensiones, con la dirección extra como tiempo imaginario. La matriz de transferencia de la cadena es, de hecho, el operador de evolución de un espín cuántico en un campo transversal~\cite{mcgreevy}.
+\end{tecnico}
+
+% ------------------------------------------------------------------
+\section{El grupo de renormalización}
+
+\subsection{Alejar la cámara}
+
+Kadanoff propuso en 1966 la idea central. Agrupemos los espines en bloques de $b \times b$ y reemplacemos cada bloque por un solo espín, por ejemplo el signo de la mayoría. La nueva red tiene espaciado $ba$ y, si reescalamos las longitudes por $b$, se ve como la red original con otros acoplamientos. La transformación lleva los acoplamientos $K$ a nuevos valores $K' = R_b(K)$ y la longitud de correlación medida en unidades de la red se reduce,
+\begin{equation}
+  \xi' = \frac{\xi}{b}.
+  \label{eq:xi-rg}
+\end{equation}
+Repetir la transformación genera un \emph{flujo} en el espacio de acoplamientos~\cite{ubc,tcm}.
+
+Un \emph{punto fijo} del flujo, $K^* = R_b(K^*)$, tiene la misma $\xi$ antes y después de la transformación. Por~\eqref{eq:xi-rg} eso solo es posible si $\xi = 0$ o $\xi = \infty$. Los puntos fijos con $\xi = 0$ describen las fases estables, el desorden total a temperatura infinita y el orden perfecto a temperatura cero. Los puntos fijos con $\xi = \infty$ son los puntos críticos.
+
+\begin{consejo}
+La sección de bloques de Kadanoff en la página interactiva aplica dos pasos de mayoría $3 \times 3$ a la red en vivo. A $0.8\,T_c$ las imágenes bloqueadas se vuelven de un solo color, a $1.3\,T_c$ se vuelven ruido, y en $T_c$ las tres imágenes se parecen. Es el flujo hacia los dos puntos fijos estables y el punto fijo crítico entre ellos.
+\end{consejo}
+
+\subsection{Decimación exacta en una dimensión}
+
+En la cadena sin campo el procedimiento se hace exacto. Sumando sobre un espín de cada dos, los espines que quedan interactúan con un acoplamiento renormalizado $K'$ que cumple
+\begin{equation}
+  K' = \tfrac12\ln\cosh 2K, \qquad \text{equivalente a} \qquad \tanh K' = \tanh^2 K.
+  \label{eq:decimacion}
+\end{equation}
+Con~\eqref{eq:xi-1d}, la segunda forma da $\xi' = \xi/2$, como exige~\eqref{eq:xi-rg} con $b = 2$. La Figura~\ref{fig:decimacion} muestra el flujo. Desde cualquier $K$ finito, las iteraciones bajan hasta el punto fijo estable $K^* = 0$, que corresponde a temperatura infinita. El otro punto fijo, $K^* = \infty$, es inestable. No hay ningún punto fijo crítico con $K$ finito, que es la versión del grupo de renormalización de la ausencia de transición en una dimensión~\cite{mcgreevy}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.62\textwidth, height=0.62\textwidth, xlabel={$K$}, ylabel={$K'$},
+  xmin=0, xmax=2, ymin=0, ymax=2, axis lines=left,
+  legend style={draw=none, fill=white, font=\small, at={(0.03,0.97)}, anchor=north west}]
+  \addplot[azul400, thick, dashed, domain=0:2] {x};
+  \addlegendentry{$K' = K$}
+  \addplot[azul500, very thick, domain=0:2, samples=120] {0.5*ln(cosh(2*x))};
+  \addlegendentry{$K' = \tfrac12\ln\cosh 2K$}
+  \addplot[amarillo500, thick] coordinates {(1.6,0) (1.6,1.2543) (1.2543,1.2543) (1.2543,0.911) (0.911,0.911) (0.911,0.5773) (0.5773,0.5773) (0.5773,0.2781) (0.2781,0.2781) (0.2781,0.0737) (0.0737,0.0737)};
+\end{axis}
+\end{tikzpicture}
+\caption{Flujo de la decimación en la cadena de Ising, partiendo de $K_0 = 1.6$. Las iteraciones, en amarillo, bajan por la escalera hasta $K^* = 0$.}
+\label{fig:decimacion}
+\end{figure}
+
+\subsection{Exponentes y universalidad}
+
+Cerca de un punto fijo crítico, la desviación $t$ respecto del punto crítico crece en cada paso como $t' = b^{\,y_t}\,t$, con un exponente $y_t > 0$. Después de $n$ pasos la longitud de correlación es $\xi/b^n$. Cuando $t$ llega a ser de orden uno el sistema ya está lejos del punto crítico y $\xi/b^n$ es de orden uno, lo que ocurre para $b^n \sim |t|^{-1/y_t}$. De ahí sale
+\begin{equation}
+  \xi \sim |t|^{-1/y_t}, \qquad \nu = \frac{1}{y_t}.
+\end{equation}
+Los exponentes críticos quedan determinados por el punto fijo, cualquiera sea el sistema de partida.
+
+\begin{recuerda}
+Las direcciones del flujo que se alejan del punto fijo crítico, con $y_i > 0$, son \emph{relevantes}, como la temperatura y el campo. Las que se acercan, con $y_i < 0$, son \emph{irrelevantes}. Dos sistemas con detalles microscópicos distintos difieren sobre todo en acoplamientos irrelevantes, que el flujo borra. Si llegan al mismo punto fijo comparten los exponentes, y así se explica la \emph{universalidad}~\cite{tcm,colorado}.
+\end{recuerda}
+
+Wilson y Fisher aplicaron esta idea a la integral de camino~\eqref{eq:path-integral}. Bajo $d = 4$ el término $\phi^4$ es relevante en el punto fijo gaussiano, que se vuelve inestable, y aparece un nuevo punto fijo con $u^* \neq 0$. Su posición y sus exponentes se calculan en potencias de $\epsilon = 4 - d$, un parámetro sin relación con las energías $\epsilon_m$ del capítulo~1. A primer orden, para el modelo de Ising, se obtiene $\nu = \tfrac12 + \tfrac{\epsilon}{12}$, que en tres dimensiones ya corrige el valor de campo medio en la dirección de los experimentos~\cite{tcm,delamotte}. Sobre $d = 4$ el término $\phi^4$ es irrelevante, el punto fijo gaussiano manda y los exponentes de Landau son exactos, de acuerdo con el criterio de Ginzburg.
+
+La Tabla~\ref{tab:mf-ising} del capítulo anterior resume los exponentes de campo medio y los exactos en dos dimensiones. Los dos conjuntos cumplen las relaciones de Rushbrooke, Widom y Fisher, y la distancia entre ellos es lo que el punto fijo de Wilson-Fisher empieza a explicar.
+
+% ------------------------------------------------------------------
+\section{Problemas para practicar}
+
+\problema Usa el campo medio para estimar la temperatura crítica de Ising en la red triangular, con $q = 6$. Compárala con el valor exacto, $\kB T_c \approx 3.64\,J$.
+
+\problema Para la cadena de Ising con $K = 1$, calcula $\avg{s_0 s_5}$ y la longitud de correlación $\xi$.
+
+\problema A partir de $K' = \tfrac12\ln\cosh 2K$, demuestra que $\tanh K' = \tanh^2 K$. Sugerencia: escribe $\cosh 2K$ en función de $\tanh K$.
+
+\problema Verifica la relación de Fisher $\gamma = \nu(2 - \eta)$ con los exponentes de campo medio y con los exponentes exactos en dos dimensiones.
+
+\problema Con $\nu = \tfrac12 + \tfrac{\epsilon}{12}$, calcula $\nu$ en tres dimensiones y el exponente $y_t$ correspondiente. Compáralo con el campo medio.
+
+\subsection*{Respuestas}
+
+\resp{3.1} $\kB T_c^{\text{MF}} = 6J$, unas 1.65 veces el valor exacto. El campo medio sobrestima $T_c$ también en la red triangular, aunque menos que en la cuadrada, porque con más vecinos el promedio es mejor aproximación.
+
+\resp{3.2} $\tanh 1 \approx 0.7616$, así que $\avg{s_0 s_5} \approx 0.256$ y $\xi = -1/\ln 0.7616 \approx 3.67$ sitios.
+
+\resp{3.3} Con $\tau = \tanh K$, $\cosh 2K = (1 + \tau^2)/(1 - \tau^2)$, y entonces $e^{2K'} = (1 + \tau^2)/(1 - \tau^2)$. Luego $\tanh K' = (e^{2K'} - 1)/(e^{2K'} + 1) = \tau^2$.
+
+\resp{3.4} Campo medio, $\tfrac12(2 - 0) = 1 = \gamma$. En dos dimensiones, $1 \times (2 - \tfrac14) = \tfrac74 = \gamma$.
+
+\resp{3.5} Con $\epsilon = 1$, $\nu \approx 0.583$ e $y_t = 1/\nu \approx 1.71$. El campo medio da $\nu = 0.5$ e $y_t = 2$.

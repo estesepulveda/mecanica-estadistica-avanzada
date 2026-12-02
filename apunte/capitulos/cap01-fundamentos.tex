@@ -1,0 +1,364 @@
+\chapter{De los átomos a la termodinámica}
+\label{cap:fundamentos}
+
+\begin{enestecapitulo}
+  \item Pasar de $10^{23}$ partículas a unas pocas variables termodinámicas
+  \item Contar microestados y convertir ese conteo en entropía
+  \item Descubrir qué mide la temperatura
+  \item Obtener el factor de Boltzmann y la función de partición
+  \item Entender por qué los distintos ensambles dan la misma termodinámica
+  \item Distinguir partículas clásicas, fermiones y bosones
+\end{enestecapitulo}
+
+Un litro de aire contiene del orden de $10^{22}$ moléculas, y aun así lo describimos con tres o cuatro números: presión, volumen, temperatura y cantidad de sustancia. La termodinámica funciona sin preguntar qué hace cada molécula, pero no explica de dónde salen sus leyes. La mecánica estadística llena ese vacío combinando la física microscópica, que conocemos bien para una partícula o para unas pocas, con probabilidades que predicen el comportamiento de sistemas enormes.
+
+En este capítulo construimos las herramientas básicas que usa todo el resto del curso. La idea central es que un sistema en equilibrio se encuentra, casi con certeza, en el estado macroscópico compatible con el mayor número de configuraciones microscópicas. Todo lo demás (entropía, temperatura, energía libre, fluctuaciones) sale de contar bien esas configuraciones.
+
+La página interactiva de este módulo tiene simulaciones de casi todo lo que sigue. Conviene tenerla abierta mientras lees: \url{https://claude.ai/artifact/KdiV2DoTrJNFz2tu55EfZr}.
+
+% ------------------------------------------------------------------
+\section{Demasiadas partículas para seguirlas una a una}
+
+Imagina que quieres predecir el comportamiento de un mol de gas resolviendo las ecuaciones de Newton para cada molécula. Necesitarías $6\times10^{23}$ posiciones y otras tantas velocidades solo para fijar las condiciones iniciales. Ningún computador puede guardar esa información, y aunque pudiera, el resultado sería inútil, porque una pequeña incerteza en las condiciones iniciales crece rápido y destruye la predicción después de unas pocas colisiones.
+
+Por fortuna, esa información no hace falta, porque lo que medimos en un laboratorio son promedios sobre del orden de $10^{23}$ partículas y sobre tiempos largos comparados con el tiempo entre colisiones. La mecánica estadística aprovecha esto y reemplaza la pregunta ``¿qué hace cada partícula?'' por la pregunta ``¿con qué probabilidad el sistema está en cada configuración?''. Formularla con precisión requiere distinguir entre microestados y macroestados.
+
+\begin{recuerda}
+Un \emph{microestado} es una especificación completa del sistema a nivel microscópico, por ejemplo el estado cuántico de cada partícula. Un \emph{macroestado} es una especificación con pocas variables medibles, como la energía total $E$, el volumen $V$ y el número de partículas $N$. A un mismo macroestado le corresponden, en general, muchos microestados, y a ese número lo llamamos \emph{multiplicidad} y lo escribimos $\Omega$.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Microestados y macroestados con monedas}
+
+Partamos con el sistema más simple que se nos ocurre, cuatro monedas lanzadas sobre una mesa. Un microestado dice qué muestra cada moneda, por ejemplo cara, sello, sello, cara. Hay $2^4 = 16$ microestados posibles. Un macroestado, en cambio, solo dice cuántas caras hay en total, sin importar cuáles monedas son.
+
+\begin{ejemplo}{Contar caras}
+El macroestado con $n$ caras se puede formar de tantas maneras como formas hay de elegir cuáles $n$ monedas, entre las cuatro, muestran cara. Ese número es el coeficiente binomial
+\[
+  \Omega(n) = \binom{4}{n} = \frac{4!}{n!\,(4-n)!},
+\]
+que da $\Omega = 1, 4, 6, 4, 1$ para $n = 0, 1, 2, 3, 4$. Si todas las monedas son honestas, cada uno de los 16 microestados tiene la misma probabilidad $1/16$, así que el macroestado con dos caras aparece seis veces más seguido que el de cuatro caras.
+
+\medskip
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}clc@{}}
+\toprule
+\filacab \cab{$n$ (caras)} & \cab{Microestados (C = cara, S = sello)} & \cab{$\Omega(n)$} \\
+\midrule
+0 & SSSS & 1 \\
+1 & CSSS, SCSS, SSCS, SSSC & 4 \\
+2 & CCSS, CSCS, CSSC, SCCS, SCSC, SSCC & 6 \\
+3 & CCCS, CCSC, CSCC, SCCC & 4 \\
+4 & CCCC & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{ejemplo}
+
+Con cuatro monedas la diferencia entre macroestados es moderada, pero con cien monedas se vuelve abrumadora. La Figura~\ref{fig:monedas} compara la probabilidad de cada fracción de caras $n/N$ para $N = 4$ y $N = 100$. Con cien monedas, casi toda la probabilidad se concentra cerca de la mitad, y obtener más de 70 caras ocurre en menos de una de cada diez mil tiradas.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth, height=5.4cm, xlabel={fracción de caras $n/N$}, ylabel={probabilidad $\times N$},
+  xmin=0, xmax=1, ymin=0, ymax=8.6, axis lines=left, tick style={black}, every axis label/.style={font=\small},
+  legend style={draw=none, font=\small, at={(0.98,0.95)}, anchor=north east}, ytick={0,2,4,6,8}]
+  \addplot[ybar, bar width=10pt, fill=amarillo500, draw=none] coordinates {(0,0.25) (0.25,1) (0.5,1.5) (0.75,1) (1,0.25)};
+  \addlegendentry{$N = 4$}
+  \addplot[azul500, very thick, domain=0:1, samples=201] {100/(sqrt(2*pi)*5)*exp(-(x-0.5)^2/(2*0.05^2))};
+  \addlegendentry{$N = 100$}
+\end{axis}
+\end{tikzpicture}
+\caption{Probabilidad de cada fracción de caras. Para $N = 100$ la curva usa la aproximación gaussiana del binomio, con ancho $\sigma = \sqrt N/2 = 5$ caras. El eje vertical está multiplicado por $N$ para que ambas distribuciones queden en la misma escala.}
+\label{fig:monedas}
+\end{figure}
+
+Las monedas ya muestran el mecanismo que explica la segunda ley de la termodinámica. Con cien monedas hay unos $10^{29}$ microestados con exactamente cincuenta caras y uno solo con cien caras, de modo que el reparto mitad y mitad domina sin que ninguna fuerza lo imponga. Ese mecanismo se convierte en principio físico con una sola suposición sobre las probabilidades de los microestados.
+
+\begin{recuerda}
+\emph{Postulado de igual probabilidad a priori.} En un sistema aislado en equilibrio, todos los microestados accesibles, es decir, compatibles con la energía, el volumen y el número de partículas fijados, son igualmente probables. Un sistema descrito de esta forma constituye el \emph{ensamble microcanónico}.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Contar en serio: el sólido de Einstein}
+
+Como las monedas no tienen energía, para hablar de temperatura necesitamos un sistema donde la energía se reparta entre las partículas. El modelo más sencillo es el \emph{sólido de Einstein}, que representa un sólido como $N$ osciladores armónicos cuánticos independientes, todos con la misma frecuencia $\omega$. El oscilador $i$ tiene energías $\hbar\omega\,(n_i + \tfrac12)$, con $n_i = 0, 1, 2, \ldots$, así que, descontando la energía de punto cero, la energía total es $E = q\,\hbar\omega$, donde $q$ es el número total de cuantos repartidos entre los osciladores.
+
+La multiplicidad es el número de formas de repartir $q$ cuantos indistinguibles entre $N$ osciladores distinguibles. El truco para contarlas es dibujar los cuantos como puntos y separar los osciladores con $N - 1$ barras. La secuencia $\bullet\bullet\,|\,\bullet\,|\,|\,\bullet$ representa, por ejemplo, dos cuantos en el primer oscilador, uno en el segundo, ninguno en el tercero y uno en el cuarto. Cada microestado corresponde a una forma de ordenar $q$ puntos y $N-1$ barras, y el número de esas formas es
+\begin{equation}
+  \Omega(N, q) = \binom{q + N - 1}{q} = \frac{(q + N - 1)!}{q!\,(N - 1)!}.
+  \label{eq:omega-einstein}
+\end{equation}
+Con apenas $N = 100$ osciladores y $q = 100$ cuantos, la ecuación~\eqref{eq:omega-einstein} ya da unos $4.5\times10^{58}$ microestados~\cite{utrecht}.
+
+\begin{tecnico}
+Para números grandes usamos la \emph{aproximación de Stirling}, $\ln n! \approx n\ln n - n$, cuyo error relativo ya es menor que el 1\% para $n = 100$. Aplicada a~\eqref{eq:omega-einstein} con $q, N \gg 1$ da
+\[
+  \ln\Omega \approx (q+N)\ln(q+N) - q\ln q - N\ln N.
+\]
+En el límite de muchos cuantos por oscilador, $q \gg N$, esta expresión se reduce a $\Omega \approx (e\,q/N)^N$, una potencia cuyo exponente es del orden de $10^{23}$ en un sólido real.
+\end{tecnico}
+
+% ------------------------------------------------------------------
+\section{La entropía cuenta microestados}
+
+Como $\Omega$ alcanza valores del orden de $10^{58}$ incluso para cien osciladores, y se multiplica cuando juntamos sistemas independientes ($\Omega_{AB} = \Omega_A\,\Omega_B$), conviene trabajar con su logaritmo. Boltzmann definió la entropía de un macroestado como
+\begin{equation}
+  S = \kB \ln \Omega,
+  \label{eq:boltzmann}
+\end{equation}
+con $\kB = 1.380649\times10^{-23}\ \mathrm{J/K}$. El logaritmo convierte el producto de multiplicidades en una suma de entropías, de modo que la entropía resulta extensiva, igual que en termodinámica. La constante $\kB$ solo fija las unidades. Si midiéramos la temperatura en joules, la entropía sería un número puro.
+
+\begin{cuidado}
+Solo un macroestado tiene entropía, así que preguntar ``cuál es la entropía de esta configuración de monedas'' no tiene sentido. La pregunta correcta es cuántas configuraciones comparten las variables macroscópicas que fijamos.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{Qué mide la temperatura}
+
+La termodinámica dice que dos cuerpos en contacto térmico terminan a la misma temperatura, pero no dice qué es la temperatura, y el conteo de microestados permite responderlo. Pongamos en contacto dos sólidos de Einstein, A y B, que comparten un total fijo de $q$ cuantos. Si A tiene $q_A$ cuantos, B tiene $q - q_A$, y como los dos sólidos son independientes el número de microestados del conjunto es
+\begin{equation}
+  \Omega_{\text{total}}(q_A) = \Omega_A(q_A)\,\Omega_B(q - q_A).
+  \label{eq:omega-total}
+\end{equation}
+Según el postulado de igual probabilidad, la probabilidad de encontrar el reparto $q_A$ es proporcional a~\eqref{eq:omega-total}.
+
+Para sólidos macroscópicos, $\Omega_{\text{total}}$ tiene un máximo cuyo ancho relativo cae como $1/\sqrt N$. El reparto de energía que se observa en equilibrio es el que maximiza~\eqref{eq:omega-total}, o, lo que es lo mismo, el que maximiza $S_A + S_B$. Derivando respecto de la energía de A e igualando a cero obtenemos la condición
+\begin{equation}
+  \frac{\partial S_A}{\partial E_A} = \frac{\partial S_B}{\partial E_B}.
+\end{equation}
+La cantidad que se iguala entre los dos sistemas cuando dejan de intercambiar energía en promedio es lo que llamamos temperatura. La definición precisa es
+\begin{equation}
+  \frac{1}{T} = \left(\frac{\partial S}{\partial E}\right)_{V,N}.
+  \label{eq:temperatura}
+\end{equation}
+Un sistema está ``frío'' cuando agregarle un poco de energía aumenta mucho su número de microestados, y ``caliente'' cuando ese aumento es pequeño. La energía fluye desde el sistema caliente hacia el frío porque así crece el número total de microestados~\cite{utrecht,cambridge}.
+
+\begin{ejemplo}{La temperatura del sólido de Einstein}
+Con la entropía de Stirling, $S/\kB = (q+N)\ln(q+N) - q\ln q - N\ln N$, y $E = q\hbar\omega$, la definición~\eqref{eq:temperatura} da
+\[
+  \frac{1}{T} = \frac{\kB}{\hbar\omega}\,\ln\frac{q+N}{q}.
+\]
+Despejando el número medio de cuantos por oscilador se obtiene
+\[
+  \frac{q}{N} = \frac{1}{e^{\hbar\omega/\kB T} - 1},
+\]
+la misma expresión que había obtenido Planck para los osciladores de la radiación de cuerpo negro, y que Einstein usó en 1907 para explicar por qué la capacidad calorífica de los sólidos cae a bajas temperaturas. A alta temperatura, $\kB T \gg \hbar\omega$, el resultado se reduce a $E = N\kB T$, el valor clásico de equipartición para $N$ osciladores unidimensionales.
+\end{ejemplo}
+
+\begin{consejo}
+En la página interactiva del módulo puedes poner toda la energía en el sólido A y mirar cómo se reparte. Con 100 y 200 osciladores y 300 cuantos, la probabilidad de volver espontáneamente a ``toda la energía en A'' es del orden de $10^{-83}$. La segunda ley queda así como un enunciado probabilístico, y un regreso con probabilidad $10^{-83}$ no se observa en ningún experimento.
+\end{consejo}
+
+% ------------------------------------------------------------------
+\section{Un sistema pequeño en un baño: el factor de Boltzmann}
+
+El ensamble microcanónico fija la energía, pero en el laboratorio casi siempre controlamos la temperatura. Pensemos entonces en un sistema pequeño en contacto con un \emph{baño térmico}, un sistema tan grande que su temperatura no cambia cuando le quitamos o le damos un poco de energía. El conjunto de sistema y baño está aislado y tiene energía total $E$.
+
+Si el sistema está en un microestado particular $m$ con energía $\epsilon_m$, al baño le queda la energía $E - \epsilon_m$. Como el microestado del sistema está fijo, la probabilidad de esa situación es proporcional al número de microestados del baño, $\Omega_{\text{baño}}(E - \epsilon_m)$. Como $\epsilon_m \ll E$, expandimos la entropía del baño a primer orden,
+\begin{equation}
+  \Omega_{\text{baño}}(E - \epsilon_m) = e^{S_{\text{baño}}(E - \epsilon_m)/\kB} \approx e^{S_{\text{baño}}(E)/\kB}\; e^{-\epsilon_m/\kB T},
+\end{equation}
+donde usamos $\partial S_{\text{baño}}/\partial E = 1/T$. El primer factor no depende de $m$, así que se absorbe en la normalización~\cite{utrecht}.
+
+\begin{recuerda}
+En el \emph{ensamble canónico}, la probabilidad de que el sistema esté en el microestado $m$ es
+\begin{equation}
+  P(m) = \frac{e^{-\beta\epsilon_m}}{Z}, \qquad Z = \sum_m e^{-\beta\epsilon_m}, \qquad \beta = \frac{1}{\kB T}.
+  \label{eq:canonico}
+\end{equation}
+El número $Z$ es la \emph{función de partición}. El factor $e^{-\beta\epsilon_m}$ es el \emph{factor de Boltzmann}.
+\end{recuerda}
+
+El factor de Boltzmann mide cuántos microestados pierde el baño por cada unidad de energía que toma el sistema, y esa pérdida del baño es lo que vuelve improbables las energías altas del sistema.
+
+\begin{cuidado}
+La suma en $Z$ recorre microestados y cuenta cada nivel de energía tantas veces como microestados tenga. Si un nivel de energía $E$ tiene \emph{degeneración} $g(E)$, es decir, $g(E)$ microestados distintos con esa energía, aparece $g(E)$ veces en la suma, y la probabilidad de encontrar esa energía es $g(E)\,e^{-\beta E}/Z$. Olvidar la degeneración es uno de los errores más comunes en los problemas de este capítulo.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{La función de partición lo contiene todo}
+
+Calculada $Z$, toda la termodinámica del sistema sale por derivadas. La energía media se obtiene derivando $\ln Z$ respecto de $\beta$, porque esa derivada baja un factor $\epsilon_m$ en cada término de la suma,
+\begin{equation}
+  \avg{E} = \sum_m \epsilon_m P(m) = -\frac{\partial \ln Z}{\partial \beta}.
+  \label{eq:energia-media}
+\end{equation}
+La conexión con la termodinámica la da la energía libre de Helmholtz,
+\begin{equation}
+  F = -\kB T \ln Z,
+  \label{eq:helmholtz}
+\end{equation}
+a partir de la cual se obtienen la entropía $S = -(\partial F/\partial T)_V$ y la presión $P = -(\partial F/\partial V)_T$~\cite{tong}. La capacidad calorífica es $C = \partial\avg{E}/\partial T$.
+
+La función de partición de subsistemas independientes y distinguibles se factoriza. Si cada uno de $N$ subsistemas tiene función de partición $z$, el conjunto tiene $Z = z^N$, y entonces $\ln Z = N\ln z$. Calcular $z$ para una sola partícula basta.
+
+\begin{ejemplo}{El sistema de dos niveles}
+Considera $N$ partículas independientes, cada una con dos estados, de energías $0$ y $\varepsilon$. La función de partición de una partícula es $z = 1 + e^{-\beta\varepsilon}$, y con~\eqref{eq:energia-media} la energía media del conjunto es
+\[
+  \avg{E} = \frac{N\varepsilon}{e^{\beta\varepsilon} + 1}.
+\]
+Derivando respecto de $T$ obtenemos la capacidad calorífica
+\[
+  C = N\kB\,(\beta\varepsilon)^2\,\frac{e^{\beta\varepsilon}}{\left(e^{\beta\varepsilon} + 1\right)^2},
+\]
+que se anula a baja y a alta temperatura y tiene un máximo en $\kB T \approx 0.42\,\varepsilon$ (Figura~\ref{fig:schottky}). A baja temperatura la brecha $\varepsilon$ impide excitar el nivel alto. A alta temperatura los dos niveles ya están casi igualmente poblados y el sistema no tiene dónde guardar más energía. Este máximo se llama \emph{anomalía de Schottky} y se observa en sólidos con impurezas magnéticas~\cite{arovas}.
+\end{ejemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.2cm, xlabel={$\kB T/\varepsilon$}, ylabel={$C/N\kB$},
+  xmin=0, xmax=3, xtick={0,0.5,...,3}, ymin=0, ymax=0.5, axis lines=left, every axis label/.style={font=\small}, ytick={0,0.1,0.2,0.3,0.4}]
+  \addplot[azul500, very thick, domain=0.04:3, samples=300] {(1/x)^2*exp(1/x)/(exp(1/x)+1)^2};
+  \draw[dashed, amarillo500, thick] (axis cs:0.417,0) -- (axis cs:0.417,0.439);
+\end{axis}
+\end{tikzpicture}
+\caption{Capacidad calorífica de un sistema de dos niveles. El máximo, en $\kB T \approx 0.42\,\varepsilon$, es la anomalía de Schottky.}
+\label{fig:schottky}
+\end{figure}
+
+% ------------------------------------------------------------------
+\section{Fluctuaciones: por qué los ensambles coinciden}
+
+En el ensamble canónico la energía del sistema fluctúa alrededor de su valor medio porque el sistema intercambia energía con el baño, y el tamaño de esas fluctuaciones también sale de $Z$. Derivando dos veces $\ln Z$ respecto de $\beta$ se obtiene la varianza de la energía, y escribiéndola en términos de la temperatura queda
+\begin{equation}
+  \Delta E^2 \equiv \avg{E^2} - \avg{E}^2 = \frac{\partial^2 \ln Z}{\partial\beta^2} = \kB T^2 C_V.
+  \label{eq:fluctuaciones}
+\end{equation}
+La ecuación~\eqref{eq:fluctuaciones} relaciona dos magnitudes de origen distinto. A la izquierda está cuánto fluctúa la energía y a la derecha cuánta energía absorbe el sistema por cada grado de temperatura. Es el primer ejemplo de un \emph{teorema de fluctuación-disipación}~\cite{tong}.
+
+\begin{tecnico}
+La primera derivada de $\ln Z$ es $-\avg{E}$. Derivando otra vez,
+\[
+  \frac{\partial^2 \ln Z}{\partial\beta^2} = -\frac{\partial\avg{E}}{\partial\beta}
+  = \frac{\sum_m \epsilon_m^2 e^{-\beta\epsilon_m}}{Z} - \left(\frac{\sum_m \epsilon_m e^{-\beta\epsilon_m}}{Z}\right)^2 = \avg{E^2} - \avg{E}^2.
+\]
+Como $\partial/\partial\beta = -\kB T^2\,\partial/\partial T$, esa segunda derivada es $\kB T^2\,\partial\avg{E}/\partial T = \kB T^2 C_V$.
+\end{tecnico}
+
+Tanto $\avg{E}$ como $C_V$ son extensivas, proporcionales a $N$. Por lo tanto $\Delta E \propto \sqrt N$ y la fluctuación relativa cae como
+\begin{equation}
+  \frac{\Delta E}{\avg{E}} \sim \frac{1}{\sqrt N}.
+\end{equation}
+Para un gas ideal monoatómico, con $\avg E = \tfrac32 N\kB T$ y $C_V = \tfrac32 N\kB$, la constante es exacta, $\Delta E/\avg{E} = \sqrt{2/3N}$. Con $N = 10^{23}$ eso da unas tres partes en $10^{12}$, una precisión que ningún termómetro alcanza.
+
+\begin{recuerda}
+En el límite termodinámico, $N \to \infty$ con $N/V$ fijo, la energía del ensamble canónico queda prácticamente fija en su valor medio. Por eso el ensamble microcanónico, que fija $E$, y el canónico, que fija $T$, predicen la misma termodinámica. Elegimos el ensamble que haga más fácil el cálculo~\cite{utrecht,tong}.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Cuando también se intercambian partículas}
+
+Si el sistema puede intercambiar partículas además de energía con un reservorio, el mismo argumento del baño se repite con dos variables. La derivada de la entropía del reservorio respecto del número de partículas define el \emph{potencial químico} $\mu$, a través de $\partial S/\partial N = -\mu/T$. La probabilidad de encontrar el sistema con $N$ partículas en el microestado $m$ resulta
+\begin{equation}
+  P(m, N) = \frac{e^{-\beta(\epsilon_m - \mu N)}}{\Xi}, \qquad \Xi = \sum_{N=0}^{\infty} e^{\beta\mu N} Z_N,
+\end{equation}
+donde $\Xi$ es la \emph{gran función de partición} y $Z_N$ es la función de partición canónica con $N$ partículas~\cite{utrecht}. El potencial termodinámico asociado es el gran potencial $\Omega_G = -\kB T\ln\Xi = -PV$, y el número medio de partículas se obtiene como $\avg N = \kB T\,\partial\ln\Xi/\partial\mu$.
+
+Este \emph{ensamble gran canónico} parece más complicado, pero para partículas que no interactúan es el más cómodo, porque permite tratar cada estado de una partícula como un sistema independiente. La Tabla~\ref{tab:ensambles} reúne los tres ensambles.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\filacab \cab{Ensamble} & \cab{Fija} & \cab{Peso de un microestado} & \cab{Potencial} \\
+\midrule
+Microcanónico & $E,\ V,\ N$ & $1/\Omega$, todos iguales & $S = \kB\ln\Omega$ \\
+Canónico & $T,\ V,\ N$ & $e^{-\beta\epsilon_m}/Z$ & $F = -\kB T\ln Z$ \\
+Gran canónico & $T,\ V,\ \mu$ & $e^{-\beta(\epsilon_m - \mu N)}/\Xi$ & $\Omega_G = -\kB T\ln\Xi = -PV$ \\
+\bottomrule
+\end{tabular}
+\caption{Los tres ensambles de equilibrio. Del potencial de cada uno se obtiene la termodinámica completa por derivación.}
+\label{tab:ensambles}
+\end{table}
+
+% ------------------------------------------------------------------
+\section{Partículas idénticas y el factor \texorpdfstring{$N!$}{N!}}
+
+Para un gas ideal clásico de $N$ partículas de masa $m$ en un volumen $V$, la función de partición de una partícula es $z = V/\Lambda^3$, donde
+\begin{equation}
+  \Lambda = \frac{h}{\sqrt{2\pi m\kB T}}
+\end{equation}
+es la \emph{longitud de onda térmica de De Broglie}. Podríamos pensar que la función de partición del gas es $z^N$, pero eso cuenta como distintos microestados que solo difieren en el intercambio de dos partículas idénticas. La expresión correcta divide por las $N!$ permutaciones,
+\begin{equation}
+  Z_N = \frac{1}{N!}\left(\frac{V}{\Lambda^3}\right)^{N}.
+  \label{eq:gas-ideal}
+\end{equation}
+Con~\eqref{eq:helmholtz}, la presión $P = -\partial F/\partial V$ da directamente la ecuación de estado $PV = N\kB T$, y~\eqref{eq:energia-media} da $\avg E = \tfrac32 N\kB T$.
+
+\begin{cuidado}
+Sin el factor $1/N!$ la entropía del gas ideal deja de ser extensiva. Al quitar una pared entre dos volúmenes del mismo gas, a la misma temperatura y densidad, la entropía aumentaría, aunque nada físico cambió. Esta contradicción es la \emph{paradoja de Gibbs}, y el $1/N!$ la resuelve con una justificación de fondo cuántica, porque las partículas idénticas son indistinguibles~\cite{utrecht,cambridge}.
+\end{cuidado}
+
+La descripción clásica funciona mientras las partículas estén lejos unas de otras comparado con su longitud de onda térmica, es decir, mientras $n\Lambda^3 \ll 1$ con $n = N/V$. Para helio a temperatura ambiente y presión atmosférica, $\Lambda \approx 0.5\ \text{Å}$ y la distancia media entre átomos es de unos $34\ \text{Å}$, así que el gas se comporta clásicamente. Para los electrones de conducción del cobre, en cambio, $\Lambda \approx 43\ \text{Å}$ y la distancia media es de unos $2.3\ \text{Å}$, de modo que su descripción requiere mecánica cuántica.
+
+% ------------------------------------------------------------------
+\section{Fermiones, bosones y el límite clásico}
+
+Cuando $n\Lambda^3$ no es pequeño, debemos considerar que las partículas idénticas son fermiones o bosones. Un estado de una partícula, con energía $\epsilon$, puede contener a lo más un fermión, por el principio de exclusión de Pauli, mientras que puede contener cualquier número de bosones. Tratando cada estado como un sistema independiente en el ensamble gran canónico obtenemos la ocupación media de ese estado~\cite{utrecht,bruus},
+\begin{equation}
+  \avg{n}_{\text{FD}} = \frac{1}{e^{\beta(\epsilon - \mu)} + 1}, \qquad
+  \avg{n}_{\text{BE}} = \frac{1}{e^{\beta(\epsilon - \mu)} - 1}.
+  \label{eq:fd-be}
+\end{equation}
+La primera es la distribución de Fermi-Dirac y la segunda la de Bose-Einstein. Toda la diferencia está en el signo del uno en el denominador.
+
+\begin{tecnico}
+Para un solo estado de energía $\epsilon$ en el gran canónico, con $x = \beta(\epsilon - \mu)$, la gran función de partición es una suma sobre las ocupaciones posibles $n$. Para fermiones $n \in \{0, 1\}$ y $\Xi = 1 + e^{-x}$, mientras que para bosones $n = 0, 1, 2, \ldots$ y la serie geométrica da $\Xi = 1/(1 - e^{-x})$, que converge solo si $\epsilon > \mu$. En ambos casos $\avg n = -\partial\ln\Xi/\partial x$ reproduce~\eqref{eq:fd-be}.
+\end{tecnico}
+
+Cuando la ocupación es pequeña, $e^{\beta(\epsilon - \mu)} \gg 1$, el uno del denominador no importa y las dos distribuciones se reducen a la de Maxwell-Boltzmann, $\avg n \approx e^{-\beta(\epsilon - \mu)}$. Ese es el límite clásico, el mismo $n\Lambda^3 \ll 1$ de la sección anterior visto desde otro ángulo. La Figura~\ref{fig:ocupaciones} compara las tres distribuciones.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.4cm, xlabel={$x = (\epsilon - \mu)/\kB T$}, ylabel={$\avg n$},
+  xmin=-3, xmax=5, ymin=0, ymax=2, axis lines=left, every axis label/.style={font=\small},
+  legend style={draw=none, font=\small, at={(0.98,0.95)}, anchor=north east}, restrict y to domain=0:2.2]
+  \addplot[azul500, very thick, domain=-3:5, samples=200] {1/(exp(x)+1)};
+  \addlegendentry{Fermi-Dirac}
+  \addplot[rojo500, very thick, dashed, domain=0.35:5, samples=200] {1/(exp(x)-1)};
+  \addlegendentry{Bose-Einstein}
+  \addplot[amarillo500, very thick, densely dotted, domain=-0.69:5, samples=200] {exp(-x)};
+  \addlegendentry{Maxwell-Boltzmann}
+\end{axis}
+\end{tikzpicture}
+\caption{Ocupación media de un estado de una partícula. Fermi-Dirac nunca supera 1. Bose-Einstein diverge cuando $\epsilon \to \mu$. Para $x \gtrsim 3$ las tres curvas coinciden.}
+\label{fig:ocupaciones}
+\end{figure}
+
+\begin{recuerda}
+Fermi-Dirac nunca supera 1, por el principio de Pauli. Bose-Einstein diverge cuando $\epsilon \to \mu$, y por eso el potencial químico de un gas de bosones queda siempre por debajo de la energía del estado más bajo. Esa divergencia es la semilla de la condensación de Bose-Einstein.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Problemas para practicar}
+
+\problema Lanzas diez monedas honestas. Calcula la probabilidad de obtener exactamente cinco caras y la de obtener diez caras. ¿Cuántas veces más probable es el primer macroestado?
+
+\problema Un sólido de Einstein tiene $N = 3$ osciladores y $q = 4$ cuantos. Calcula $\Omega$ con~\eqref{eq:omega-einstein} y verifica el resultado escribiendo algunas secuencias de puntos y barras.
+
+\problema Para el sistema de dos niveles, demuestra que la capacidad calorífica es máxima cuando $x = \beta\varepsilon$ cumple $x\tanh(x/2) = 2$. Resuelve la ecuación numéricamente y comprueba que $\kB T \approx 0.42\,\varepsilon$.
+
+\problema Calcula la fluctuación relativa de la energía de un gas ideal monoatómico con $N = 10^4$ partículas y con $N = 6\times10^{23}$ partículas.
+
+\problema A partir de~\eqref{eq:gas-ideal}, obtén $\avg E = \tfrac32 N\kB T$ usando~\eqref{eq:energia-media}. Sugerencia: escribe $\Lambda$ en función de $\beta$.
+
+\problema Estima $n\Lambda^3$ para los electrones de conducción del cobre a 300~K, con $n = 8.5\times10^{28}\ \mathrm{m^{-3}}$. ¿Se pueden tratar como un gas clásico?
+
+\subsection*{Respuestas}
+
+\resp{1.1} $P(5) = 252/1024 \approx 0.246$ y $P(10) = 1/1024 \approx 9.8\times10^{-4}$. El macroestado con cinco caras es 252 veces más probable.
+
+\resp{1.2} $\Omega = \binom{6}{4} = 15$.
+
+\resp{1.3} Escribiendo $C/N\kB = x^2/[4\cosh^2(x/2)]$ y derivando $\ln C$ respecto de $x$ se obtiene $2/x - \tanh(x/2) = 0$. La solución es $x \approx 2.40$, es decir, $\kB T \approx 0.417\,\varepsilon$.
+
+\resp{1.4} $\sqrt{2/3N}$ da $8.2\times10^{-3}$ para $N = 10^4$ y $1.1\times10^{-12}$ para $N = 6\times10^{23}$.
+
+\resp{1.5} $\ln Z_N = \tfrac{3N}{2}\ln(1/\beta) + (\text{términos sin }\beta)$, así que $\avg E = 3N/2\beta = \tfrac32 N\kB T$.
+
+\resp{1.6} $\Lambda \approx 4.3\times10^{-9}\ \mathrm{m}$ y $n\Lambda^3 \approx 7\times10^{3} \gg 1$. Los electrones forman un gas cuántico degenerado y requieren la estadística de Fermi-Dirac.

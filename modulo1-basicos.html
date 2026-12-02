@@ -1,0 +1,609 @@
+<meta charset="utf-8">
+<title>Entropía y ensambles</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap">
+<link rel="stylesheet" href="shared/curso.css">
+<style>
+/* Page-specific sizes for this module's figures. */
+.osc { width: 100%; height: 200px; display: block; }
+.series { width: 100%; height: 240px; display: block; }
+.levels { width: 100%; height: 300px; display: block; }
+.heat { width: 100%; height: 300px; display: block; }
+.hist { width: 100%; height: 280px; display: block; }
+.occ { width: 100%; height: 300px; display: block; }
+.readouts.four { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+@media (min-width: 900px) { .readouts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.fig-stack { display: grid; gap: 28px; min-width: 0; }
+</style>
+<script src="shared/curso.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
+
+<header class="hero" id="inicio">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap hero-inner">
+    <div class="topbar">
+      <span>Mecánica Estadística Avanzada · Módulo 1 de 6</span>
+      <nav aria-label="Secciones">
+        <a href="#solidos">Microestados</a>
+        <a href="#boltzmann">Boltzmann</a>
+        <a href="#fluctuaciones">Fluctuaciones</a>
+        <a href="#cuanticas">Estadísticas</a>
+        <a href="#ideas">Ideas</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+    </div>
+    <div>
+      <h1>Entropía</h1>
+      <div class="hero-lede">
+        <p>Contar, pesar y promediar</p>
+        <small>Fondo: gas ideal en 2D. Cada partícula toma su color según su rapidez.</small>
+      </div>
+      <div class="hero-meta dark">
+        <a class="pill" href="#solidos">Empezar</a>
+        <button class="pill" id="heroToggle" type="button" aria-pressed="false">Pausar fondo</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Sólidos de Einstein -->
+  <section id="solidos">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Dos sólidos que intercambian energía</h2>
+        <p>Dos sólidos de Einstein, A y B, comparten \(q\) cuantos de energía. En cada paso un cuanto salta de un oscilador al azar a otro oscilador al azar, así que todos los microestados son igual de probables. El sistema no “busca” el equilibrio: simplemente termina donde hay más microestados. Ahí las dos temperaturas, \(1/T = \partial S/\partial E\), son iguales.</p>
+      </div>
+
+      <div class="fig-stack">
+        <div>
+          <span class="label">Cuantos en cada oscilador · A a la izquierda, B a la derecha</span>
+          <canvas class="osc" id="osc" role="img" aria-label="Barras con los cuantos de energía de cada oscilador de los sólidos A y B"></canvas>
+        </div>
+
+        <div class="lab">
+          <div class="plot-wrap">
+            <span class="label">Energía de A en el tiempo, \(q_A(t)\)</span>
+            <canvas class="series" id="series" role="img" aria-label="Evolución temporal de la energía del sólido A, con la banda de equilibrio"></canvas>
+            <div class="legend"><span><i></i>simulación</span><span><i class="dash"></i>\(\langle q_A\rangle\) exacto</span><span><i class="band"></i>\(\pm\,\sigma\)</span></div>
+          </div>
+
+          <div class="panel">
+            <div class="control">
+              <div class="control-head"><label for="na">Osciladores en A, \(N_A\)</label><output id="naOut" for="na" class="num">100</output></div>
+              <input type="range" id="na" min="10" max="300" step="10" value="100">
+            </div>
+            <div class="control">
+              <div class="control-head"><label for="nb">Osciladores en B, \(N_B\)</label><output id="nbOut" for="nb" class="num">200</output></div>
+              <input type="range" id="nb" min="10" max="300" step="10" value="200">
+            </div>
+            <div class="control">
+              <div class="control-head"><label for="qt">Cuantos totales, \(q\)</label><output id="qtOut" for="qt" class="num">300</output></div>
+              <input type="range" id="qt" min="20" max="600" step="10" value="300">
+            </div>
+            <div class="pillrow">
+              <button class="pill on" type="button" id="allA">Toda la energía en A</button>
+              <button class="pill" type="button" id="allB">Toda en B</button>
+              <button class="pill" type="button" id="playE" aria-pressed="false">Pausar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="readouts four">
+          <div><b class="num" id="eqA">0</b><span>\(q_A\) ahora</span></div>
+          <div><b class="num" id="eqMean">0</b><span>\(\langle q_A\rangle\) exacto</span></div>
+          <div><b class="num" id="eqT">0</b><span>\(k_BT_A/\varepsilon\) · \(k_BT_B/\varepsilon\)</span></div>
+          <div><b class="num" id="eqBack">0</b><span>prob. de volver a “todo en A”</span></div>
+        </div>
+        <p class="hint">Las temperaturas usan \(1/k_BT = \ln\frac{q+N}{q+1}\) en unidades de \(\varepsilon\), que sale de \(S = k_B\ln\Omega\) con \(\Omega(N,q) = \binom{q+N-1}{q}\). La probabilidad de volver es \(\Omega_A(q)\,\Omega_B(0)\) dividido por el total de microestados.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Boltzmann -->
+  <section id="boltzmann" class="dark">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Un sistema pequeño en un baño grande</h2>
+        <p>Si el sistema toma una energía \(\epsilon_m\), el baño se queda con \(E - \epsilon_m\) y pierde microestados: \(\Omega_{\text{baño}}(E-\epsilon_m) \approx \Omega_{\text{baño}}(E)\,e^{-\beta\epsilon_m}\). Ese factor es todo el ensamble canónico. Mueve la temperatura y mira cómo se reparten las probabilidades entre los niveles y cuánta energía absorbe el sistema por grado.</p>
+      </div>
+      <div class="cobweb" style="margin-bottom:36px; align-items:end">
+        <div class="control">
+          <span class="label" id="sysLabel">Sistema</span>
+          <div class="pillrow" role="group" aria-labelledby="sysLabel">
+            <button class="pill" type="button" id="sysTwo" aria-pressed="true">Dos niveles</button>
+            <button class="pill" type="button" id="sysOsc" aria-pressed="false">Oscilador armónico</button>
+          </div>
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="kt">Temperatura \(k_BT/\varepsilon\)</label><output id="ktOut" for="kt" class="num">0.42</output></div>
+          <input type="range" id="kt" min="0.05" max="3" step="0.01" value="0.42">
+        </div>
+      </div>
+      <div class="cobweb">
+        <div class="plot-wrap">
+          <span class="label">Niveles y probabilidad \(p_m = e^{-\beta\epsilon_m}/Z\)</span>
+          <canvas class="levels" id="levels" role="img" aria-label="Niveles de energía con barras proporcionales a su probabilidad"></canvas>
+        </div>
+        <div class="plot-wrap">
+          <span class="label">Capacidad calorífica \(C/Nk_B\) contra \(k_BT/\varepsilon\)</span>
+          <canvas class="heat" id="heat" role="img" aria-label="Capacidad calorífica en función de la temperatura, con la temperatura actual marcada"></canvas>
+        </div>
+      </div>
+      <div class="readouts" style="margin-top:28px">
+        <div><b class="num" id="bZ">0</b><span>\(Z\)</span></div>
+        <div><b class="num" id="bE">0</b><span>\(\langle E\rangle/\varepsilon\)</span></div>
+        <div><b class="num" id="bC">0</b><span>\(C/k_B\)</span></div>
+      </div>
+      <p class="block-read" id="bRead" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- Fluctuaciones -->
+  <section id="fluctuaciones">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Las fluctuaciones se apagan como \(1/\sqrt N\)</h2>
+        <p>En el ensamble canónico la energía no está fija: fluctúa, con \(\Delta E^2 = k_BT^2C_V\). Como \(E\) y \(C_V\) crecen como \(N\), la dispersión relativa cae como \(1/\sqrt N\). Para un gas ideal en 3D, \(\Delta E/\langle E\rangle = \sqrt{2/3N}\). Aquí se sortean 4000 copias de un gas de \(N\) partículas y se grafica la energía de cada copia.</p>
+      </div>
+      <div class="lab">
+        <div class="plot-wrap">
+          <span class="label">Histograma de \(E/\langle E\rangle\) en 4000 copias</span>
+          <canvas class="hist" id="hist" role="img" aria-label="Histograma de la energía relativa de 4000 copias del gas"></canvas>
+        </div>
+        <div class="panel">
+          <div class="control">
+            <div class="control-head"><label for="nlog">Número de partículas \(N\)</label><output id="nOut" for="nlog" class="num">10</output></div>
+            <input type="range" id="nlog" min="0" max="5" step="0.05" value="1">
+            <p class="hint">Escala logarítmica, de 1 a 100 000 partículas.</p>
+          </div>
+          <div class="readouts" style="grid-template-columns: repeat(2, minmax(0,1fr))">
+            <div><b class="num" id="fMeas">0</b><span>\(\Delta E/\langle E\rangle\) medido</span></div>
+            <div><b class="num" id="fTh">0</b><span>\(\sqrt{2/3N}\) exacto</span></div>
+          </div>
+          <p class="state-note" id="fRead" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Estadísticas cuánticas -->
+  <section id="cuanticas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Fermiones, bosones y el límite clásico</h2>
+        <p>En el gran canónico, la ocupación media de un estado de energía \(\epsilon\) depende solo de \(x = (\epsilon-\mu)/k_BT\). El \(\pm 1\) del denominador es toda la diferencia entre fermiones y bosones. Cuando la ocupación es pequeña, \(x \gg 1\), las dos se vuelven la distribución clásica \(e^{-x}\).</p>
+      </div>
+      <div class="cobweb">
+        <div class="plot-wrap">
+          <canvas class="occ" id="occ" role="img" aria-label="Ocupación media de Fermi-Dirac, Bose-Einstein y Maxwell-Boltzmann en función de x"></canvas>
+          <div class="legend"><span><i></i>Fermi-Dirac \(\frac{1}{e^x+1}\)</span><span><i class="dash"></i>Bose-Einstein \(\frac{1}{e^x-1}\)</span><span><i class="dots"></i>Maxwell-Boltzmann \(e^{-x}\)</span></div>
+        </div>
+        <div class="panel">
+          <div class="control">
+            <div class="control-head"><label for="xq">\(x = (\epsilon-\mu)/k_BT\)</label><output id="xqOut" for="xq" class="num">1.00</output></div>
+            <input type="range" id="xq" min="-3" max="5" step="0.01" value="1">
+          </div>
+          <table class="iter-table num" aria-label="Ocupaciones en el punto elegido">
+            <thead><tr><th>Estadística</th><th>\(\langle n\rangle\)</th><th>Diferencia con la clásica</th></tr></thead>
+            <tbody id="occBody"></tbody>
+          </table>
+          <p class="hint">Fermi-Dirac nunca pasa de 1: el principio de Pauli. Bose-Einstein diverge cuando \(\epsilon \to \mu\), y por eso \(\mu\) queda bajo el nivel más bajo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ideas -->
+  <section id="ideas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Tres ideas para llevarse</h2></div>
+      <div class="ideas">
+        <article class="idea">
+          <h3>La entropía cuenta; la temperatura se iguala</h3>
+          <div class="idea-body">
+            <p>\(S = k_B\ln\Omega\) es el logaritmo del número de microestados compatibles. Al juntar dos sistemas, la energía se reparte donde \(\Omega_A\Omega_B\) es máximo, y esa condición es que \(\partial S/\partial E\) sea igual en ambos lados. A esa derivada la llamamos \(1/T\).</p>
+            <div class="eq">\[S = k_B \ln \Omega, \qquad \frac{1}{T} = \left(\frac{\partial S}{\partial E}\right)_{N,V}\]</div>
+            <p class="src">Advanced Statistical Physics 2024 (Utrecht), sec. 2.2 · Statistical Physics (Cambridge, Schollwöck)</p>
+          </div>
+        </article>
+        <article class="idea">
+          <h3>El baño pone el factor; Z guarda toda la termodinámica</h3>
+          <div class="idea-body">
+            <p>Para un sistema chico en contacto con un baño, expandir la entropía del baño a primer orden da la probabilidad \(e^{-\beta\epsilon_m}/Z\). Sumar esos pesos da \(Z\), y de \(\ln Z\) salen la energía libre, la energía media y sus fluctuaciones.</p>
+            <div class="eq">\[P(m) = \frac{e^{-\beta\epsilon_m}}{Z}, \qquad F = -k_BT\ln Z, \qquad \langle E\rangle = -\frac{\partial \ln Z}{\partial\beta}\]</div>
+            <p class="src">Advanced Statistical Physics 2024 (Utrecht), sec. 2.3</p>
+          </div>
+        </article>
+        <article class="idea">
+          <h3>Los ensambles coinciden porque N es enorme</h3>
+          <div class="idea-body">
+            <p>En el canónico la energía fluctúa y en el gran canónico también el número de partículas. Las fluctuaciones relativas caen como \(1/\sqrt N\), así que en el límite termodinámico la energía queda prácticamente fija y los ensambles dan la misma termodinámica.</p>
+            <div class="eq">\[\Delta E^2 = k_BT^2 C_V, \qquad \frac{\Delta E}{\langle E\rangle} \sim \frac{1}{\sqrt N}\]</div>
+            <p class="src">D. Tong, Statistical Physics, sec. 1.3.1 · Advanced Statistical Physics 2024 (Utrecht), sec. 3.4</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diccionario de ensambles -->
+  <section id="ensambles" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>El diccionario de los ensambles</h2>
+        <p>Cada ensamble fija variables distintas, pesa los microestados de una forma y entrega un potencial termodinámico. Con ese potencial se obtiene todo lo demás por derivadas.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="exp-table">
+          <thead><tr><th>Ensamble</th><th>Fija</th><th>Peso de un microestado</th><th>Potencial</th></tr></thead>
+          <tbody>
+            <tr><td class="what" style="font-size:20px">Microcanónico</td><td class="what">\(E,\ V,\ N\)</td><td class="what">\(1/\Omega\), todos iguales</td><td class="what">\(S = k_B\ln\Omega\)</td></tr>
+            <tr><td class="what" style="font-size:20px">Canónico</td><td class="what">\(T,\ V,\ N\)</td><td class="what">\(e^{-\beta\epsilon_m}/Z\)</td><td class="what">\(F = -k_BT\ln Z\)</td></tr>
+            <tr><td class="what" style="font-size:20px">Gran canónico</td><td class="what">\(T,\ V,\ \mu\)</td><td class="what">\(e^{-\beta(\epsilon_m-\mu N)}/\Xi\)</td><td class="what">\(\Omega_G = -k_BT\ln\Xi = -PV\)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:22px">Fuentes: Advanced Statistical Physics 2024 (Utrecht), sec. 2.2–2.4 · D. Tong, Statistical Physics, cap. 1.</p>
+    </div>
+  </section>
+
+  <!-- Preguntas -->
+  <section id="preguntas" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Tres preguntas rápidas</h2>
+        <p>Responde antes de mirar la explicación. Sirven también para abrir la discusión en clase.</p>
+      </div>
+      <div class="quiz" id="quiz"></div>
+      <div class="score" style="margin-top:56px">
+        <p id="score" class="num" aria-live="polite">0 de 3 respondidas</p>
+        <button class="pill" type="button" id="resetQuiz">Reiniciar preguntas</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fuentes -->
+  <section id="fuentes" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Fuentes</h2></div>
+      <div class="sources">
+        <a href="https://webspace.science.uu.nl/~graaf156/doc/notes_asm_2024.pdf" target="_blank" rel="noopener">Advanced Statistical Physics 2024 · Universiteit Utrecht <span>PDF</span></a>
+        <a href="http://www.damtp.cam.ac.uk/user/tong/statphys/sp.pdf" target="_blank" rel="noopener">D. Tong, Statistical Physics · Cambridge DAMTP <span>PDF</span></a>
+        <a href="https://www.damtp.cam.ac.uk/user/us248/Lectures/Notes/statphys.pdf" target="_blank" rel="noopener">Statistical Physics, apuntes de curso · Cambridge DAMTP <span>PDF</span></a>
+        <a href="https://scalettar.physics.ucdavis.edu/p219a/ArovasStatMechnotes.pdf" target="_blank" rel="noopener">D. Arovas, Lecture Notes on Thermodynamics and Statistical Mechanics · UCSD <span>PDF</span></a>
+        <a href="https://www.phys.lsu.edu/~jarrell/COURSES/ADV_SOLID_HTML/Other_online_texts/Many-body%20quantum%20theory%20in%0Acondensed%20matter%20physics%0AHenrik%20Bruus%20and%20Karsten%20Flensberg.pdf" target="_blank" rel="noopener">H. Bruus y K. Flensberg, Many-body quantum theory in condensed matter physics, sec. 1.5 <span>PDF</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const { reduceMotion, iri, fit, axes, lgamma } = Curso;
+
+  /* ---------------- Hero: ideal gas colored by speed ---------------- */
+  Curso.hero({
+    canvas: document.getElementById("heroCanvas"),
+    toggle: document.getElementById("heroToggle"),
+    interval: 33,
+    init(ctx, w, h) {
+      const W = Math.round(w / 2), H = Math.round(h / 2);
+      ctx.canvas.width = W; ctx.canvas.height = H;
+      const n = Math.round(Math.min(700, W * H / 260));
+      const P = [];
+      const g = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+      for (let i = 0; i < n; i++) P.push({ x: Math.random() * W, y: Math.random() * H, vx: g() * 0.9, vy: g() * 0.9 });
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      return { W, H, P };
+    },
+    frame(ctx, st, t) {
+      const { W, H, P } = st;
+      ctx.fillStyle = "rgba(0,0,0,0.14)"; ctx.fillRect(0, 0, W, H);
+      for (const p of P) {
+        if (t > 0) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0) { p.x = -p.x; p.vx = -p.vx; } else if (p.x > W) { p.x = 2 * W - p.x; p.vx = -p.vx; }
+          if (p.y < 0) { p.y = -p.y; p.vy = -p.vy; } else if (p.y > H) { p.y = 2 * H - p.y; p.vy = -p.vy; }
+        }
+        const sp = Math.hypot(p.vx, p.vy);
+        const c = iri(sp / 2.6);
+        ctx.fillStyle = "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")";
+        ctx.fillRect(p.x - 1, p.y - 1, 2.4, 2.4);
+      }
+    }
+  });
+
+  /* ---------------- Einstein solids ---------------- */
+  const na = document.getElementById("na"), nb = document.getElementById("nb"), qt = document.getElementById("qt");
+  const naOut = document.getElementById("naOut"), nbOut = document.getElementById("nbOut"), qtOut = document.getElementById("qtOut");
+  const playE = document.getElementById("playE");
+  const eqA = document.getElementById("eqA"), eqMean = document.getElementById("eqMean"), eqT = document.getElementById("eqT"), eqBack = document.getElementById("eqBack");
+  const oscCanvas = document.getElementById("osc"), seriesCanvas = document.getElementById("series");
+  const lnOmega = (N, q) => lgamma(q + N) - lgamma(q + 1) - lgamma(N);
+  let NA, NB, Q, osc, qA, hist = [], exact = { mean: 0, sd: 0, back: 0 }, runE = !reduceMotion, visE = true;
+
+  function exactStats() {
+    let max = -Infinity;
+    const lw = new Float64Array(Q + 1);
+    for (let k = 0; k <= Q; k++) { lw[k] = lnOmega(NA, k) + lnOmega(NB, Q - k); if (lw[k] > max) max = lw[k]; }
+    let Zs = 0, m1 = 0, m2 = 0;
+    for (let k = 0; k <= Q; k++) { const w = Math.exp(lw[k] - max); Zs += w; m1 += k * w; m2 += k * k * w; }
+    const mean = m1 / Zs, sd = Math.sqrt(Math.max(0, m2 / Zs - mean * mean));
+    const lnTotal = max + Math.log(Zs);
+    exact = { mean, sd, back10: (lw[Q] - lnTotal) / Math.LN10 };
+  }
+  function resetSolids(where) {
+    NA = +na.value; NB = +nb.value; Q = +qt.value;
+    naOut.textContent = NA; nbOut.textContent = NB; qtOut.textContent = Q;
+    osc = new Int32Array(NA + NB);
+    const lo = where === "B" ? NA : 0, span = where === "B" ? NB : NA;
+    for (let k = 0; k < Q; k++) osc[lo + ((Math.random() * span) | 0)]++;
+    qA = where === "B" ? 0 : Q;
+    hist = [qA];
+    exactStats();
+    drawSolids();
+  }
+  function stepSolids(moves) {
+    const N = NA + NB;
+    for (let m = 0; m < moves; m++) {
+      const i = (Math.random() * N) | 0;
+      if (osc[i] === 0) continue;
+      const j = (Math.random() * N) | 0;
+      osc[i]--; osc[j]++;
+      if (i < NA && j >= NA) qA--; else if (i >= NA && j < NA) qA++;
+    }
+  }
+  const tOf = (N, q) => 1 / Math.log((q + N) / (q + 1));
+  function drawSolids() {
+    // oscillators
+    let { ctx, w, h } = fit(oscCanvas);
+    ctx.clearRect(0, 0, w, h);
+    const N = NA + NB, gap = 18, bw = (w - gap) / N, top = 8, base = h - 24;
+    let mx = 4; for (let i = 0; i < N; i++) if (osc[i] > mx) mx = osc[i];
+    ctx.fillStyle = "#000";
+    for (let i = 0; i < N; i++) {
+      const x = i * bw + (i >= NA ? gap : 0), bh = (base - top) * osc[i] / mx;
+      ctx.fillRect(x, base - bh, Math.max(1, bw - (bw > 3 ? 1 : 0)), bh);
+    }
+    ctx.strokeStyle = "#000"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, base + .5); ctx.lineTo(NA * bw, base + .5); ctx.moveTo(NA * bw + gap, base + .5); ctx.lineTo(w, base + .5); ctx.stroke();
+    ctx.font = "14px Inter, system-ui, sans-serif"; ctx.fillStyle = "#6d6d6d";
+    ctx.fillText("A · " + NA + " osciladores", 0, h - 4);
+    ctx.textAlign = "right"; ctx.fillText("B · " + NB + " osciladores", w, h - 4); ctx.textAlign = "left";
+    // time series
+    ({ ctx, w, h } = fit(seriesCanvas));
+    const T = 400, ticks = [0, Math.round(Q / 2), Q];
+    const A = axes(ctx, w, h, { min: 0, max: T, ticks: [], label: "tiempo" }, { min: 0, max: Q, ticks });
+    ctx.fillStyle = "#efefef";
+    ctx.fillRect(A.pad.l + 1, A.Y(exact.mean + exact.sd), A.iw - 1, A.Y(exact.mean - exact.sd) - A.Y(exact.mean + exact.sd));
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = "#000"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(A.pad.l, A.Y(exact.mean)); ctx.lineTo(A.pad.l + A.iw, A.Y(exact.mean)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 2; ctx.beginPath();
+    const off = Math.max(0, hist.length - T);
+    for (let k = off; k < hist.length; k++) { const x = A.X(k - off), y = A.Y(hist[k]); k === off ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.stroke();
+    // readouts
+    eqA.textContent = qA;
+    eqMean.textContent = exact.mean.toFixed(1);
+    const tA = qA > 0 ? tOf(NA, qA) : 0, tB = Q - qA > 0 ? tOf(NB, Q - qA) : 0;
+    eqT.textContent = tA.toFixed(2) + " · " + tB.toFixed(2);
+    const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+    eqBack.textContent = exact.back10 > -3 ? Math.pow(10, exact.back10).toFixed(4)
+      : "10" + String(Math.round(exact.back10)).split("").map(ch => SUP[ch]).join("");
+  }
+  [na, nb, qt].forEach(el => el.addEventListener("input", () => resetSolids("A")));
+  document.getElementById("allA").addEventListener("click", () => resetSolids("A"));
+  document.getElementById("allB").addEventListener("click", () => resetSolids("B"));
+  function syncE() { playE.textContent = runE ? "Pausar" : "Reanudar"; playE.setAttribute("aria-pressed", String(!runE)); }
+  playE.addEventListener("click", () => { runE = !runE; syncE(); });
+  let fE = 0;
+  function loopE() {
+    if (runE && visE) {
+      stepSolids((NA + NB) * 2);
+      if (fE % 2 === 0) { hist.push(qA); if (hist.length > 2000) hist = hist.slice(-400); drawSolids(); }
+      fE++;
+    }
+    requestAnimationFrame(loopE);
+  }
+  new IntersectionObserver(es => { visE = es.some(e => e.isIntersecting); }, { rootMargin: "120px" }).observe(seriesCanvas);
+  resetSolids("A");
+  for (let k = 0; k < 40; k++) { stepSolids((NA + NB) * 2); hist.push(qA); }
+  drawSolids(); syncE();
+  requestAnimationFrame(loopE);
+
+  /* ---------------- Boltzmann ladder ---------------- */
+  const kt = document.getElementById("kt"), ktOut = document.getElementById("ktOut");
+  const sysTwo = document.getElementById("sysTwo"), sysOsc = document.getElementById("sysOsc");
+  const bZ = document.getElementById("bZ"), bE = document.getElementById("bE"), bC = document.getElementById("bC"), bRead = document.getElementById("bRead");
+  let sys = "two";
+  const NLEV = 8;
+  function cOf(T) {
+    const x = 1 / T, ex = Math.exp(Math.min(x, 600));
+    return sys === "two" ? x * x * ex / ((ex + 1) * (ex + 1)) : x * x * ex / ((ex - 1) * (ex - 1));
+  }
+  function drawBoltz() {
+    const T = +kt.value; ktOut.textContent = T.toFixed(2);
+    sysTwo.setAttribute("aria-pressed", String(sys === "two")); sysOsc.setAttribute("aria-pressed", String(sys === "osc"));
+    const levels = sys === "two" ? [0, 1] : Array.from({ length: NLEV }, (_, n) => n);
+    const w8 = levels.map(e => Math.exp(-e / T));
+    let Z = sys === "two" ? w8[0] + w8[1] : 1 / (1 - Math.exp(-1 / T));
+    const p = levels.map((e, i) => w8[i] / Z);
+    const E = sys === "two" ? 1 / (Math.exp(1 / T) + 1) : 1 / (Math.exp(1 / T) - 1);
+    // levels canvas (dark band)
+    let { ctx, w, h } = fit(document.getElementById("levels"));
+    ctx.clearRect(0, 0, w, h);
+    const emax = sys === "two" ? 1 : NLEV - 1, top = 18, bot = h - 18, lx = 110, rx = w - 10;
+    ctx.font = "14px Inter, system-ui, sans-serif";
+    levels.forEach((e, i) => {
+      const y = bot - (bot - top) * e / emax;
+      ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(lx, Math.round(y) + .5); ctx.lineTo(rx, Math.round(y) + .5); ctx.stroke();
+      const bh = Math.max(3, Math.min(22, (bot - top) / (levels.length * 1.6)));
+      ctx.fillStyle = "#fff"; ctx.fillRect(lx, y - bh, (rx - lx) * p[i], bh);
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.fillText((sys === "two" ? (e ? "ε" : "0") : e + "ε") + "  " + p[i].toFixed(3), 0, y + 5);
+    });
+    // heat capacity
+    ({ ctx, w, h } = fit(document.getElementById("heat")));
+    const cmax = sys === "two" ? 0.5 : 1.05;
+    ctx.clearRect(0, 0, w, h);
+    const pad = { l: 44, r: 10, t: 10, b: 32 }, iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+    const X = v => pad.l + v / 3 * iw, Y = v => pad.t + (1 - v / cmax) * ih;
+    ctx.font = "13px Inter, system-ui, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.72)";
+    [0, 1, 2, 3].forEach(v => { ctx.textAlign = "center"; ctx.fillText(String(v), X(v), h - 10); });
+    const yt = sys === "two" ? [0, 0.2, 0.4] : [0, 0.5, 1];
+    yt.forEach(v => { ctx.textAlign = "right"; ctx.fillText(v.toFixed(1), pad.l - 8, Y(v) + 4); ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.beginPath(); ctx.moveTo(pad.l, Y(v) + .5); ctx.lineTo(pad.l + iw, Y(v) + .5); ctx.stroke(); });
+    ctx.textAlign = "left";
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l + .5, pad.t); ctx.lineTo(pad.l + .5, pad.t + ih + .5); ctx.lineTo(pad.l + iw, pad.t + ih + .5); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 1; i <= 300; i++) { const Tv = 3 * i / 300, c = cOf(Tv); i === 1 ? ctx.moveTo(X(Tv), Y(c)) : ctx.lineTo(X(Tv), Y(c)); }
+    ctx.stroke();
+    const c = cOf(T);
+    ctx.fillStyle = "#000"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(T), Y(c), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    bZ.textContent = Z.toFixed(3); bE.textContent = E.toFixed(3); bC.textContent = c.toFixed(3);
+    if (sys === "two") {
+      bRead.textContent = T < 0.25 ? "Muy frío: casi todo en el nivel bajo. Subir T apenas cambia algo y C es casi cero."
+        : T < 0.7 ? "Cerca de k_BT ≈ 0,42ε el nivel alto empieza a poblarse rápido: ahí está el máximo de C, la anomalía de Schottky."
+        : "Caliente: los dos niveles se acercan a 1/2 cada uno y ya no hay dónde guardar más energía, así que C vuelve a caer.";
+    } else {
+      bRead.textContent = T < 0.25 ? "Muy frío: la brecha ε congela al oscilador y C es casi cero."
+        : T < 1 ? "La temperatura ya alcanza para poblar varios niveles y C sube."
+        : "Caliente: muchos niveles poblados y C tiende a k_B, el valor clásico de equipartición.";
+    }
+  }
+  kt.addEventListener("input", drawBoltz);
+  sysTwo.addEventListener("click", () => { sys = "two"; drawBoltz(); });
+  sysOsc.addEventListener("click", () => { sys = "osc"; drawBoltz(); });
+
+  /* ---------------- Fluctuations ---------------- */
+  const nlog = document.getElementById("nlog"), nOut = document.getElementById("nOut");
+  const fMeas = document.getElementById("fMeas"), fTh = document.getElementById("fTh"), fRead = document.getElementById("fRead");
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  function gammaSample(k) { // Marsaglia–Tsang, k >= 1
+    const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
+    for (;;) {
+      let x, v;
+      do { x = gauss(); v = 1 + c * x; } while (v <= 0);
+      v = v * v * v;
+      const u = Math.random();
+      if (u < 1 - 0.0331 * x * x * x * x || Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
+    }
+  }
+  function drawFluct() {
+    const N = Math.max(1, Math.round(Math.pow(10, +nlog.value)));
+    nOut.textContent = N.toLocaleString("es-CL");
+    const k = 1.5 * N, S = 4000, bins = 150, xmax = 3;
+    const counts = new Float64Array(bins);
+    let s1 = 0, s2 = 0;
+    for (let i = 0; i < S; i++) {
+      const e = gammaSample(k) / k;
+      s1 += e; s2 += e * e;
+      const b = Math.floor(e / xmax * bins);
+      if (b >= 0 && b < bins) counts[b]++;
+    }
+    const mean = s1 / S, sd = Math.sqrt(Math.max(0, s2 / S - mean * mean));
+    let cmax = 0; for (const c of counts) if (c > cmax) cmax = c;
+    const { ctx, w, h } = fit(document.getElementById("hist"));
+    const A = axes(ctx, w, h, { min: 0, max: xmax, ticks: [0, 1, 2, 3], label: "E / ⟨E⟩" }, { min: 0, max: 1, ticks: [] });
+    ctx.fillStyle = "#000";
+    const bw = A.iw / bins;
+    for (let b = 0; b < bins; b++) {
+      if (!counts[b]) continue;
+      const hh = A.ih * counts[b] / cmax;
+      ctx.fillRect(A.X(b * xmax / bins), A.pad.t + A.ih - hh, Math.max(1, bw - 0.5), hh);
+    }
+    fMeas.textContent = sd.toFixed(4);
+    fTh.textContent = Math.sqrt(2 / (3 * N)).toFixed(4);
+    fRead.textContent = N < 30 ? "Con pocas partículas la energía de cada copia varía mucho: el canónico y el microcanónico no son lo mismo."
+      : N < 3000 ? "La distribución ya es una campana angosta alrededor de ⟨E⟩."
+      : "Para N macroscópico, del orden de 10²³, el ancho relativo sería ~10⁻¹²: la energía está fija en la práctica.";
+  }
+  nlog.addEventListener("input", drawFluct);
+
+  /* ---------------- Quantum statistics ---------------- */
+  const xq = document.getElementById("xq"), xqOut = document.getElementById("xqOut"), occBody = document.getElementById("occBody");
+  function drawOcc() {
+    const x0 = +xq.value; xqOut.textContent = x0.toFixed(2);
+    const { ctx, w, h } = fit(document.getElementById("occ"));
+    const A = axes(ctx, w, h, { min: -3, max: 5, ticks: [-3, -1, 0, 1, 3, 5], label: "x" }, { min: 0, max: 2, ticks: [0, 0.5, 1, 1.5, 2], fmt: v => v.toFixed(1) });
+    const clip = y => Math.min(2.05, y);
+    function curve(fn, from, dash) {
+      ctx.setLineDash(dash); ctx.lineWidth = 2; ctx.strokeStyle = "#000"; ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 400; i++) {
+        const x = -3 + 8 * i / 400; if (x < from) continue;
+        const y = fn(x); if (!isFinite(y)) continue;
+        if (y > 2.05) { started = false; continue; }
+        started ? ctx.lineTo(A.X(x), A.Y(y)) : ctx.moveTo(A.X(x), A.Y(y)); started = true;
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    const fd = x => 1 / (Math.exp(x) + 1), be = x => 1 / (Math.exp(x) - 1), mb = x => Math.exp(-x);
+    curve(fd, -3, []); curve(be, 0.01, [7, 5]); curve(mb, -3, [2, 4]);
+    ctx.strokeStyle = "#9a9a9a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.X(x0), A.pad.t); ctx.lineTo(A.X(x0), A.pad.t + A.ih); ctx.stroke();
+    occBody.textContent = "";
+    const rows = [["Fermi-Dirac", fd(x0)], ["Bose-Einstein", x0 > 0 ? be(x0) : NaN], ["Maxwell-Boltzmann", mb(x0)]];
+    rows.forEach(([name, v]) => {
+      const tr = document.createElement("tr");
+      const diff = isFinite(v) ? ((v - mb(x0)) / mb(x0) * 100) : NaN;
+      tr.innerHTML = "<td></td><td></td><td></td>";
+      tr.children[0].textContent = name;
+      tr.children[1].textContent = isFinite(v) ? v.toFixed(4) : "no definida (μ ≥ ε)";
+      tr.children[2].textContent = name === "Maxwell-Boltzmann" ? "—" : isFinite(diff) ? (diff > 0 ? "+" : "") + diff.toFixed(1) + " %" : "—";
+      occBody.appendChild(tr);
+    });
+  }
+  xq.addEventListener("input", drawOcc);
+
+  /* ---------------- Quiz ---------------- */
+  Curso.quiz(document.getElementById("quiz"), document.getElementById("score"), document.getElementById("resetQuiz"), [
+    {
+      q: "En un sistema de dos niveles, ¿qué pasa con T cuando la energía supera la mitad del máximo, E > Nε/2?",
+      opts: [
+        "T tiende a cero por arriba.",
+        "T se vuelve negativa, porque agregar energía reduce el número de microestados.",
+        "El sistema sale del equilibrio y Z deja de existir.",
+        "T se vuelve infinita y ya no depende de E."
+      ],
+      a: 1,
+      why: "Con más de la mitad de los espines arriba, agregar energía baja Ω. Como 1/T = ∂S/∂E, la pendiente negativa da T < 0: un estado más caliente que T = ∞.",
+      src: "D. Tong, Statistical Physics, sec. 1.2.2"
+    },
+    {
+      q: "En el ensamble canónico, ¿cómo se relaciona la varianza de la energía con la capacidad calorífica?",
+      opts: [
+        "Es inversamente proporcional a C_V.",
+        "ΔE² = k_B T² C_V.",
+        "Depende solo de la densidad, no de T.",
+        "Es igual al cuadrado de la energía libre."
+      ],
+      a: 1,
+      why: "La varianza es la segunda derivada de ln Z respecto de β, que es k_B T² C_V. Las fluctuaciones de energía miden cuánta energía puede absorber el sistema: un primer teorema de fluctuación-disipación.",
+      src: "D. Tong, Statistical Physics, sec. 1.3.1"
+    },
+    {
+      q: "¿Cuándo Fermi-Dirac y Bose-Einstein se reducen a Maxwell-Boltzmann?",
+      opts: [
+        "Cerca del cero absoluto.",
+        "Cuando la ocupación por estado es pequeña, ⟨n⟩ ≪ 1, es decir a alta T y baja densidad (Λ ≪ d).",
+        "Cuando μ supera la energía de Fermi.",
+        "Solo en una dimensión con interacciones de alcance infinito."
+      ],
+      a: 1,
+      why: "Si la longitud de onda térmica es mucho menor que la distancia entre partículas, casi ningún estado tiene más de una partícula y el ±1 del denominador deja de importar.",
+      src: "Advanced Statistical Physics 2024 (Utrecht), sec. 4.1 · Bruus y Flensberg, sec. 1.5.2"
+    }
+  ]);
+
+  /* first frames and resize */
+  drawBoltz(); drawFluct(); drawOcc();
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawSolids(); drawBoltz(); drawFluct(); drawOcc(); }, 200); });
+})();
+</script>
