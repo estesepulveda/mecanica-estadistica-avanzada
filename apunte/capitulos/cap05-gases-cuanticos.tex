@@ -1,0 +1,306 @@
+\chapter{Gases cuánticos y electrones interactuantes}
+\label{cap:cuanticos}
+
+\begin{enestecapitulo}
+  \item Calcular las propiedades de un gas ideal de fermiones a baja temperatura
+  \item Obtener la condensación de Bose-Einstein en un gas ideal de bosones
+  \item Plantear el gas de electrones y medir la fuerza de las interacciones con $r_s$
+  \item Aplicar la aproximación de Hartree-Fock y entender qué le falta
+  \item Usar la función de Green y la ecuación de Dyson para incorporar las interacciones
+  \item Describir los electrones como un líquido de Fermi y los bosones con la teoría de Bogoliubov
+\end{enestecapitulo}
+
+En el capítulo~\ref{cap:fundamentos} vimos que un gas deja de ser clásico cuando $n\Lambda^3$ deja de ser pequeño, y que los electrones de conducción del cobre cumplen esa condición con un margen de miles. Para describirlos hay que tomar en serio la estadística cuántica. En este capítulo hacemos eso en dos etapas. Primero tratamos los gases ideales de fermiones y de bosones, que ya muestran fenómenos sin análogo clásico como la presión de degeneración y la condensación de Bose-Einstein. Después incorporamos las interacciones, y para eso introducimos una herramienta nueva, la función de Green, cuya ecuación central es la de Dyson.
+
+Casi todo el capítulo se apoya en una idea que ya conocemos del capítulo~\ref{cap:transiciones}. Cuando las interacciones son débiles, el sistema se describe con excitaciones que se parecen a las partículas libres pero con propiedades modificadas, y las diferencias se calculan perturbativamente. Cuando son fuertes, aparecen fases nuevas.
+
+% ------------------------------------------------------------------
+\section{El gas ideal de fermiones}
+
+Un fermión por estado de una partícula es el máximo que permite el principio de exclusión de Pauli. Para partículas libres en un volumen $V$, los estados de una partícula son ondas planas de momento $\hbar\mathbf k$ y energía $\varepsilon = \hbar^2k^2/2m$. Contados por unidad de energía, y con la degeneración 2 del espín $1/2$, hay
+\begin{equation}
+  D(\varepsilon) = \frac{V}{2\pi^2}\left(\frac{2m}{\hbar^2}\right)^{3/2}\sqrt{\varepsilon}
+  \label{eq:dos}
+\end{equation}
+estados, la \emph{densidad de estados}. Con la distribución de Fermi-Dirac del capítulo~\ref{cap:fundamentos}, el número de partículas es $N = \int D(\varepsilon)\,\avg{n}_{\text{FD}}\,\dd\varepsilon$, y esa condición fija el potencial químico $\mu$~\cite{utrecht}.
+
+\subsection{Temperatura cero: el mar de Fermi}
+
+A $T = 0$, la distribución de Fermi-Dirac es un escalón. Todos los estados bajo $\mu$ están ocupados y los de arriba están vacíos. Los electrones llenan una esfera en el espacio de momentos, el \emph{mar de Fermi}, de radio $k_F$. La condición $N = \int_0^{E_F} D\,\dd\varepsilon$ da
+\begin{equation}
+  k_F = (3\pi^2 n)^{1/3}, \qquad E_F = \frac{\hbar^2 k_F^2}{2m}, \qquad T_F = \frac{E_F}{\kB}.
+  \label{eq:fermi}
+\end{equation}
+La \emph{energía de Fermi} $E_F$ es la energía del electrón más energético a $T = 0$, y la \emph{temperatura de Fermi} $T_F$ es la temperatura a la que $\kB T$ iguala a $E_F$. Para el cobre, con $n = 8.5\times10^{28}\ \mathrm{m^{-3}}$, resulta $k_F = 1.36\times10^{10}\ \mathrm{m^{-1}}$, $E_F = 7.0$~eV y $T_F = 8.2\times10^4$~K.
+
+Aun a $T = 0$ el gas tiene energía y presión. La energía media por electrón es $\tfrac35 E_F$, y la presión de este gas, la \emph{presión de degeneración}, es
+\begin{equation}
+  P = \tfrac25\,n\,E_F.
+\end{equation}
+Para el cobre es de unos 38~GPa, 380 mil atmósferas, y no tiene origen térmico. Es consecuencia de que el principio de exclusión obliga a los electrones a ocupar estados de momento alto, y es la presión que sostiene a una enana blanca contra su propia gravedad.
+
+\subsection{Temperatura baja: solo cuenta la superficie}
+
+A temperatura distinta de cero la distribución se suaviza en una franja de ancho $\sim\kB T$ alrededor de $\mu$, como muestra la Figura~\ref{fig:fermi}. Como $T_F$ es del orden de $10^4$ a $10^5$~K, a temperatura ambiente esa franja es una fracción $T/T_F \sim 0.004$ del mar de Fermi, es decir, 0.4~\%. Un electrón a mitad de profundidad no puede absorber una energía $\sim\kB T$, porque los estados vecinos están ocupados y Pauli le prohíbe moverse. Solo responden los electrones de la superficie.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.6cm, xlabel={$\varepsilon/E_F$}, ylabel={$\avg{n}_{\text{FD}}$},
+  xmin=0, xmax=2, ymin=0, ymax=1.1, axis lines=left, axis line style={azul500},
+  legend style={draw=none, fill=white, font=\small, at={(0.98,0.97)}, anchor=north east}]
+  \addplot[azul500, very thick, const plot] coordinates {(0,1) (1,1) (1,0) (2,0)};
+  \addlegendentry{$T = 0$}
+  \addplot[amarillo500, very thick, domain=0:2, samples=200] {1/(exp((x-0.9979)/0.05)+1)};
+  \addlegendentry{$T = 0.05\,T_F$}
+  \addplot[rojo500, very thick, dashed, domain=0:2, samples=200] {1/(exp((x-0.9671)/0.2)+1)};
+  \addlegendentry{$T = 0.2\,T_F$}
+\end{axis}
+\end{tikzpicture}
+\caption{Distribución de Fermi-Dirac a tres temperaturas. El potencial químico baja con la temperatura según $\mu \approx E_F[1 - (\pi^2/12)(T/T_F)^2]$, un efecto pequeño.}
+\label{fig:fermi}
+\end{figure}
+
+Esa observación permite una estimación sin cálculo. Si solo una fracción $T/T_F$ de los $N$ electrones puede ganar una energía $\sim\kB T$, la energía térmica es $\sim N\kB T\cdot(T/T_F)$ y la capacidad calorífica es $\sim N\kB\,(T/T_F)$. El cálculo exacto de Sommerfeld confirma la dependencia y da el coeficiente,
+\begin{equation}
+  C_V = \frac{\pi^2}{3}\,D(E_F)\,\kB^2 T = \frac{\pi^2}{2}\,N\kB\,\frac{T}{T_F}.
+  \label{eq:sommerfeld}
+\end{equation}
+A $300$~K el calor específico electrónico del cobre es $0.018\,N\kB$, una centésima parte de lo que predice el gas clásico, $\tfrac32 N\kB$. Ese valor tan pequeño fue un enigma de la física clásica de los metales, y la estadística de Fermi lo resolvió.
+
+\begin{recuerda}
+En un gas de fermiones degenerado, $T \ll T_F$, la presión no es térmica y la capacidad calorífica crece linealmente con la temperatura. Las propiedades térmicas dependen solo de $D(E_F)$, la densidad de estados en la superficie de Fermi.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{El gas ideal de bosones y la condensación}
+
+Los bosones no tienen límite de ocupación, y a temperatura baja ese hecho tiene una consecuencia medible. Con la distribución de Bose-Einstein del capítulo~\ref{cap:fundamentos}, el potencial químico debe estar bajo la energía del estado más bajo, $\mu \leq 0$, y el número de partículas en los estados excitados es
+\begin{equation}
+  N_{\text{exc}} = \int_0^\infty \frac{D(\varepsilon)}{e^{(\varepsilon-\mu)/\kB T} - 1}\,\dd\varepsilon \;\le\; \zeta(\tfrac32)\,\frac{V}{\Lambda^3},
+  \label{eq:nexc}
+\end{equation}
+donde la cota corresponde a $\mu = 0$, $\zeta(3/2) \approx 2.612$ es la función zeta de Riemann y $\Lambda$ la longitud de onda térmica. Para bosones sin espín, $D(\varepsilon)$ es la mitad de~\eqref{eq:dos}.
+
+El lado derecho de~\eqref{eq:nexc} baja cuando baja la temperatura, porque $\Lambda$ crece. Cuando iguala al número total de partículas, los estados excitados no pueden albergar más, y el resto debe ir al estado fundamental. Ocurre bajo la \emph{temperatura de condensación}
+\begin{equation}
+  \kB T_c = \frac{2\pi\hbar^2}{m}\left(\frac{n}{\zeta(3/2)}\right)^{2/3}, \qquad
+  \frac{N_0}{N} = 1 - \left(\frac{T}{T_c}\right)^{3/2} \quad (T < T_c),
+  \label{eq:tc-bec}
+\end{equation}
+donde $N_0$ es el número de partículas en el estado fundamental~\cite{utrecht,castin}. Es la \emph{condensación de Bose-Einstein}. Una fracción macroscópica de las partículas ocupa un único estado cuántico, y no es una condensación en el espacio ordinario. Es una condensación en el espacio de momentos, y ocurre sin ninguna interacción.
+
+Para helio~4 líquido, con $n = 2.18\times10^{28}\ \mathrm{m^{-3}}$ y masa $6.65\times10^{-27}$~kg, \eqref{eq:tc-bec} da $T_c = 3.1$~K. El helio~4 real se vuelve superfluido en $2.17$~K, una diferencia que se debe a las interacciones, y que muestra que el gas ideal capta la física de fondo pero no los números.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\textwidth, height=5.2cm, xlabel={$T/T_c$}, ylabel={$N_0/N$},
+  xmin=0, xmax=1.5, ymin=0, ymax=1.1, axis lines=left, axis line style={azul500}]
+  \addplot[azul500, very thick, domain=0:1, samples=120] {1-x^1.5};
+  \addplot[azul500, very thick, domain=1:1.5] {0};
+  \draw[amarillo500, dashed, thick] (axis cs:1,0) -- (axis cs:1,1.1);
+\end{axis}
+\end{tikzpicture}
+\caption{Fracción condensada de un gas ideal de Bose en tres dimensiones. Bajo $T_c$ crece como $1 - (T/T_c)^{3/2}$ y sobre $T_c$ vale cero.}
+\label{fig:bec}
+\end{figure}
+
+\begin{cuidado}
+La condensación de Bose-Einstein no requiere que los átomos interactúen, pero tampoco ocurre en cualquier dimensión. En una y dos dimensiones, la densidad de estados es tan alta a energía baja que la cota~\eqref{eq:nexc} no existe, y un gas ideal no se condensa a $T > 0$. Esa dependencia con la dimensión recuerda a la ausencia de orden de la cadena de Ising del capítulo~\ref{cap:ising}.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{El gas de electrones}
+
+Un metal simple se modela como un gas de electrones inmerso en un fondo uniforme de carga positiva que los iones aportan y que mantiene la neutralidad. Ese modelo, llamado \emph{jellium}, tiene el hamiltoniano
+\begin{equation}
+  H = \sum_i \frac{p_i^2}{2m} + \frac12\sum_{i\neq j}\frac{e^2}{4\pi\varepsilon_0\,|\mathbf r_i - \mathbf r_j|} + (\text{fondo}),
+  \label{eq:jellium}
+\end{equation}
+con el único parámetro $n$, la densidad de electrones. La fuerza relativa de las interacciones se mide con el radio $r_s$, definido por $\tfrac{4\pi}{3}(r_s a_0)^3 = 1/n$, donde $a_0$ es el radio de Bohr. Es la distancia media entre electrones en unidades de $a_0$. Los metales tienen $r_s$ entre 2 y 5, y el cobre tiene $r_s = 2.67$.
+
+Un resultado contraintuitivo surge al comparar escalas. La energía cinética por electrón escala como $1/r_s^2$, porque $E_F \propto n^{2/3}$, y la energía de Coulomb como $1/r_s$. Entonces el cociente entre ambas es proporcional a $r_s$, y las interacciones se vuelven \emph{menos} relevantes a densidad alta, cuando los electrones están más juntos. A densidad alta la energía cinética domina y el gas se parece más a un gas ideal. Eso hace que el desarrollo perturbativo en la interacción tenga sentido para $r_s \lesssim 1$ y permite estudiar el límite desde el lado correcto~\cite{bruus}.
+
+\begin{recuerda}
+En unidades de rydberg, la energía cinética por electrón de un gas de Fermi ideal es $2.21/r_s^2$. La primera corrección debida a la interacción de Coulomb es $-0.916/r_s$. Para el cobre, la corrección es del mismo orden que el término cinético, y las interacciones no pueden despreciarse.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Hartree-Fock: la primera corrección}
+
+La aproximación más simple a un sistema de electrones interactuantes reemplaza la interacción con los demás por un campo medio que actúa sobre cada electrón. Para respetar el principio de Pauli, la función de onda del conjunto se toma como un \emph{determinante de Slater} de orbitales de una partícula, y se pide que esos orbitales minimicen la energía. De ahí sale una ecuación de una partícula con dos potenciales efectivos, el de \emph{Hartree}, que es la repulsión de Coulomb con la densidad media de los demás, y el de \emph{intercambio}, que no tiene análogo clásico~\cite{bruus,ccp9}.
+
+En el jellium el potencial de Hartree se cancela exactamente con el fondo positivo, y queda solo el término de intercambio, que baja la energía. Su origen físico es el principio de Pauli. Dos electrones con el mismo espín no pueden estar en el mismo punto, así que cada electrón está rodeado de un hueco de intercambio en el que la densidad de electrones de su mismo espín es menor, y la repulsión de Coulomb es menor. La energía total por electrón en esta aproximación es
+\begin{equation}
+  \frac{E}{N} = \frac{2.21}{r_s^2} - \frac{0.916}{r_s} \quad \text{(Ry)}.
+  \label{eq:hf}
+\end{equation}
+El primer término es la energía cinética y el segundo la energía de intercambio.
+
+La aproximación de Hartree-Fock deja fuera la \emph{correlación}, el hecho de que los electrones de espín opuesto también se evitan por la repulsión de Coulomb. La diferencia entre la energía exacta y la de Hartree-Fock se llama \emph{energía de correlación}. A densidades de metal es una fracción apreciable de la energía de intercambio, y no puede ignorarse en un cálculo cuantitativo.
+
+% ------------------------------------------------------------------
+\section{La función de Green y la ecuación de Dyson}
+
+Para ir más allá de Hartree-Fock necesitamos una forma sistemática de incorporar las interacciones. En las funciones de Green usamos $\hbar = 1$, y recuperamos $\hbar$ al dar valores numéricos.
+
+\subsection{La función de Green}
+
+La \emph{función de Green} de una partícula, $G(\mathbf k, \omega)$, mide la amplitud de que un electrón añadido al sistema con momento $\mathbf k$ y energía $\omega$ se propague sin que lo detecten los demás. Para electrones libres, con energía medida desde el potencial químico, $\xi_k = \varepsilon_k - \mu$, es
+\begin{equation}
+  G_0(\mathbf k, \omega) = \frac{1}{\omega - \xi_k \pm i0^+}.
+  \label{eq:g0}
+\end{equation}
+El polo en $\omega = \xi_k$ indica que la excitación del sistema con momento $\mathbf k$ tiene exactamente la energía $\xi_k$. El signo de $i0^+$ distingue partículas, sobre la superficie de Fermi, de huecos, bajo ella.
+
+\subsection{La ecuación de Dyson}
+
+Con interacciones, la propagación se perturba. El electrón añadido puede dispersarse con otros electrones del mar de Fermi, crear pares partícula-hueco y recuperarlos. Todos esos procesos se agrupan en la \emph{autoenergía} $\Sigma(\mathbf k, \omega)$, definida como la suma de todos los procesos que no se pueden separar cortando una sola línea de propagación, llamados irreducibles. La función de Green completa es entonces la serie geométrica
+\begin{equation}
+  G = G_0 + G_0\,\Sigma\,G_0 + G_0\,\Sigma\,G_0\,\Sigma\,G_0 + \cdots,
+\end{equation}
+que se suma en la \emph{ecuación de Dyson},
+\begin{equation}
+  G(\mathbf k, \omega) = G_0(\mathbf k, \omega) + G_0(\mathbf k, \omega)\,\Sigma(\mathbf k, \omega)\,G(\mathbf k, \omega)
+  \quad\Longleftrightarrow\quad
+  G(\mathbf k, \omega) = \frac{1}{\omega - \xi_k - \Sigma(\mathbf k, \omega)}.
+  \label{eq:dyson}
+\end{equation}
+La ecuación de Dyson dice que las interacciones reemplazan la energía libre $\xi_k$ por $\xi_k + \Sigma$, una energía que depende de la energía de la excitación y que puede ser compleja~\cite{bruus,kit}.
+
+\begin{recuerda}
+La parte real de $\Sigma$ desplaza la energía de la excitación, de $\xi_k$ a $E_k = \xi_k + \mathrm{Re}\,\Sigma$, y la parte imaginaria le da una \emph{vida media} finita, $1/\tau_k = -2\,\mathrm{Im}\,\Sigma$. En lenguaje de Green, el polo de $G$ se desplaza y se ensancha.
+\end{recuerda}
+
+El cálculo de $\Sigma$ es el problema central de la teoría de muchos cuerpos. La aproximación de Hartree-Fock es el primer orden, una autoenergía que no depende de $\omega$ y que se reduce al término de intercambio en el jellium. La \emph{aproximación de fase aleatoria}, RPA, suma una familia infinita de diagramas en la que cada interacción se renormaliza por la polarización del mar de electrones.
+
+\subsection{Apantallamiento y plasmones}
+
+El efecto principal de RPA es el \emph{apantallamiento}. Un electrón repele a los demás, que se alejan y dejan a su alrededor una nube de carga positiva efectiva, de modo que el potencial de Coulomb $e^2/(\varepsilon_0 q^2)$ se reemplaza por
+\begin{equation}
+  v_{\text{pant}}(q) = \frac{e^2}{\varepsilon_0\,(q^2 + k_{TF}^2)}, \qquad k_{TF}^2 = \frac{e^2}{\varepsilon_0}\,\frac{D(E_F)}{V} = \frac{3ne^2}{2\varepsilon_0 E_F},
+  \label{eq:thomas-fermi}
+\end{equation}
+que en el espacio real es un potencial de Yukawa que decae como $e^{-k_{TF} r}$. Para el cobre, $k_{TF} = 1.8\times10^{10}\ \mathrm{m^{-1}}$ y la longitud de apantallamiento es $1/k_{TF} = 0.55$~\AA, menor que la distancia entre átomos. Por eso los electrones de un metal se comportan casi como partículas independientes, aunque la interacción de Coulomb sea intensa.
+
+A frecuencias altas el mismo cálculo predice una oscilación colectiva de toda la nube de electrones contra el fondo positivo, el \emph{plasmón}, de frecuencia
+\begin{equation}
+  \omega_p = \sqrt{\frac{n e^2}{\varepsilon_0 m}}.
+\end{equation}
+En el cobre, $\hbar\omega_p = 10.8$~eV. Los plasmones se observan en la pérdida de energía de electrones que atraviesan una lámina metálica.
+
+% ------------------------------------------------------------------
+\section{El líquido de Fermi}
+
+Después de todas esas correcciones queda una pregunta. ¿Por qué un metal, con interacciones tan fuertes, se describe tan bien con electrones casi libres? Landau dio la respuesta en 1957. Las excitaciones de baja energía de un sistema de fermiones interactuantes son \emph{cuasipartículas}, objetos que conservan la carga, el espín y el momento de los fermiones libres de los que provienen por continuidad adiabática, si se enciende la interacción lentamente, pero con una energía y una masa modificadas~\cite{bruus,fermiliq}.
+
+\begin{tecnico}
+El punto de partida de Landau es que la energía de un estado cercano al del mar de Fermi se puede expandir en las desviaciones $\delta n_{\mathbf k}$ de la ocupación,
+\[
+  \delta E = \sum_{\mathbf k}\varepsilon_{\mathbf k}\,\delta n_{\mathbf k} + \frac12\sum_{\mathbf k\mathbf k'} f_{\mathbf k\mathbf k'}\,\delta n_{\mathbf k}\,\delta n_{\mathbf k'},
+\]
+donde $\varepsilon_{\mathbf k}$ es la energía de una cuasipartícula y $f_{\mathbf k\mathbf k'}$ es la interacción efectiva entre dos de ellas. La parte isótropa de $f$ se desarrolla en armónicos esféricos, y los coeficientes adimensionales $F_l = D(E_F)\,f_l/V$ son los parámetros de Landau. El primero que modifica las propiedades térmicas es $F_1$, que da una \emph{masa efectiva} $m^*$ y cambia la capacidad calorífica por el factor $m^*/m$,
+\[
+  \frac{m^*}{m} = 1 + \frac{F_1}{3}, \qquad C_V = \frac{m^*}{m}\,\frac{\pi^2}{2}\,N\kB\frac{T}{T_F}.
+\]
+\end{tecnico}
+
+Las cuasipartículas existen por un argumento de espacio de fases. Una cuasipartícula con energía $\xi$ medida desde la superficie de Fermi puede decaer solo en estados donde el resto de los fermiones ofrezca lugar, y Pauli restringe los estados finales a una franja de ancho $\sim|\xi|$. La regla de oro de Fermi da entonces una vida media que crece como $1/\xi^2$,
+\begin{equation}
+  \frac{1}{\tau_\xi} \propto \xi^2 \quad (T = 0), \qquad \frac{1}{\tau} \propto T^2 \quad (\xi = 0),
+\end{equation}
+de modo que la cuasipartícula está tan bien definida como se quiera si nos acercamos a la superficie de Fermi~\cite{bruus}. El mismo resultado se expresa en el lenguaje de Dyson. En la función de Green completa el polo de $G_0$ se convierte en un polo con residuo $Z < 1$ y una parte imaginaria de $\Sigma$ que se anula como $\xi^2$.
+
+% ------------------------------------------------------------------
+\section{Bosones interactuantes: la teoría de Bogoliubov}
+
+Los átomos de un gas de Bose condensado interactúan débilmente, y esa interacción cambia sus propiedades. A baja energía, la interacción entre dos átomos se resume en un solo número, la \emph{longitud de dispersión} $a$, y se modela con una interacción de contacto de intensidad $g = 4\pi\hbar^2 a/m$. En el condensado, el campo de los bosones se escribe como un valor clásico $\sqrt{n_0}$, que corresponde a los átomos del estado fundamental, más pequeñas fluctuaciones. Para el condensado solo, esa aproximación da la ecuación de Gross-Pitaevskii para la función de onda del condensado,
+\begin{equation}
+  i\hbar\,\frac{\partial\psi}{\partial t} = \left(-\frac{\hbar^2}{2m}\nabla^2 + V_{\text{ext}} + g|\psi|^2\right)\psi.
+\end{equation}
+
+Bogoliubov trató las fluctuaciones a segundo orden. El hamiltoniano resulta cuadrático en los operadores de las excitaciones y se diagonaliza con una transformación que mezcla creación y aniquilación de partículas, la \emph{transformación de Bogoliubov}. El espectro de las excitaciones es~\cite{castin,dalfovo}
+\begin{equation}
+  \epsilon_k = \sqrt{\frac{\hbar^2k^2}{2m}\left(\frac{\hbar^2k^2}{2m} + 2\,n_0\,g\right)}.
+  \label{eq:bogoliubov}
+\end{equation}
+La Figura~\ref{fig:bogo} la compara con la partícula libre. A $k$ grande, $\epsilon_k \approx \hbar^2k^2/2m + n_0 g$, una partícula libre con una energía de interacción media. A $k$ pequeño, en cambio,
+\begin{equation}
+  \epsilon_k \approx \hbar c_s k, \qquad c_s = \sqrt{\frac{n_0 g}{m}},
+  \label{eq:sonido}
+\end{equation}
+es lineal en $k$, la relación de dispersión de un \emph{fonón}, una onda sonora de velocidad $c_s$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.8cm, xlabel={$k\xi$}, ylabel={$\epsilon_k/n_0 g$},
+  xmin=0, xmax=2.5, ymin=0, ymax=7, axis lines=left, axis line style={azul500},
+  legend style={draw=none, fill=white, font=\small, at={(0.03,0.97)}, anchor=north west}]
+  \addplot[azul500, very thick, domain=0:2.5, samples=200] {sqrt(x^2*(x^2+2))};
+  \addlegendentry{Bogoliubov}
+  \addplot[rojo500, very thick, dashed, domain=0:2.5, samples=100] {x^2};
+  \addlegendentry{partícula libre}
+  \addplot[amarillo500, very thick, densely dotted, domain=0:1.8, samples=50] {1.41421*x};
+  \addlegendentry{fonón $\hbar c_s k$}
+\end{axis}
+\end{tikzpicture}
+\caption{Espectro de Bogoliubov en unidades de $n_0 g$, con la longitud de curación $\xi = \hbar/\sqrt{2mn_0g}$. Lineal a $k$ pequeño y cuadrático a $k$ grande.}
+\label{fig:bogo}
+\end{figure}
+
+Que el espectro sea lineal a baja energía tiene una consecuencia física directa, la superfluidez. Un objeto que se mueve a velocidad $v$ por el fluido solo puede perder energía creando una excitación, y eso requiere $\hbar c_s k \lesssim \hbar k v$. Si $v < c_s$ ninguna excitación es posible y el fluido no ejerce fricción. A esa velocidad límite, que para el espectro~\eqref{eq:bogoliubov} es precisamente $c_s$, se la llama \emph{velocidad crítica de Landau}.
+
+La interacción también saca partículas del condensado aun a $T = 0$, porque el estado fundamental de Bogoliubov es una mezcla de pares de partículas con momentos opuestos. Esta \emph{depleción cuántica} es una fracción
+\begin{equation}
+  \frac{N - N_0}{N} = \frac{8}{3\sqrt\pi}\,\sqrt{n a^3} \approx 1.5\,\sqrt{n a^3},
+\end{equation}
+que en un gas atómico diluido, con $na^3 \sim 10^{-5}$, es del orden de 0.5~\%. El condensado está casi completo, y por eso la teoría de Bogoliubov funciona tan bien~\cite{castin}.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}p{3.6cm}p{3.7cm}p{6.4cm}@{}}
+\toprule
+\filacab \cab{Sistema} & \cab{$C_V$ a temperatura baja} & \cab{Excitaciones} \\
+\midrule
+Gas clásico & $\tfrac32 N\kB$, constante & partículas libres \\
+Gas ideal de Fermi & $\propto T$ & cuasipartículas cerca de la superficie de Fermi \\
+Gas ideal de Bose & $\propto T^{3/2}$ & partículas libres sobre el condensado \\
+Bose con interacciones & $\propto T^3$ & fonones de Bogoliubov \\
+\bottomrule
+\end{tabular}
+\caption{Capacidad calorífica a temperatura baja de gases clásicos y cuánticos. Cada comportamiento refleja el espectro de excitaciones del sistema~\cite{utrecht,castin}.}
+\label{tab:cv-gases}
+\end{table}
+
+% ------------------------------------------------------------------
+\section{Problemas para practicar}
+
+\problema Calcula $k_F$, $E_F$ y $T_F$ para el cobre, con $n = 8.5\times10^{28}\ \mathrm{m^{-3}}$, y la presión de degeneración $P = \tfrac25 nE_F$.
+
+\problema Con~\eqref{eq:sommerfeld}, calcula la capacidad calorífica electrónica del cobre a 300~K como fracción de $N\kB$ y compárala con el valor clásico $\tfrac32 N\kB$.
+
+\problema Calcula $r_s$ para el cobre y el cociente entre las energías de intercambio y cinética de~\eqref{eq:hf}.
+
+\problema Usa~\eqref{eq:tc-bec} para estimar $T_c$ del helio~4, con $n = 2.18\times10^{28}\ \mathrm{m^{-3}}$, $m = 6.65\times10^{-27}$~kg, $\zeta(3/2) = 2.612$.
+
+\problema Supón una autoenergía constante, $\Sigma = \Delta$, en la ecuación de Dyson~\eqref{eq:dyson}. ¿Dónde queda el polo de $G$ y qué efecto tiene sobre las excitaciones?
+
+\problema En la teoría de Bogoliubov, calcula la depleción cuántica para $na^3 = 10^{-5}$.
+
+\subsection*{Respuestas}
+
+\resp{5.1} $k_F = (3\pi^2 n)^{1/3} = 1.36\times10^{10}\ \mathrm{m^{-1}}$, $E_F = \hbar^2k_F^2/2m = 1.13\times10^{-18}\ \mathrm{J} = 7.0$~eV, $T_F = 8.2\times10^4$~K y $P = 0.4 \times 8.5\times10^{28}\times1.13\times10^{-18} = 3.8\times10^{10}$~Pa, es decir, 38~GPa.
+
+\resp{5.2} $C_V/N\kB = (\pi^2/2)(300/8.2\times10^4) = 0.018$, que es 1.2~\% de $\tfrac32$.
+
+\resp{5.3} $r_s = (3/4\pi n)^{1/3}/a_0 = 2.67$. El cociente es $(0.916/r_s)/(2.21/r_s^2) = 0.414\,r_s = 1.1$. La energía de intercambio es comparable a la cinética.
+
+\resp{5.4} $\kB T_c = (2\pi\hbar^2/m)(n/2.612)^{2/3}$ da $T_c \approx 3.1$~K, contra los $2.17$~K del helio real.
+
+\resp{5.5} $G = 1/(\omega - \xi_k - \Delta)$. El polo se desplaza de $\xi_k$ a $\xi_k + \Delta$, sin ensancharse, porque $\Delta$ es real. Las excitaciones tienen energía desplazada y vida media infinita.
+
+\resp{5.6} $(8/3\sqrt\pi)\sqrt{10^{-5}} = 1.5\times3.16\times10^{-3} = 4.8\times10^{-3}$, es decir, 0.48~\%.
