@@ -1,0 +1,383 @@
+\chapter{Fluctuaciones y dinámica fuera del equilibrio}
+\label{cap:dinamica}
+
+\begin{enestecapitulo}
+  \item Medir cuánto tarda un sistema en olvidar su pasado con una función de correlación temporal
+  \item Describir el movimiento browniano con la ecuación de Langevin y con la de Fokker-Planck
+  \item Relacionar la respuesta a una fuerza externa con las fluctuaciones espontáneas
+  \item Entender qué mide un experimento de dispersión de luz
+  \item Pasar de la dinámica de una partícula a la de un gas con la ecuación de Boltzmann y el teorema $H$
+\end{enestecapitulo}
+
+Hasta aquí todas las cantidades que calculamos son promedios de equilibrio, y el tiempo no aparece en ellas. Un sistema en equilibrio, sin embargo, no está quieto. La densidad de un gas en un volumen pequeño sube y baja, la posición de una partícula coloidal se desplaza al azar y la corriente en un conductor tiene ruido aun sin voltaje aplicado. En este capítulo estudiamos esas fluctuaciones como función del tiempo. Preguntamos cuánto dura una fluctuación, cómo se propaga y qué relación tiene con la respuesta del sistema cuando lo empujamos.
+
+El resultado central es que ambas cosas son una sola. La forma en que un sistema responde a una fuerza externa débil queda fijada por la forma en que sus fluctuaciones espontáneas se correlacionan en el tiempo. Ese enunciado, el teorema de fluctuación-disipación, nos permite calcular propiedades de transporte como la difusión, la viscosidad o la conductividad a partir de la dinámica en equilibrio. También explica por qué un experimento de dispersión de luz puede medir tamaños de partículas o velocidades del sonido~\cite{arovas,ucsdneq}.
+
+% ------------------------------------------------------------------
+\section{Funciones de correlación temporales}
+
+Sea $A(t)$ una magnitud del sistema, por ejemplo la velocidad de una partícula o la densidad en un punto. En equilibrio su valor medio $\avg{A}$ no depende del tiempo, y lo que cambia de un instante a otro es la desviación $\delta A(t) = A(t) - \avg A$. Para ver si el sistema recuerda lo que pasó antes, comparamos la desviación de $A$ en el instante $t$ con la de otra magnitud $B$ en el instante cero,
+\begin{equation}
+  C_{AB}(t) = \avg{\delta A(t)\,\delta B(0)}.
+  \label{eq:corr-temporal}
+\end{equation}
+El promedio se toma sobre el ensamble de equilibrio del capítulo~\ref{cap:fundamentos}. Como el equilibrio no distingue un instante de otro, $C_{AB}$ depende solo de la diferencia de tiempos, y por eso podemos fijar el origen en cero. Cuando $B = A$ hablamos de una \emph{autocorrelación}.
+
+La autocorrelación tiene dos propiedades que usaremos todo el capítulo. En $t = 0$ vale la varianza, $C_{AA}(0) = \avg{(\delta A)^2}$. Para tiempos largos tiende a cero, porque un sistema con muchos grados de libertad pierde la memoria de su condición inicial. El tiempo que tarda en hacerlo es la \emph{escala de correlación}, y se define con
+\begin{equation}
+  \tau_c = \int_0^\infty \frac{C_{AA}(t)}{C_{AA}(0)}\,\dd t.
+\end{equation}
+Si $C_{AA}$ decae como una exponencial, $e^{-t/\tau}$, entonces $\tau_c = \tau$.
+
+Una fluctuación también se describe por las frecuencias que contiene. El \emph{espectro de potencia} de $A$ es la transformada de Fourier de su autocorrelación,
+\begin{equation}
+  S_{AA}(\omega) = \int_{-\infty}^{\infty} C_{AA}(t)\,e^{i\omega t}\,\dd t.
+  \label{eq:espectro}
+\end{equation}
+El resultado de que el espectro y la autocorrelación son pares de Fourier se conoce como teorema de Wiener-Khinchin, y es lo que permite medir $C_{AA}$ con un analizador de espectro en vez de seguir la señal en el tiempo. Para la exponencial, $S_{AA}(\omega) = 2C_{AA}(0)\,\tau/(1 + \omega^2\tau^2)$, una curva lorentziana de ancho $1/\tau$. Una correlación que dura más produce una línea espectral más angosta.
+
+\begin{recuerda}
+Una autocorrelación mide la memoria del sistema. Su valor en $t = 0$ es la varianza, su decaimiento da el tiempo de olvido, y su transformada de Fourier da el espectro de las fluctuaciones.
+\end{recuerda}
+
+% ------------------------------------------------------------------
+\section{Movimiento browniano y la ecuación de Langevin}
+
+Una partícula coloidal de radio $R = 0.5~\mu$m en agua recibe del orden de $10^{20}$ choques por segundo de las moléculas del líquido. Seguir cada uno es imposible, y además innecesario. Langevin propuso en 1908 separar la fuerza del fluido en dos partes. Una es un roce viscoso, $-\zeta v$, que frena a la partícula y que para una esfera vale $\zeta = 6\pi\eta R$ con $\eta$ la viscosidad del fluido. La otra es una fuerza aleatoria $\mathcal F(t)$ que recoge la parte irregular de los choques. En una dimensión,
+\begin{equation}
+  m\,\frac{\dd v}{\dd t} = -\zeta v + \mathcal F(t).
+  \label{eq:langevin}
+\end{equation}
+Usamos $\zeta$ para el coeficiente de fricción y reservamos $\gamma$ para el cociente de calores específicos.
+
+La fuerza aleatoria se modela con dos propiedades. Su promedio es nulo, $\avg{\mathcal F(t)} = 0$. Además, los choques separados por más que el tiempo de una colisión molecular, mucho menor que cualquier escala del movimiento de la partícula, son independientes, de modo que
+\begin{equation}
+  \avg{\mathcal F(t)\,\mathcal F(t')} = 2\zeta\kB T\,\delta(t - t').
+  \label{eq:ruido}
+\end{equation}
+La intensidad $2\zeta\kB T$ no es arbitraria. Se fija exigiendo que, después de un tiempo largo, la partícula alcance el equilibrio con el baño. En ese estado el factor de Boltzmann del capítulo~\ref{cap:fundamentos} da una distribución de velocidades proporcional a $e^{-mv^2/2\kB T}$, con $\avg{v^2} = \kB T/m$, y la solución de~\eqref{eq:langevin} reproduce ese valor.
+
+La ecuación~\eqref{eq:langevin} es lineal y se resuelve con un factor integrante. Con $\tau = m/\zeta$ y una velocidad inicial $v_0$,
+\begin{equation}
+  v(t) = v_0\,e^{-t/\tau} + \frac1m\int_0^t e^{-(t-s)/\tau}\,\mathcal F(s)\,\dd s.
+\end{equation}
+Elevamos al cuadrado, promediamos y usamos~\eqref{eq:ruido} para eliminar la doble integral,
+\begin{equation}
+  \avg{v(t)^2} = v_0^2\,e^{-2t/\tau} + \frac{\kB T}{m}\left(1 - e^{-2t/\tau}\right).
+\end{equation}
+Para $t \gg \tau$ queda $\avg{v^2} = \kB T/m$, el valor de equilibrio, tal como pedimos. La escala $\tau = m/\zeta$ es entonces el tiempo que tarda la partícula en olvidar su velocidad inicial. Para una esfera de $0.5~\mu$m y densidad $1050~\mathrm{kg/m^3}$ en agua a 293~K, $\zeta = 9.4\times10^{-9}$~kg/s, $m = 5.5\times10^{-16}$~kg y $\tau = 5.8\times10^{-8}$~s. A partir de ahí la autocorrelación de la velocidad en el estado estacionario es
+\begin{equation}
+  C_{vv}(t) = \frac{\kB T}{m}\,e^{-|t|/\tau}.
+  \label{eq:cvv}
+\end{equation}
+
+\subsection{De la velocidad a la posición}
+
+El desplazamiento es la integral de la velocidad, $x(t) - x(0) = \int_0^t v\,\dd s$. Su cuadrado medio se escribe con la autocorrelación,
+\begin{equation}
+  \avg{\Delta x^2} = 2\int_0^t (t - s)\,C_{vv}(s)\,\dd s = 2\,\frac{\kB T}{m}\,\tau^2\left[\frac t\tau - 1 + e^{-t/\tau}\right].
+  \label{eq:msd}
+\end{equation}
+La Figura~\ref{fig:msd} muestra los dos regímenes. Para $t \ll \tau$ el desarrollo de la exponencial da $\avg{\Delta x^2} = (\kB T/m)\,t^2$, el movimiento balístico de una partícula que todavía no ha chocado lo suficiente. Para $t \gg \tau$ queda
+\begin{equation}
+  \avg{\Delta x^2} = 2Dt, \qquad D = \frac{\kB T}{\zeta},
+  \label{eq:einstein}
+\end{equation}
+que es la ley de la difusión con el coeficiente $D$ de Einstein. La partícula de nuestro ejemplo tiene $D = 4.3\times10^{-13}~\mathrm{m^2/s}$ y se desplaza $\sqrt{2Dt} = 0.93~\mu$m en un segundo. Ese número se mide bajo un microscopio, y fue la prueba que convenció a la comunidad de que los átomos existen.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=0.8\textwidth, height=6cm, xlabel={$t/\tau$}, ylabel={$\avg{\Delta x^2}/(2D\tau)$},
+  xmin=0.01, xmax=100, ymin=0.00005, ymax=100, axis lines=left, axis line style={azul500},
+  legend style={draw=none, fill=white, font=\small, at={(0.03,0.97)}, anchor=north west}]
+  \addplot[azul500, very thick, domain=0.01:100, samples=120] {(x<0.1)*(x^2/2 - x^3/6 + x^4/24 - x^5/120) + (x>=0.1)*(x - 1 + exp(-x))};
+  \addlegendentry{Langevin, ec.~\eqref{eq:msd}}
+  \addplot[amarillo500, very thick, dashed, domain=0.01:3, samples=20] {x*x/2};
+  \addlegendentry{balístico, $\propto t^2$}
+  \addplot[rojo500, very thick, dashed, domain=1.3:100, samples=20] {x - 1};
+  \addlegendentry{difusivo, $\propto t$}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Desplazamiento cuadrático medio de una partícula browniana. La curva sigue una pendiente 2 en escala logarítmica para $t \ll \tau$ y una pendiente 1 para $t \gg \tau$. La recta roja es la asíntota exacta para tiempos largos, $t/\tau - 1$.}
+\label{fig:msd}
+\end{figure}
+
+Integrando~\eqref{eq:cvv} resulta
+\begin{equation}
+  D = \int_0^\infty C_{vv}(t)\,\dd t.
+  \label{eq:gk-D}
+\end{equation}
+El coeficiente de difusión es la integral de la autocorrelación de la velocidad. Una cantidad de transporte, que describe un sistema empujado fuera del equilibrio, queda escrita con una correlación calculada en equilibrio. En tres dimensiones la relación vale con $C_{vv}$ reemplazada por $\tfrac13\avg{\mathbf v(t)\cdot\mathbf v(0)}$.
+
+\begin{cuidado}
+La ecuación de Langevin con ruido blanco describe tiempos mucho mayores que el de colisión molecular. Si queremos resolver el movimiento a escalas de picosegundos, el ruido deja de ser independiente de un instante a otro y hay que usar una versión con memoria. Para el movimiento browniano de un coloide, ese régimen no se alcanza.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{La ecuación de Fokker-Planck}
+
+La ecuación de Langevin sigue una partícula a la vez, y cada realización del ruido da una trayectoria distinta. Muchas veces conviene preguntar por la \emph{probabilidad} $W(v,t)$ de encontrar la velocidad $v$ en el instante $t$. La ecuación que gobierna esa densidad es la de Fokker-Planck,
+\begin{equation}
+  \frac{\partial W}{\partial t} = \frac1\tau\,\frac{\partial}{\partial v}\big(vW\big) + \frac{\kB T}{m\tau}\,\frac{\partial^2 W}{\partial v^2}.
+  \label{eq:fp}
+\end{equation}
+El primer término es un desplazamiento hacia $v = 0$ debido a la fricción. El segundo es una difusión en el espacio de velocidades, causada por el ruido. El balance entre ambos determina el estado de equilibrio.
+
+\begin{tecnico}
+Para obtener~\eqref{eq:fp} observamos qué le pasa a $v$ en un intervalo corto $\Delta t$ con $\Delta t \ll \tau$. De la solución de Langevin salen el cambio medio $\avg{\Delta v} = -v\,\Delta t/\tau$ y el cambio cuadrático medio $\avg{(\Delta v)^2} = 2(\kB T/m)\,\Delta t/\tau$. Los cambios de orden superior son más pequeños en $\Delta t$ y se descartan. Si la velocidad cambia a pasos pequeños, la densidad satisface la ecuación de continuidad con un término de arrastre $A = \avg{\Delta v}/\Delta t$ y un término de difusión $B = \avg{(\Delta v)^2}/\Delta t$,
+\[
+  \frac{\partial W}{\partial t} = -\frac{\partial}{\partial v}\big(A\,W\big) + \frac12\,\frac{\partial^2}{\partial v^2}\big(B\,W\big).
+\]
+Reemplazando $A = -v/\tau$ y $B = 2\kB T/(m\tau)$ resulta~\eqref{eq:fp}. Esta es la expansión de Kramers-Moyal truncada en segundo orden~\cite{chandra}.
+\end{tecnico}
+
+El estado estacionario es el que no tiene flujo de probabilidad, es decir, aquel en que el arrastre y la difusión se compensan en cada $v$. Eso exige $v\,W + (\kB T/m)\,\partial_v W = 0$, cuya solución es
+\begin{equation}
+  W_{\text{eq}}(v) \propto e^{-mv^2/2\kB T},
+\end{equation}
+la distribución de Maxwell. La ecuación de Fokker-Planck lleva entonces cualquier condición inicial al equilibrio del capítulo~\ref{cap:fundamentos}, y esa es la razón de haber fijado la intensidad del ruido en~\eqref{eq:ruido}. Chandrasekhar resolvió la evolución completa en 1943~\cite{chandra}. Si en $t = 0$ todas las partículas tienen la velocidad $v_0$, en el instante $t$ la distribución es una gaussiana,
+\begin{equation}
+  W(v,t) = \frac{1}{\sqrt{2\pi\sigma^2(t)}}\exp\!\left[-\frac{(v - v_0 e^{-t/\tau})^2}{2\sigma^2(t)}\right], \qquad \sigma^2(t) = \frac{\kB T}{m}\left(1 - e^{-2t/\tau}\right).
+  \label{eq:chandra}
+\end{equation}
+Su centro decae exponencialmente con la escala $\tau$ y su ancho crece desde cero hasta el valor de Maxwell, como muestra la Figura~\ref{fig:ou}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.85\textwidth, height=5.8cm, xlabel={$v/\sqrt{\kB T/m}$}, ylabel={$W(v,t)$},
+  xmin=-4, xmax=5, ymin=0, ymax=1.5, axis lines=left, axis line style={azul500}, samples=200,
+  legend style={draw=none, fill=white, font=\small, at={(0.98,0.97)}, anchor=north east}]
+  \addplot[rojo500, very thick, domain=-4:5] {exp(-(x-3*exp(-0.1))^2/(2*(1-exp(-0.2))))/sqrt(2*3.14159265*(1-exp(-0.2)))};
+  \addlegendentry{$t = 0.1\,\tau$}
+  \addplot[amarillo500, very thick, domain=-4:5] {exp(-(x-3*exp(-0.5))^2/(2*(1-exp(-1))))/sqrt(2*3.14159265*(1-exp(-1)))};
+  \addlegendentry{$t = 0.5\,\tau$}
+  \addplot[azul500, very thick, domain=-4:5] {exp(-(x-3*exp(-2))^2/(2*(1-exp(-4))))/sqrt(2*3.14159265*(1-exp(-4)))};
+  \addlegendentry{$t = 2\,\tau$}
+  \addplot[gris700, thick, dashed, domain=-4:5] {exp(-x^2/2)/sqrt(2*3.14159265)};
+  \addlegendentry{equilibrio}
+\end{axis}
+\end{tikzpicture}
+\caption{Evolución de la distribución de velocidades~\eqref{eq:chandra} para partículas que parten con $v_0 = 3\sqrt{\kB T/m}$. La campana se ensancha, se desplaza hacia cero y converge a la maxwelliana.}
+\label{fig:ou}
+\end{figure}
+
+\subsection{Con fuerzas y en el espacio de fases}
+
+Si además actúa una fuerza externa $-U'(x)$, y la fricción es tan grande que la velocidad relaja casi al instante, solo queda la posición como variable. La ecuación de Fokker-Planck para $W(x,t)$ en ese límite sobreamortiguado, o ecuación de Smoluchowski, es
+\begin{equation}
+  \frac{\partial W}{\partial t} = \frac1\zeta\,\frac{\partial}{\partial x}\big(U'(x)\,W\big) + D\,\frac{\partial^2 W}{\partial x^2}.
+  \label{eq:smoluchowski}
+\end{equation}
+Sin fuerza se reduce a la ecuación de difusión, $\partial_t W = D\,\partial_x^2 W$. Con fuerza, el estado sin flujo cumple $U'W/\zeta + D\,\partial_x W = 0$, y con $D = \kB T/\zeta$ su solución es la distribución de Boltzmann, $W \propto e^{-U/\kB T}$. Cuando no se puede ignorar la inercia, la ecuación se escribe para $W(x,v,t)$ y se conoce como ecuación de Klein-Kramers. En su estado estacionario aparece el factor completo $e^{-(mv^2/2 + U)/\kB T}$ del ensamble canónico~\cite{ucsdneq}.
+
+% ------------------------------------------------------------------
+\section{Respuesta lineal y fluctuación-disipación}
+
+Hasta aquí la dinámica fue espontánea. Ahora aplicamos una fuerza externa débil y preguntamos cómo responde el sistema. Sea $f(t)$ una fuerza que se acopla a una magnitud $B$ mediante el término $-f(t)\,B$ en el hamiltoniano. Si $f$ es pequeña, la respuesta de otra magnitud $A$ es lineal en $f$,
+\begin{equation}
+  \delta\avg{A(t)} = \int_{-\infty}^{t} \chi_{AB}(t - s)\,f(s)\,\dd s.
+  \label{eq:respuesta}
+\end{equation}
+La función $\chi_{AB}(t)$ es la \emph{función de respuesta}. Es la reacción de $A$ al instante $t$ ante un empujón breve en $B$ aplicado en $t = 0$. Solo entran tiempos $t \geq 0$, porque el efecto no puede preceder a la causa.
+
+\subsection{El teorema}
+
+Para relacionar $\chi$ con las fluctuaciones usamos un experimento mental. Aplicamos una fuerza constante $f$ durante un tiempo largo, de modo que el sistema llega al equilibrio con el hamiltoniano $H_0 - fB$, y la apagamos en $t = 0$. Para $f$ pequeña, el factor de Boltzmann $e^{-\beta(H_0 - fB)}$ se expande a primer orden, y el valor medio de $A$ en $t = 0$ es
+\begin{equation}
+  \avg{A}_f = \avg{A}_0 + \beta f\,\big(\avg{AB}_0 - \avg A_0\avg B_0\big) = \avg{A}_0 + \beta f\,C_{AB}(0),
+\end{equation}
+donde el subíndice $0$ indica el promedio sin fuerza. Después de apagarla, el sistema evoluciona con $H_0$ desde una distribución en que $B$ está ligeramente sesgada. El mismo cálculo, con $A$ evaluada al instante $t$, da
+\begin{equation}
+  \delta\avg{A(t)} = \beta f\,C_{AB}(t) \qquad (t > 0).
+  \label{eq:regresion}
+\end{equation}
+La relajación de una perturbación macroscópica sigue la misma ley que la regresión de una fluctuación espontánea. Es la hipótesis de regresión de Onsager. Por otra parte, la definición~\eqref{eq:respuesta} con $f$ constante hasta $t = 0$ da $\delta\avg{A(t)} = f\int_t^\infty \chi_{AB}(u)\,\dd u$. Igualando ambas expresiones y derivando en $t$ resulta
+\begin{equation}
+  \chi_{AB}(t) = -\beta\,\frac{\dd C_{AB}(t)}{\dd t} \qquad (t > 0).
+  \label{eq:fdt-temporal}
+\end{equation}
+Esta es la forma clásica del teorema de fluctuación-disipación~\cite{rutgers,caltech18}. Kubo la obtuvo en 1957 con un tratamiento cuántico general~\cite{kubo}.
+
+Para ver el teorema en acción, apliquemos~\eqref{eq:fdt-temporal} a la partícula browniana. Una fuerza $f$ acoplada a la posición, $B = x$, y la respuesta de la velocidad, $A = v$, requieren una observación previa. La estacionariedad implica $\avg{v(t)\,x(0)} = -\avg{x(t)\,v(0)}$, y al derivar en $t$ resulta $\dd C_{vx}/\dd t = -C_{vv}$. Con~\eqref{eq:fdt-temporal},
+\begin{equation}
+  \chi_{vx}(t) = \beta\,C_{vv}(t) = \frac1m\,e^{-t/\tau}.
+  \label{eq:chi-vx}
+\end{equation}
+Este resultado coincide con lo que se obtiene directamente de la ecuación de Langevin. Un empujón $f\,\delta(t)$ cambia la velocidad en $f/m$, y después la fricción la relaja con la escala $\tau$. La fluctuación espontánea~\eqref{eq:cvv} contiene la misma información que la respuesta a una fuerza.
+
+\subsection{Movilidad, espectro y la relación de Einstein}
+
+Una fuerza constante $F$ produce una velocidad media $\avg v = \mu F$ con $\mu$ la \emph{movilidad}. De~\eqref{eq:respuesta}, $\mu = \int_0^\infty \chi_{vx}\,\dd t = \beta \int_0^\infty C_{vv}\,\dd t$, y con~\eqref{eq:gk-D} resulta
+\begin{equation}
+  \mu = \frac{D}{\kB T}, \qquad \text{es decir,} \qquad D = \mu\,\kB T.
+  \label{eq:einstein-mu}
+\end{equation}
+Esta es la relación de Einstein. En nuestro ejemplo $\mu = \tau/m = 1/\zeta$, y~\eqref{eq:einstein} se recupera. La difusión, que describe fluctuaciones, y la movilidad, que describe una respuesta, son la misma propiedad medida de dos maneras.
+
+El teorema tiene una versión en frecuencias. Sea $\chi(\omega) = \int_0^\infty \chi(t)\,e^{i\omega t}\,\dd t$, con parte imaginaria $\chi''(\omega)$, la \emph{parte disipativa}, porque da la potencia que el sistema absorbe de una fuerza oscilante. Para $A = B$, introducimos~\eqref{eq:fdt-temporal} en $\chi''(\omega) = \int_0^\infty \chi(t)\sin\omega t\,\dd t$ e integramos por partes. El término de borde se anula porque $C(t)\to0$, y lo que queda es una transformada coseno de $C$, de modo que
+\begin{equation}
+  S_{AA}(\omega) = \frac{2\kB T}{\omega}\,\chi''_{AA}(\omega).
+  \label{eq:fdt-espectro}
+\end{equation}
+El espectro de las fluctuaciones es proporcional a la disipación dividida por la frecuencia. Una resistencia eléctrica a temperatura $T$ muestra ruido de voltaje por esta razón, y ese ruido se llama ruido de Johnson. Con la mecánica cuántica el factor $2\kB T/\omega$ se reemplaza por $2\hbar/(1 - e^{-\hbar\omega/\kB T})$, que coincide con el clásico cuando $\hbar\omega \ll \kB T$~\cite{rutgers}. Además, la ecuación~\eqref{eq:ruido} es el mismo teorema aplicado a la fuerza aleatoria. La intensidad $2\zeta\kB T$ del ruido y la fricción $\zeta$ son la misma propiedad del baño.
+
+\begin{recuerda}
+La respuesta a una fuerza débil queda determinada por la correlación temporal de las fluctuaciones en equilibrio, según $\chi(t) = -\beta\,\dd C/\dd t$. El ruido y la disipación no son independientes, y el factor que los vincula es $\kB T$.
+\end{recuerda}
+
+\subsection{Coeficientes de transporte y fórmulas de Green-Kubo}
+
+El mismo argumento, aplicado a otras fuerzas y respuestas, da una fórmula para cada coeficiente de transporte. Todas tienen la estructura de~\eqref{eq:gk-D}. El coeficiente es la integral temporal de la autocorrelación de la corriente que se transporta, dividida por $\kB T$ o $\kB T^2$ y multiplicada por el volumen. La Tabla~\ref{tab:gk} las reúne para una dirección $x$.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}p{3.1cm}p{3.9cm}p{6.4cm}@{}}
+\toprule
+\filacab \cab{Coeficiente} & \cab{Corriente} & \cab{Fórmula} \\
+\midrule
+Difusión $D$ & velocidad $v_x$ de una partícula & $D = \displaystyle\int_0^\infty \avg{v_x(t)\,v_x(0)}\,\dd t$ \\
+Viscosidad $\eta$ & esfuerzo de corte $\sigma_{xy}$ & $\eta = \dfrac{V}{\kB T}\displaystyle\int_0^\infty \avg{\sigma_{xy}(t)\,\sigma_{xy}(0)}\,\dd t$ \\
+Conductividad térmica $\kappa$ & corriente de calor $J_q$ & $\kappa = \dfrac{1}{V\kB T^2}\displaystyle\int_0^\infty \avg{J_{q,x}(t)\,J_{q,x}(0)}\,\dd t$ \\
+Conductividad eléctrica $\sigma$ & corriente eléctrica $J$ & $\sigma = \dfrac{1}{V\kB T}\displaystyle\int_0^\infty \avg{J_x(t)\,J_x(0)}\,\dd t$ \\
+\bottomrule
+\end{tabular}
+\caption{Fórmulas de Green-Kubo. $J_q$ y $J$ son las corrientes totales del sistema, mientras que $\sigma_{xy}$ es la componente del tensor de esfuerzos por unidad de volumen. Para un fluido isótropo el promedio se toma sobre una dirección o sobre las tres con un factor $\tfrac13$~\cite{kubogreen,illinois}.}
+\label{tab:gk}
+\end{table}
+
+Estas fórmulas son la base de las simulaciones de dinámica molecular. Se corre una simulación en equilibrio, se registra la corriente, se calcula su autocorrelación y se integra. El método evita aplicar gradientes grandes que modifiquen el sistema.
+
+% ------------------------------------------------------------------
+\section{Dispersión de luz y el factor de estructura dinámico}
+
+La dispersión de luz es el experimento donde las ideas de las secciones anteriores se miden directamente. Un haz láser atraviesa un fluido, las fluctuaciones de densidad dispersan la luz, y el detector mide cuánta llega con cada ángulo y cada frecuencia. Para describirlo definimos la densidad de Fourier de las $N$ partículas, $\rho_{\mathbf k}(t) = \sum_j e^{-i\mathbf k\cdot\mathbf r_j(t)}$, y su correlación temporal,
+\begin{equation}
+  F(k,t) = \frac1N\,\avg{\rho_{\mathbf k}(t)\,\rho_{-\mathbf k}(0)}, \qquad S(k,\omega) = \int_{-\infty}^\infty F(k,t)\,e^{i\omega t}\,\dd t.
+  \label{eq:skw}
+\end{equation}
+En $t = 0$, $F$ es el factor de estructura estático $S(k)$ del capítulo~\ref{cap:gases-clasicos}, y la integral de $S(k,\omega)$ sobre todas las frecuencias lo reproduce. Por eso $S(k,\omega)$ es el \emph{factor de estructura dinámico}, y contiene tanto la estructura como la dinámica. Van Hove mostró en 1954 que la intensidad dispersada con transferencia de momento $\hbar\mathbf k$ y de energía $\hbar\omega$ es proporcional a $S(k,\omega)$~\cite{vanhove}. Para luz de longitud de onda $\lambda$ en un medio de índice $n_r$, dispersada en un ángulo $\theta$, el vector de onda del experimento es $k = (4\pi n_r/\lambda)\sin(\theta/2)$.
+
+\subsection{Difusión de partículas en suspensión}
+
+El caso más simple es una suspensión diluida de partículas brownianas. Cada componente de Fourier de la densidad satisface la ecuación de difusión que obtuvimos de~\eqref{eq:smoluchowski} sin fuerza, y por eso $\partial_t \rho_{\mathbf k} = -Dk^2\rho_{\mathbf k}$. Resulta $F(k,t) = S(k)\,e^{-Dk^2 t}$, y el espectro es una lorentziana centrada en $\omega = 0$ de ancho $\Gamma = Dk^2$. Con $D = \kB T/(6\pi\eta R)$ de~\eqref{eq:einstein}, la medida del ancho entrega el radio de las partículas. Partículas de $R = 50$~nm en agua a 293~K, con luz de 633~nm a 90°, tienen $D = 4.3\times10^{-12}~\mathrm{m^2/s}$, $k = 1.87\times10^{7}~\mathrm{m^{-1}}$ y $\Gamma = 1.5\times10^3~\mathrm{s^{-1}}$, es decir, un tiempo de correlación de $0.67$~ms. Esa técnica se llama dispersión dinámica de luz y es de uso rutinario para medir tamaños de nanopartículas y de proteínas~\cite{dls}.
+
+\subsection{Rayleigh y Brillouin en un fluido simple}
+
+En un fluido simple las fluctuaciones de densidad con longitudes de onda grandes y tiempos largos obedecen la hidrodinámica, y solo quedan tres modos relevantes. El primero es la difusión de calor, que no se propaga y aparece como un pico central de ancho $D_T k^2$ con $D_T = \kappa/(\rho\,c_p)$. Los otros dos son ondas sonoras que viajan en sentidos opuestos con velocidad $c$ y se amortiguan con una tasa $\Gamma k^2$. Sumados, producen un espectro de tres picos,
+\begin{equation}
+  \frac{S(k,\omega)}{S(k)} = \frac{\gamma - 1}{\gamma}\,\frac{2D_Tk^2}{\omega^2 + (D_Tk^2)^2} + \frac1\gamma\left[\frac{\Gamma k^2}{(\omega - ck)^2 + (\Gamma k^2)^2} + \frac{\Gamma k^2}{(\omega + ck)^2 + (\Gamma k^2)^2}\right],
+  \label{eq:rb}
+\end{equation}
+con $\gamma = c_p/c_v$ el cociente entre las capacidades caloríficas a presión y a volumen constantes~\cite{mit572}. El pico central es la línea de Rayleigh y los dos laterales son las líneas de Brillouin, desplazadas en $\pm ck$, como muestra la Figura~\ref{fig:rb}. En agua con las condiciones anteriores, $c = 1480$~m/s da un desplazamiento $ck/2\pi = 4.4$~GHz, un valor que se mide con un interferómetro y entrega la velocidad del sonido a frecuencias de gigahertz.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth, height=5.6cm, xlabel={$\omega/(ck)$}, ylabel={$S(k,\omega)/S(k)$ (unidades arbitrarias)},
+  xmin=-2, xmax=2, ymin=0, ymax=1.05, axis lines=left, axis line style={azul500}, samples=400, yticklabels={}, ytick=\empty,
+  legend style={draw=none, fill=white, font=\small, at={(0.98,0.97)}, anchor=north east}]
+  \addplot[azul500, very thick, domain=-2:2] {(0.4*2*0.08/(x^2+0.08^2) + 0.6*(0.12/((x-1)^2+0.12^2) + 0.12/((x+1)^2+0.12^2)))/10};
+  \addlegendentry{espectro~\eqref{eq:rb}}
+\end{axis}
+\end{tikzpicture}
+\caption{Espectro de Rayleigh-Brillouin de un fluido con $\gamma = 1.67$. El pico central es la difusión térmica y los dos laterales son ondas sonoras. Los anchos usados son $D_Tk^2 = 0.08\,ck$ y $\Gamma k^2 = 0.12\,ck$, escogidos para que se distingan los picos y no corresponden a un fluido real.}
+\label{fig:rb}
+\end{figure}
+
+Los pesos en~\eqref{eq:rb} tienen una interpretación termodinámica. Según~\eqref{eq:compresibilidad}, $S(0) = n\kB T\,\kappa_T$ con $\kappa_T$ la compresibilidad isotérmica, y las ondas sonoras son procesos adiabáticos con compresibilidad $\kappa_S = \kappa_T/\gamma$. La fracción $1/\gamma$ de la intensidad total viene del sonido y la fracción restante, $(\gamma-1)/\gamma$, de las fluctuaciones de entropía a presión constante que difunde el calor. Su cociente es la relación de Landau-Placzek,
+\begin{equation}
+  \frac{I_R}{2I_B} = \gamma - 1,
+\end{equation}
+con $I_R$ la intensidad de la línea de Rayleigh e $I_B$ la de cada línea de Brillouin.
+
+Cerca de un punto crítico estos picos cambian. La compresibilidad, y con ella la intensidad total, diverge como en la opalescencia crítica del capítulo~\ref{cap:transiciones}. Además, la relajación de una fluctuación de tamaño $\xi$ se vuelve cada vez más lenta al crecer $\xi$, y el ancho del pico central se angosta. Este fenómeno se llama \emph{ralentización crítica}, y se manifiesta en cualquier sistema cerca de un punto crítico.
+
+% ------------------------------------------------------------------
+\section{La ecuación de Boltzmann y el teorema \texorpdfstring{$H$}{H}}
+
+Las secciones anteriores describen una partícula pesada en un baño, o las fluctuaciones de un medio ya continuo. Falta el nivel más básico, un gas diluido de partículas que colisionan de a pares. Boltzmann lo describió en 1872 con la densidad $f(\mathbf r,\mathbf v,t)$, que cuenta las partículas con posición $\mathbf r$ y velocidad $\mathbf v$ en el instante $t$. Sin colisiones, $f$ se transporta a lo largo de las trayectorias libres, y con una fuerza externa $\mathbf F$ la ecuación es
+\begin{equation}
+  \frac{\partial f}{\partial t} + \mathbf v\cdot\nabla_{\mathbf r} f + \frac{\mathbf F}{m}\cdot\nabla_{\mathbf v} f = \left(\frac{\partial f}{\partial t}\right)_{\!\text{col}}.
+  \label{eq:boltzmann-eq}
+\end{equation}
+El lado derecho es la \emph{integral de colisión}, que cuenta cuántas partículas entran a $(\mathbf r,\mathbf v)$ por colisiones y cuántas salen. Para escribirla hay que calcular la probabilidad de que dos partículas con velocidades $\mathbf v$ y $\mathbf v_1$ estén en el mismo lugar. Boltzmann supuso que esas velocidades no están correlacionadas antes de la colisión, de modo que la probabilidad del par es el producto $f(\mathbf v)\,f(\mathbf v_1)$. Esa es la hipótesis del \emph{caos molecular} o \emph{Stosszahlansatz}. Con ella la integral de colisión depende solo de $f$ y la ecuación se cierra.
+
+El caos molecular es el punto donde entra la irreversibilidad. Las colisiones individuales son reversibles, pero la hipótesis supone que las partículas no están correlacionadas \emph{antes} de chocar y no \emph{después}, y eso distingue el pasado del futuro. Boltzmann definió $H = \int f\ln f\,\dd^3 r\,\dd^3 v$, y mostró que bajo~\eqref{eq:boltzmann-eq} esta magnitud nunca crece.
+
+\begin{tecnico}
+Para un gas sin fuerzas y homogéneo, la integral de colisión es $\int w\,(f'f'_1 - ff_1)\,\dd^3 v_1\,\dd\Omega$, donde las primas indican las velocidades después de la colisión y $w \geq 0$ es la tasa de transición. Derivamos $H$ y usamos las simetrías de intercambio de las dos partículas y de inversión de la colisión, que dejan la expresión simétrica en las cuatro velocidades,
+\[
+  \frac{\dd H}{\dd t} = \frac14\int w\,\big(f'f'_1 - ff_1\big)\,\ln\frac{ff_1}{f'f'_1}\,\dd^3 v\,\dd^3 v_1\,\dd\Omega\;\le\;0.
+\]
+El integrando es negativo o nulo porque $(x - y)\ln(y/x) \leq 0$ para $x,y > 0$. La igualdad exige $ff_1 = f'f'_1$ en toda colisión, es decir, que $\ln f$ sea una combinación de las magnitudes que se conservan al chocar, $\ln f = a + \mathbf b\cdot\mathbf v + c\,v^2$. La única solución es la distribución de Maxwell~\cite{ucsdneq}.
+\end{tecnico}
+
+El resultado, el \emph{teorema $H$}, dice que $H$ decrece hasta que $f$ es la distribución de Maxwell, y la entropía $-\kB H$ crece. Es la segunda ley deducida de la dinámica microscópica más una hipótesis de factorización. Loschmidt objetó que, si las ecuaciones de movimiento son reversibles, invertir todas las velocidades de un gas hace que $H$ crezca. La objeción es correcta, y la respuesta de Boltzmann es de conteo. Los estados que evolucionan hacia el equilibrio son abrumadoramente más numerosos que los que se alejan de él, en el sentido de la entropía $\kB\ln\Omega$ del capítulo~\ref{cap:fundamentos}. El teorema $H$ vale para las condiciones iniciales típicas y no para las construidas con toda la información de un estado futuro.
+
+\subsection{Aproximación de tiempo de relajación y la fórmula de Drude}
+
+La integral de colisión es complicada. Una simplificación útil la reemplaza por una relajación hacia el equilibrio local con un único tiempo $\tau$,
+\begin{equation}
+  \left(\frac{\partial f}{\partial t}\right)_{\!\text{col}} \approx -\frac{f - f_0}{\tau},
+\end{equation}
+donde $f_0$ es la distribución de Maxwell. Con ella calculamos la conductividad eléctrica de un gas de electrones de densidad $n$. Aplicamos un campo $\mathbf E$ uniforme, de modo que $\mathbf F = -e\mathbf E$, y buscamos el estado estacionario con $f = f_0 + \delta f$ y $\delta f$ pequeña. Como $\nabla_{\mathbf v} f_0 = -(m\mathbf v/\kB T)f_0$, el balance de la ecuación~\eqref{eq:boltzmann-eq} da
+\begin{equation}
+  \delta f = -\frac{e\tau}{\kB T}\,(\mathbf E\cdot\mathbf v)\,f_0.
+\end{equation}
+La densidad de corriente es $\mathbf j = -e\int \mathbf v\,\delta f\,\dd^3 v$, y con $\avg{v_iv_j} = (\kB T/m)\,\delta_{ij}$ queda
+\begin{equation}
+  \mathbf j = \frac{ne^2\tau}{m}\,\mathbf E, \qquad \sigma = \frac{ne^2\tau}{m}.
+  \label{eq:drude}
+\end{equation}
+Esta es la fórmula de Drude. Coincide con la de Green-Kubo de la Tabla~\ref{tab:gk}. Con $J = -e\sum_j v_{x,j}$, $\avg{J_xJ_x}(t) = Ne^2\,(\kB T/m)\,e^{-t/\tau}$ en el modelo de partículas independientes, y la integral da $\sigma = ne^2\tau/m$. Para el cobre, con $n = 8.5\times10^{28}~\mathrm{m^{-3}}$ y $\tau = 2.5\times10^{-14}$~s, $\sigma = 6.0\times10^7$~S/m. El valor medido a temperatura ambiente es cercano, aunque el acuerdo no prueba el modelo, porque $\tau$ se escoge a partir de la propia conductividad. Lo que sí prueba es la estructura de~\eqref{eq:drude}. En un metal real la distribución de equilibrio es la de Fermi del capítulo~\ref{cap:cuanticos}, y la fórmula conserva su forma con $\tau$ interpretado como el tiempo de vida de las cuasipartículas.
+
+\begin{table}[ht]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}p{2.6cm}p{3.6cm}p{3.7cm}p{3.5cm}@{}}
+\toprule
+\filacab \cab{Nivel} & \cab{Variable} & \cab{Ecuación} & \cab{Escala} \\
+\midrule
+Langevin & trayectoria de una partícula & $m\dot v = -\zeta v + \mathcal F$ & tiempos $\gtrsim \tau = m/\zeta$ \\
+Fokker-Planck & densidad $W(x,v,t)$ & ec.~\eqref{eq:fp} y~\eqref{eq:smoluchowski} & igual que Langevin \\
+Boltzmann & densidad $f(\mathbf r,\mathbf v,t)$ & ec.~\eqref{eq:boltzmann-eq} & gas diluido, un par de partículas a la vez \\
+Hidrodinámica & densidad, momento y energía & ec.~\eqref{eq:rb} & longitudes y tiempos largos \\
+\bottomrule
+\end{tabular}
+\caption{Niveles de descripción de la dinámica. Cada uno elimina grados de libertad del anterior, y el costo es que vale solo en un régimen.}
+\label{tab:niveles}
+\end{table}
+
+% ------------------------------------------------------------------
+\section{Problemas para practicar}
+
+\problema Calcula el coeficiente de fricción $\zeta = 6\pi\eta R$, el coeficiente de difusión $D$ y el desplazamiento $\sqrt{2Dt}$ en $t = 1$~s de una esfera de $R = 0.5~\mu$m en agua a $293$~K, con $\eta = 1.0\times10^{-3}$~Pa\,s. Calcula también $\tau = m/\zeta$ con densidad $1050~\mathrm{kg/m^3}$.
+
+\problema Comprueba que $W_{\text{eq}}\propto e^{-mv^2/2\kB T}$ es solución estacionaria de~\eqref{eq:fp}, es decir, que el flujo de probabilidad se anula.
+
+\problema Con~\eqref{eq:chi-vx}, calcula $\int_0^\infty\chi_{vx}\,\dd t$ y compara con la movilidad $\mu = 1/\zeta$. Muestra que $D = \mu\,\kB T$.
+
+\problema Calcula el desplazamiento Brillouin $ck/2\pi$ del agua ($c = 1480$~m/s, $n_r = 1.33$) con luz de 633~nm a 90°. Para un gas diatómico ideal, con $\gamma = 7/5$, ¿cuánto vale $I_R/2I_B$?
+
+\problema Estima el ancho $\Gamma = Dk^2$ y el tiempo de correlación en dispersión dinámica de luz para partículas de $R = 50$~nm, en las mismas condiciones del problema anterior.
+
+\problema Calcula la conductividad de Drude del cobre con $n = 8.5\times10^{28}~\mathrm{m^{-3}}$ y $\tau = 2.5\times10^{-14}$~s.
+
+\subsection*{Respuestas}
+
+\resp{6.1} $\zeta = 6\pi\times10^{-3}\times0.5\times10^{-6} = 9.4\times10^{-9}$~kg/s, $D = \kB T/\zeta = 4.3\times10^{-13}~\mathrm{m^2/s}$ y $\sqrt{2Dt} = 0.93~\mu$m. Con $m = \tfrac43\pi R^3\rho = 5.5\times10^{-16}$~kg, $\tau = 5.8\times10^{-8}$~s.
+
+\resp{6.2} El flujo es $J = -(v/\tau)\,W - (\kB T/m\tau)\,\partial_vW$. Con $\partial_vW = -(mv/\kB T)\,W$, los dos términos se cancelan y $J = 0$.
+
+\resp{6.3} $\int_0^\infty (1/m)\,e^{-t/\tau}\,\dd t = \tau/m = 1/\zeta = \mu$. Por~\eqref{eq:einstein}, $D = \kB T/\zeta = \mu\,\kB T$.
+
+\resp{6.4} $k = (4\pi n_r/\lambda)\sin45^\circ = 1.87\times10^7~\mathrm{m^{-1}}$, $ck = 2.76\times10^{10}$~rad/s y $ck/2\pi = 4.4$~GHz. Para $\gamma = 7/5$, $I_R/2I_B = 0.4$.
+
+\resp{6.5} Con $D = 4.3\times10^{-12}~\mathrm{m^2/s}$, $\Gamma = Dk^2 = 1.5\times10^3~\mathrm{s^{-1}}$ y $1/\Gamma = 0.67$~ms.
+
+\resp{6.6} $\sigma = ne^2\tau/m = 6.0\times10^7$~S/m.
