@@ -8,6 +8,9 @@
   \item Obtener el factor de Boltzmann y la función de partición
   \item Entender por qué los distintos ensambles dan la misma termodinámica
   \item Distinguir partículas clásicas, fermiones y bosones
+  \item Calcular la entropía de mezcla de dos gases
+  \item Describir un sistema clásico en el espacio de fases y usar el teorema de Liouville
+  \item Demostrar y aplicar el teorema de equipartición
 \end{enestecapitulo}
 
 Un litro de aire contiene del orden de $10^{22}$ moléculas, y aun así lo describimos con tres o cuatro números: presión, volumen, temperatura y cantidad de sustancia. La termodinámica funciona sin preguntar qué hace cada molécula, pero no explica de dónde salen sus leyes. La mecánica estadística llena ese vacío combinando la física microscópica, que conocemos bien para una partícula o para unas pocas, con probabilidades que predicen el comportamiento de sistemas enormes.
@@ -144,7 +147,7 @@ Despejando el número medio de cuantos por oscilador se obtiene
 \[
   \frac{q}{N} = \frac{1}{e^{\hbar\omega/\kB T} - 1},
 \]
-la misma expresión que había obtenido Planck para los osciladores de la radiación de cuerpo negro, y que Einstein usó en 1907 para explicar por qué la capacidad calorífica de los sólidos cae a bajas temperaturas. A alta temperatura, $\kB T \gg \hbar\omega$, el resultado se reduce a $E = N\kB T$, el valor clásico de equipartición para $N$ osciladores unidimensionales.
+la misma expresión que había obtenido Planck para los osciladores de la radiación de cuerpo negro, y que Einstein usó en 1907 para explicar por qué la capacidad calorífica de los sólidos cae a bajas temperaturas. A alta temperatura, $\kB T \gg \hbar\omega$, el resultado se reduce a $E = N\kB T$, el valor que predice la física clásica para $N$ osciladores unidimensionales.
 \end{ejemplo}
 
 \begin{consejo}
@@ -295,6 +298,26 @@ Sin el factor $1/N!$ la entropía del gas ideal deja de ser extensiva. Al quitar
 
 La descripción clásica funciona mientras las partículas estén lejos unas de otras comparado con su longitud de onda térmica, es decir, mientras $n\Lambda^3 \ll 1$ con $n = N/V$. Para helio a temperatura ambiente y presión atmosférica, $\Lambda \approx 0.5\ \text{Å}$ y la distancia media entre átomos es de unos $34\ \text{Å}$, así que el gas se comporta clásicamente. Para los electrones de conducción del cobre, en cambio, $\Lambda \approx 43\ \text{Å}$ y la distancia media es de unos $2.3\ \text{Å}$, de modo que su descripción requiere mecánica cuántica.
 
+\subsection{La entropía de mezcla}
+
+La paradoja de Gibbs se entiende mejor calculando la entropía. Con la aproximación de Stirling, la energía libre~\eqref{eq:helmholtz} del gas descrito por~\eqref{eq:gas-ideal} es $F = -N\kB T\,[\ln(V/N\Lambda^3) + 1]$. Derivando respecto de la temperatura, y recordando que $\Lambda \propto T^{-1/2}$, obtenemos la fórmula de \emph{Sackur-Tetrode},
+\begin{equation}
+  S = N\kB\left[\ln\frac{V}{N\Lambda^3} + \frac52\right].
+  \label{eq:sackur}
+\end{equation}
+La entropía~\eqref{eq:sackur} es extensiva, porque duplicar a la vez $N$ y $V$ duplica $S$. Sin el $1/N!$ aparecería $\ln(V/\Lambda^3)$ en lugar de $\ln(V/N\Lambda^3)$, y esa propiedad se perdería.
+
+Pongamos ahora $N_A$ moléculas de un gas $A$ en un volumen $V_A$ y $N_B$ moléculas de un gas distinto $B$ en un volumen $V_B$, a la misma temperatura y presión. Al quitar la pared, cada gas pasa a disponer del volumen total $V = V_A + V_B$ sin cambiar su temperatura. Aplicando~\eqref{eq:sackur} a cada especie antes y después, y usando que a igual presión y temperatura $V_A/V = N_A/N = x_A$, resulta la \emph{entropía de mezcla}
+\begin{equation}
+  \Delta S_{\text{mez}} = -N\kB\,(x_A\ln x_A + x_B\ln x_B),
+  \label{eq:mezcla}
+\end{equation}
+con $N = N_A + N_B$ y $x_B = 1 - x_A$. Como las fracciones son menores que uno, $\Delta S_{\text{mez}}$ es positiva y la mezcla es irreversible. Para mitades iguales vale $N\kB\ln 2$, el mismo $\ln 2$ por partícula que cuesta olvidar en cuál de dos cajas está cada una.
+
+\begin{cuidado}
+La ecuación~\eqref{eq:mezcla} no depende de qué tan distintos sean los gases, y solo exige que sean distinguibles. Si $A$ y $B$ son la misma sustancia, al quitar la pared el sistema pasa a ser un gas de $N$ partículas en un volumen $V$ con la densidad que ya tenía, y~\eqref{eq:sackur} da $\Delta S = 0$.
+\end{cuidado}
+
 % ------------------------------------------------------------------
 \section{Fermiones, bosones y el límite clásico}
 
@@ -335,6 +358,83 @@ Fermi-Dirac nunca supera 1, por el principio de Pauli. Bose-Einstein diverge cua
 \end{recuerda}
 
 % ------------------------------------------------------------------
+\section{El espacio de fases y el teorema de Liouville}
+
+Hasta aquí hemos contado estados discretos, pero un sistema clásico de $N$ partículas se especifica con $3N$ coordenadas $q_i$ y $3N$ momentos $p_i$ que varían de forma continua. El punto formado por esos $6N$ números es un microestado clásico, y el conjunto de todos los puntos posibles se llama \emph{espacio de fases}. El punto se mueve según las ecuaciones de Hamilton,
+\begin{equation}
+  \dot q_i = \frac{\partial H}{\partial p_i}, \qquad \dot p_i = -\frac{\partial H}{\partial q_i},
+  \label{eq:hamilton}
+\end{equation}
+donde $H(q, p)$ es el hamiltoniano. Describimos un ensamble como una nube de copias del sistema, con una densidad de probabilidad $\rho(q, p, t)$ normalizada a uno, de modo que el promedio de cualquier magnitud es $\avg A = \int\dd\Gamma\,\rho A$, con $\dd\Gamma = \prod_i \dd q_i\,\dd p_i$.
+
+Como las copias no se crean ni se destruyen, $\rho$ obedece una ecuación de continuidad en el espacio de fases. La divergencia de la velocidad $(\dot q, \dot p)$ se anula, porque con~\eqref{eq:hamilton} cada par aporta $\partial^2 H/\partial q_i\partial p_i - \partial^2 H/\partial p_i\partial q_i = 0$. La ecuación de continuidad se reduce entonces al \emph{teorema de Liouville},
+\begin{equation}
+  \frac{\dd\rho}{\dd t} = \frac{\partial\rho}{\partial t} + \{\rho, H\} = 0,
+  \qquad \{\rho, H\} = \sum_{i=1}^{3N}\left(\frac{\partial\rho}{\partial q_i}\frac{\partial H}{\partial p_i} - \frac{\partial\rho}{\partial p_i}\frac{\partial H}{\partial q_i}\right),
+  \label{eq:liouville}
+\end{equation}
+donde $\{\,,\}$ es el \emph{corchete de Poisson}. En palabras, la densidad que ve un observador que viaja con una copia del sistema no cambia, y la nube se mueve como un fluido incompresible. La Figura~\ref{fig:liouville} lo muestra para una partícula libre, donde un cuadrado de condiciones iniciales se inclina cada vez más sin cambiar de área.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5cm, xlabel={$q$}, ylabel={$p$}, xmin=0, xmax=6.2, ymin=0, ymax=2.4,
+  axis lines=left, every axis label/.style={font=\small}, xtick=\empty, ytick=\empty]
+  \addplot[fill=azul500, fill opacity=0.35, draw=azul700, thick] coordinates {(0.4,1) (1.4,1) (1.4,2) (0.4,2) (0.4,1)};
+  \addplot[fill=amarillo500, fill opacity=0.45, draw=amarillo700, thick] coordinates {(2.0,1) (3.0,1) (4.0,2) (3.0,2) (2.0,1)};
+  \addplot[fill=rojo500, fill opacity=0.25, draw=rojo500, thick] coordinates {(3.4,1) (4.4,1) (5.9,2) (4.9,2) (3.4,1)};
+  \node[font=\small] at (axis cs:0.9,0.7) {$t = 0$};
+  \node[font=\small] at (axis cs:2.5,0.7) {$t_1$};
+  \node[font=\small] at (axis cs:3.9,0.7) {$t_2$};
+\end{axis}
+\end{tikzpicture}
+\caption{Evolución de un conjunto de condiciones iniciales de una partícula libre, $q(t) = q_0 + p_0 t/m$ y $p(t) = p_0$. Los puntos con mayor momento avanzan más, la región se deforma y su área se conserva.}
+\label{fig:liouville}
+\end{figure}
+
+El teorema~\eqref{eq:liouville} dice además qué densidades pueden describir el equilibrio. Una densidad estacionaria cumple $\{\rho, H\} = 0$, y eso ocurre para cualquier función $\rho = f(H)$. El ensamble microcanónico corresponde a una densidad uniforme sobre la superficie $H = E$, y el canónico a
+\begin{equation}
+  \rho(q, p) = \frac{e^{-\beta H(q,p)}}{N!\,h^{3N} Z_N}, \qquad
+  Z_N = \frac{1}{N!\,h^{3N}}\int\dd\Gamma\; e^{-\beta H(q,p)}.
+  \label{eq:z-fases}
+\end{equation}
+El factor $h^{3N}$ expresa que cada estado cuántico ocupa un volumen $h^{3N}$ del espacio de fases, y con él la integral~\eqref{eq:z-fases} cuenta lo mismo que la suma~\eqref{eq:canonico}. Para $H = \sum p^2/2m$ la integral reproduce~\eqref{eq:gas-ideal}.
+
+\begin{cuidado}
+El teorema de Liouville no demuestra el postulado de igual probabilidad. Garantiza que una densidad uniforme sobre la capa de energía se mantiene uniforme, pero no que una densidad cualquiera llegue a serlo. La suposición adicional de que el promedio temporal de una sola trayectoria coincide con el promedio sobre el ensamble se llama \emph{hipótesis ergódica}.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{El teorema de equipartición}
+
+La densidad~\eqref{eq:z-fases} permite demostrar un resultado que ahorra muchos cálculos en sistemas clásicos. Sean $x_i$ y $x_j$ dos variables cualesquiera entre las coordenadas y los momentos. Entonces
+\begin{equation}
+  \avg{x_i\,\frac{\partial H}{\partial x_j}} = \kB T\,\delta_{ij},
+  \label{eq:equiparticion}
+\end{equation}
+siempre que $e^{-\beta H}$ se anule en los extremos del dominio de $x_j$. Cada variable recibe, a través del producto de~\eqref{eq:equiparticion}, la misma cantidad $\kB T$, sin importar la masa ni la rigidez que aparezcan en $H$.
+
+\begin{tecnico}
+Como $(\partial H/\partial x_j)\,e^{-\beta H} = -\beta^{-1}\,\partial e^{-\beta H}/\partial x_j$, el numerador del promedio es
+\[
+  \int\dd\Gamma\; x_i\,\frac{\partial H}{\partial x_j}\,e^{-\beta H}
+  = -\frac1\beta\int\dd\Gamma\; x_i\,\frac{\partial e^{-\beta H}}{\partial x_j}
+  = \frac1\beta\int\dd\Gamma\; \delta_{ij}\,e^{-\beta H},
+\]
+donde integramos por partes y descartamos el término de borde. Al dividir por $\int\dd\Gamma\,e^{-\beta H}$ queda~\eqref{eq:equiparticion}.
+\end{tecnico}
+
+La consecuencia más usada aparece cuando una variable entra en el hamiltoniano como un término cuadrático $c\,x^2$. En ese caso $x\,\partial H/\partial x = 2cx^2$, así que $\avg{c\,x^2} = \kB T/2$.
+
+\begin{recuerda}
+En equilibrio clásico, cada término cuadrático independiente del hamiltoniano aporta $\tfrac12\kB T$ a la energía media. Un átomo de un gas monoatómico tiene tres términos y energía $\tfrac32\kB T$. Un oscilador en tres dimensiones tiene seis, tres cinéticos y tres potenciales, y energía $3\kB T$. Un sólido de $N$ átomos tiene entonces $C = 3N\kB$, la \emph{ley de Dulong y Petit}.
+\end{recuerda}
+
+\begin{cuidado}
+La equipartición es un resultado clásico. Falla cuando la separación entre niveles $\hbar\omega$ es comparable o mayor que $\kB T$, porque el modo queda congelado en su estado fundamental. El sólido de Einstein muestra justamente esa caída de la capacidad calorífica a baja temperatura.
+\end{cuidado}
+
+% ------------------------------------------------------------------
 \section{Problemas para practicar}
 
 \problema Lanzas diez monedas honestas. Calcula la probabilidad de obtener exactamente cinco caras y la de obtener diez caras. ¿Cuántas veces más probable es el primer macroestado?
@@ -349,6 +449,12 @@ Fermi-Dirac nunca supera 1, por el principio de Pauli. Bose-Einstein diverge cua
 
 \problema Estima $n\Lambda^3$ para los electrones de conducción del cobre a 300~K, con $n = 8.5\times10^{28}\ \mathrm{m^{-3}}$. ¿Se pueden tratar como un gas clásico?
 
+\problema Considera $N$ osciladores armónicos clásicos tridimensionales e independientes, de masa $m$ y frecuencia $\omega$, localizados en los sitios de una red. Calcula $Z$ con la integral sobre el espacio de fases (al ser distinguibles no lleva $1/N!$), obtén $F$, $\avg E$ y $C_V$, y compara con la equipartición. Repite el cálculo con los niveles cuánticos $\hbar\omega(n + \tfrac12)$.
+
+\problema Un mol de nitrógeno y un mol de oxígeno, a igual temperatura y presión, se mezclan al quitar la pared que los separa. Calcula $\Delta S_{\text{mez}}$. ¿Cuánto vale si ambos recipientes contenían nitrógeno?
+
+\problema Una partícula clásica en una dimensión se mueve en el potencial $V(x) = c\,x^4$. Usa~\eqref{eq:equiparticion} para obtener su energía potencial media y su energía total media.
+
 \subsection*{Respuestas}
 
 \resp{1.1} $P(5) = 252/1024 \approx 0.246$ y $P(10) = 1/1024 \approx 9.8\times10^{-4}$. El macroestado con cinco caras es 252 veces más probable.
@@ -362,3 +468,9 @@ Fermi-Dirac nunca supera 1, por el principio de Pauli. Bose-Einstein diverge cua
 \resp{1.5} $\ln Z_N = \tfrac{3N}{2}\ln(1/\beta) + (\text{términos sin }\beta)$, así que $\avg E = 3N/2\beta = \tfrac32 N\kB T$.
 
 \resp{1.6} $\Lambda \approx 4.3\times10^{-9}\ \mathrm{m}$ y $n\Lambda^3 \approx 7\times10^{3} \gg 1$. Los electrones forman un gas cuántico degenerado y requieren la estadística de Fermi-Dirac.
+
+\resp{1.7} Cada dimensión de cada oscilador aporta $z = \kB T/\hbar\omega$, así que $Z = (\kB T/\hbar\omega)^{3N}$, $F = -3N\kB T\ln(\kB T/\hbar\omega)$, $\avg E = 3N\kB T$ y $C_V = 3N\kB$. Son $6N$ términos cuadráticos a $\tfrac12\kB T$ cada uno. En el caso cuántico $z = 1/[2\sinh(\beta\hbar\omega/2)]$ y, con $x = \beta\hbar\omega$, resulta $C_V = 3N\kB\,x^2 e^x/(e^x - 1)^2$, que tiende a $3N\kB$ cuando $x \to 0$ y a cero cuando $x \to \infty$.
+
+\resp{1.8} Con $x_A = x_B = 1/2$ y $N\kB = 2R$, la entropía de mezcla es $2R\ln 2 \approx 11.5~\mathrm{J/K}$. Con nitrógeno a ambos lados es cero.
+
+\resp{1.9} La relación $\avg{x\,\partial V/\partial x} = 4\avg V = \kB T$ da $\avg V = \kB T/4$. La energía cinética aporta $\kB T/2$, de modo que $\avg E = \tfrac34\kB T$.

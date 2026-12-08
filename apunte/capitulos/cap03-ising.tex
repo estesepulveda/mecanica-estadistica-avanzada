@@ -5,9 +5,13 @@
   \item Plantear el modelo de Ising y resolverlo en campo medio
   \item Resolver exactamente la cadena de Ising con la matriz de transferencia
   \item Entender por qué hay orden en dos dimensiones y no en una
+  \item Localizar el punto crítico bidimensional con la dualidad de Kramers y Wannier
+  \item Seguir la solución de la red cuadrada con la matriz de transferencia
   \item Usar la función de correlación para medir el alcance de las fluctuaciones
   \item Pasar de una red de espines a una integral de camino sobre un campo
+  \item Obtener correlaciones con el funcional generador y usar frecuencias de Matsubara
   \item Aplicar el grupo de renormalización y explicar la universalidad
+  \item Deducir las ecuaciones de flujo y clasificar los acoplamientos
 \end{enestecapitulo}
 
 La teoría de Landau describe bien la forma de una transición de fase, pero sus exponentes no coinciden con los medidos en tres dimensiones ni con los exactos en dos. Para entender qué falla necesitamos un modelo microscópico que se pueda resolver y que, aun así, tenga una transición. Ese modelo es el de Ising, un imán de juguete que se volvió el laboratorio teórico de los fenómenos críticos.
@@ -116,6 +120,88 @@ y la magnetización espontánea, calculada por Yang en 1952, es $m = \big[1 - \s
 \end{figure}
 
 % ------------------------------------------------------------------
+\section{La dualidad de Kramers y Wannier}
+
+Tres años antes de Onsager, Kramers y Wannier encontraron la temperatura crítica de la red cuadrada sin resolver el modelo. La idea es escribir la misma función de partición de dos maneras, una cómoda a alta temperatura y otra a baja temperatura, y comparar. Tomamos $h = 0$ y una red de $N$ espines con $2N$ enlaces.
+
+A alta temperatura usamos la identidad $e^{K s_i s_j} = \cosh K\,(1 + s_i s_j\tanh K)$, válida porque $s_i s_j = \pm1$. Al expandir el producto sobre los enlaces, cada término se representa dibujando los enlaces en que elegimos $s_i s_j\tanh K$. La suma sobre los espines anula todo dibujo en el que algún sitio quede tocado un número impar de veces, así que solo sobreviven los dibujos cerrados,
+\begin{equation}
+  Z(K) = 2^N(\cosh K)^{2N}\sum_{\text{dibujos cerrados}}(\tanh K)^{\ell},
+  \label{eq:alta-t}
+\end{equation}
+donde $\ell$ es el número de enlaces del dibujo. A baja temperatura partimos del estado con todos los espines alineados, de peso $e^{2NK^*}$, y agregamos regiones invertidas. Cada enlace que separa dos espines opuestos cuesta un factor $e^{-2K^*}$. Esas fronteras son dibujos cerrados en la \emph{red dual}, cuyos sitios están en el centro de las celdas originales (Figura~\ref{fig:dual}), de modo que
+\begin{equation}
+  Z(K^*) = 2\,e^{2NK^*}\sum_{\text{dibujos cerrados}}\big(e^{-2K^*}\big)^{\ell}.
+  \label{eq:baja-t}
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \draw[gris700!35, thin] (0,0) grid (5,3);
+  \fill[azul500!18] (0.5,0.5) -- (2.5,0.5) -- (2.5,1.5) -- (3.5,1.5) -- (3.5,2.5) -- (1.5,2.5) -- (1.5,1.5) -- (0.5,1.5) -- cycle;
+  \draw[rojo500, very thick] (0.5,0.5) -- (2.5,0.5) -- (2.5,1.5) -- (3.5,1.5) -- (3.5,2.5) -- (1.5,2.5) -- (1.5,1.5) -- (0.5,1.5) -- cycle;
+  \foreach \x in {0,...,5} \foreach \y in {0,...,3} \fill[azul700] (\x,\y) circle (1.6pt);
+  \foreach \p in {(1,1),(2,1),(2,2),(3,2)} \fill[amarillo500] \p circle (3.2pt);
+\end{tikzpicture}
+\caption{Una isla de cuatro espines invertidos, en amarillo, sobre la red original. Su frontera, en rojo, es un dibujo cerrado de diez enlaces de la red dual, que también es cuadrada.}
+\label{fig:dual}
+\end{figure}
+
+Como la red dual de una red cuadrada es otra red cuadrada, las dos sumas recorren los mismos dibujos. Coinciden término a término si elegimos $K^*$ según
+\begin{equation}
+  e^{-2K^*} = \tanh K, \qquad \text{equivalente a} \qquad \sinh 2K\,\sinh 2K^* = 1.
+  \label{eq:dualidad}
+\end{equation}
+La relación~\eqref{eq:dualidad} conecta una temperatura alta con una baja, porque un $K$ pequeño corresponde a un $K^*$ grande. Una singularidad de la energía libre en $K$ implica otra en $K^*$. Si existe una sola transición, tiene que estar en el punto que se transforma en sí mismo, $K = K^*$, es decir, en $\sinh 2K_c = 1$. De ahí sale $K_c = \tfrac12\ln(1 + \sqrt2)$, que es exactamente~\eqref{eq:onsager-tc}.
+
+\begin{cuidado}
+La dualidad localiza el punto crítico solo bajo la hipótesis de que hay uno, y no entrega exponentes. Además depende de la geometría. La red dual de una red triangular es hexagonal, así que ahí la dualidad relaciona dos modelos distintos y hace falta un paso adicional.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{La matriz de transferencia en dos dimensiones}
+
+La solución completa usa la misma idea de la cadena, con una matriz mucho más grande. Tomamos $M$ filas de $L$ espines y tratamos una fila entera como un solo sitio, que tiene $2^L$ estados. Entonces $Z = \mathrm{Tr}\,\mathcal T^M$ y, para $M$ grande, solo cuenta el mayor autovalor, $\ln Z \approx M\ln\lambda_{\max}$. El problema es diagonalizar una matriz de $2^L \times 2^L$ en el límite $L \to \infty$.
+
+La matriz se separa en los enlaces dentro de una fila y los enlaces entre filas. Escrita con las matrices de Pauli $\sigma^x_j$ y $\sigma^z_j$ de cada columna $j$, queda $\mathcal T = V_2^{1/2}\,V_1\,V_2^{1/2}$, con
+\begin{equation}
+  V_1 = (2\sinh 2K)^{L/2}\exp\Big(K^*\sum_j\sigma^x_j\Big), \qquad
+  V_2 = \exp\Big(K\sum_j\sigma^z_j\,\sigma^z_{j+1}\Big),
+  \label{eq:v1v2}
+\end{equation}
+donde $K^*$ es el mismo acoplamiento dual de~\eqref{eq:dualidad}.
+
+\begin{tecnico}
+El peso de los enlaces entre dos filas es, para cada columna, la matriz $e^{K}\,\mathbb 1 + e^{-K}\sigma^x$. Escribiéndola como $A\,e^{K^*\sigma^x} = A(\cosh K^*\,\mathbb 1 + \sinh K^*\,\sigma^x)$ se obtiene $\tanh K^* = e^{-2K}$ y $A^2 = 2\sinh 2K$. Con eso resulta $V_1$. La matriz $V_2$ es diagonal en la base de configuraciones de una fila, porque cada $\sigma^z_j$ vale el espín $s_j$.
+\end{tecnico}
+
+Los exponentes de~\eqref{eq:v1v2} no conmutan, y ahí está la dificultad. Schultz, Mattis y Lieb mostraron que la \emph{transformación de Jordan-Wigner}, que reescribe los operadores de Pauli en términos de operadores fermiónicos, vuelve cuadráticos los dos exponentes. Esos operadores, $c_j^\dagger$ y $c_j$, crean y destruyen una partícula en el sitio $j$ y anticonmutan entre sí, de modo que cada sitio admite a lo más una. Se tiene $\sigma^x_j = 1 - 2c_j^\dagger c_j$ y $\sigma^z_j\sigma^z_{j+1} = (c_j^\dagger - c_j)(c_{j+1}^\dagger + c_{j+1})$. Un problema cuadrático se separa en Fourier, y cada par de momentos $(q, -q)$ evoluciona por su cuenta.
+
+En el subespacio de cada par, $V_1$ y $V_2$ actúan como matrices de $2 \times 2$ de la forma $e^{2K^*\tau_3}$ y $e^{2K\,\hat{\mathbf n}_q\cdot\boldsymbol\tau}$, donde $\boldsymbol\tau$ son matrices de Pauli y $\hat{\mathbf n}_q$ es un vector unitario que forma un ángulo $\pi - q$ con el eje 3. Los autovalores del producto son $e^{\pm\varepsilon_q}$, y la traza da
+\begin{equation}
+  \cosh\varepsilon_q = \cosh 2K\,\cosh 2K^* - \sinh 2K\,\sinh 2K^*\,\cos q.
+  \label{eq:eps-q}
+\end{equation}
+El mayor autovalor toma el signo positivo en cada modo, $\lambda_{\max} = (2\sinh 2K)^{L/2}\exp\big(\tfrac12\sum_q\varepsilon_q\big)$, donde $q$ recorre los $L$ valores $\pm\pi(2m - 1)/L$. Al pasar la suma a una integral obtenemos la energía libre exacta por espín,
+\begin{equation}
+  -\beta f = \tfrac12\ln(2\sinh 2K) + \frac{1}{2\pi}\int_0^{\pi}\varepsilon_q\,\dd q.
+  \label{eq:onsager-f}
+\end{equation}
+
+La física de la transición está en el modo de longitud de onda larga. En $q = 0$, la expresión~\eqref{eq:eps-q} da $\varepsilon_0 = 2|K - K^*|$. Esta \emph{brecha} se cierra exactamente en el punto autodual $K = K^*$, y ahí la integral~\eqref{eq:onsager-f} deja de ser analítica. Sobre $T_c$ la longitud de correlación en la dirección de transferencia es el inverso de la brecha, $\xi = 1/\varepsilon_0 \propto |T - T_c|^{-1}$, de modo que $\nu = 1$.
+
+\begin{recuerda}
+Expandiendo~\eqref{eq:eps-q} cerca de $q = 0$ y $T = T_c$ se encuentra $\varepsilon_q \approx \sqrt{\varepsilon_0^2 + q^2}$. La integral de esa raíz contiene un término $\varepsilon_0^2\ln|\varepsilon_0|$, cuya segunda derivada respecto de la temperatura diverge como $\ln|T - T_c|$. Es el $\alpha = 0$ logarítmico de Onsager.
+\end{recuerda}
+
+La ecuación~\eqref{eq:onsager-f} suele escribirse también en la forma
+\begin{equation}
+  -\beta f = \ln(2\cosh 2K) + \frac{1}{2\pi}\int_0^\pi\ln\frac{1 + \sqrt{1 - \kappa^2\sin^2\theta}}{2}\,\dd\theta,
+\end{equation}
+con $\kappa = 2\sinh 2K/\cosh^2 2K$. Las dos expresiones dan el mismo número a cualquier temperatura.
+
+% ------------------------------------------------------------------
 \section{La función de correlación}
 
 Cerca de $T_c$, la \emph{función de correlación conexa} mide cuánto se parece la fluctuación de un espín a la de otro situado a distancia $r$,
@@ -152,7 +238,7 @@ Cerca de $T_c$ las regiones correlacionadas miden muchas constantes de red, y lo
 Aquí $t \propto T - T_c$ cumple el papel del coeficiente $a$ de Landau, la rigidez $K$ quedó absorbida en la escala de $\phi$, y $u > 0$ mide la intensidad de la interacción.
 El símbolo $\int\mathcal{D}\phi$ significa integrar sobre el valor del campo en cada punto del espacio. Es la misma construcción que la integral de camino de Feynman en mecánica cuántica, con la diferencia de que aquí el peso es real, $e^{-S}$, en lugar de una fase.
 
-La aproximación de punto de silla reemplaza la integral por el valor de $\phi$ que minimiza $S$, y reproduce exactamente la teoría de Ginzburg-Landau. Las fluctuaciones gaussianas alrededor de ese mínimo dan, sobre $T_c$, la función de correlación $G(k) = 1/(k^2 + t)$, con $\xi = t^{-1/2}$. Todo lo que va más allá, el efecto del término $\phi^4$ sobre las fluctuaciones, requiere el grupo de renormalización.
+La aproximación de punto de silla reemplaza la integral por el valor de $\phi$ que minimiza $S$, y reproduce exactamente la teoría de Ginzburg-Landau. Las fluctuaciones gaussianas alrededor de ese mínimo, que calculamos en la sección~\ref{sec:gauss-gl}, dan sobre $T_c$ la función de correlación $G(k) = 1/(k^2 + t)$, con $\xi = t^{-1/2}$. Todo lo que va más allá, el efecto del término $\phi^4$ sobre las fluctuaciones, requiere el grupo de renormalización.
 
 \begin{tecnico}
 La integral básica de este formalismo es la gaussiana en $n$ variables,
@@ -161,6 +247,65 @@ La integral básica de este formalismo es la gaussiana en $n$ variables,
 \]
 válida para una matriz $A$ simétrica y definida positiva. Con $\phi$ en el espacio de Fourier, la parte cuadrática de~\eqref{eq:path-integral} es diagonal, $A_{kk} = k^2 + t$, y la correlación $\avg{\phi_k\phi_{-k}} = (A^{-1})_{kk} = 1/(k^2 + t)$ es la forma de Ornstein-Zernike. Además, una red de Ising clásica en $d$ dimensiones se relaciona con un sistema cuántico en $d - 1$ dimensiones, con la dirección extra como tiempo imaginario. La matriz de transferencia de la cadena es, de hecho, el operador de evolución de un espín cuántico en un campo transversal~\cite{mcgreevy}.
 \end{tecnico}
+
+\subsection{El funcional generador}
+
+Para calcular correlaciones agregamos a la acción una fuente $J(\mathbf r)$, un campo externo que puede variar de punto a punto. El resultado es el \emph{funcional generador}
+\begin{equation}
+  Z[J] = \int\mathcal D\phi\; e^{-S[\phi] + \int\dd^d r\,J(\mathbf r)\,\phi(\mathbf r)}.
+  \label{eq:generador}
+\end{equation}
+La derivada funcional $\delta/\delta J(\mathbf r)$ mide cuánto cambia $Z[J]$ al variar la fuente solo en el punto $\mathbf r$, y cada vez que actúa sobre~\eqref{eq:generador} baja un factor $\phi(\mathbf r)$. Por eso
+\begin{equation}
+  \avg{\phi(\mathbf r)} = \frac{\delta\ln Z}{\delta J(\mathbf r)}, \qquad
+  G(\mathbf r - \mathbf r') = \frac{\delta^2\ln Z}{\delta J(\mathbf r)\,\delta J(\mathbf r')}\bigg|_{J = 0}.
+  \label{eq:derivadas-j}
+\end{equation}
+Es la versión continua de obtener la energía media y su varianza derivando $\ln Z$ respecto de $\beta$. El funcional $\ln Z[J]$ genera las correlaciones conexas.
+
+Para la teoría gaussiana, con $u = 0$, la integral se hace completando el cuadrado y da
+\begin{equation}
+  Z_0[J] = Z_0[0]\,\exp\!\left(\frac12\int\dd^d r\,\dd^d r'\,J(\mathbf r)\,G_0(\mathbf r - \mathbf r')\,J(\mathbf r')\right),
+\end{equation}
+donde $G_0(k) = 1/(k^2 + t)$. Derivando cuatro veces esta exponencial se obtiene el \emph{teorema de Wick}, según el cual el promedio de un producto de campos gaussianos es la suma sobre todas las formas de agruparlos en parejas,
+\begin{equation}
+  \avg{\phi_1\phi_2\phi_3\phi_4}_0 = G_{12}G_{34} + G_{13}G_{24} + G_{14}G_{23}.
+  \label{eq:wick}
+\end{equation}
+Con $u \neq 0$ se expande $e^{-\int u\phi^4/4!}$ en potencias de $u$ y cada término se evalúa con~\eqref{eq:wick}. Dibujando cada pareja como una línea y cada factor $\phi^4$ como un punto con cuatro patas aparecen los \emph{diagramas de Feynman}. A primer orden, la correlación completa queda
+\begin{equation}
+  G^{-1}(k) = k^2 + t + \frac{u}{2}\int\frac{\dd^d q}{(2\pi)^d}\,\frac{1}{q^2 + t},
+  \label{eq:un-lazo}
+\end{equation}
+donde la integral, limitada por el corte $q < \Lambda$ que impone la red, es el diagrama de un solo lazo. La interacción desplaza el valor de $t$ y con él la temperatura crítica, que baja respecto de la de campo medio.
+
+\subsection{Tiempo imaginario y frecuencias de Matsubara}
+
+La integral de camino también describe sistemas cuánticos. El operador $e^{-\beta\hat H}$ tiene la forma del operador de evolución $e^{-i\hat H t/\hbar}$ evaluado en un tiempo imaginario $t = -i\tau$, con $0 \leq \tau \leq \beta\hbar$. La traza de $Z = \mathrm{Tr}\,e^{-\beta\hat H}$ obliga a que el estado final coincida con el inicial, así que las trayectorias son periódicas en $\tau$. Para una partícula en un potencial $V(x)$,
+\begin{equation}
+  Z = \oint\mathcal Dx(\tau)\; \exp\!\left[-\frac1\hbar\int_0^{\beta\hbar}\!\dd\tau\left(\frac m2\,\dot x^2 + V(x)\right)\right].
+  \label{eq:z-euclid}
+\end{equation}
+Una función periódica se desarrolla en una serie de Fourier discreta, y sus frecuencias son las \emph{frecuencias de Matsubara},
+\begin{equation}
+  \omega_n = \frac{2\pi n}{\beta\hbar} \quad \text{(bosones)}, \qquad \omega_n = \frac{(2n+1)\pi}{\beta\hbar} \quad \text{(fermiones)},
+  \label{eq:matsubara}
+\end{equation}
+con $n$ entero. Las de fermiones son impares porque sus campos son antiperiódicos, como consecuencia de que dos operadores fermiónicos cambian de signo al intercambiarlos.
+
+\begin{ejemplo}{El oscilador armónico en frecuencias de Matsubara}
+Con $V = m\omega^2 x^2/2$ la acción es cuadrática y cada frecuencia queda independiente, igual que cada momento $k$ en la teoría gaussiana. El resultado es
+\[
+  \avg{x(\tau)\,x(0)} = \frac{1}{\beta m}\sum_{n=-\infty}^{\infty}\frac{e^{-i\omega_n\tau}}{\omega_n^2 + \omega^2},
+\]
+y en $\tau = 0$ la suma da
+\[
+  \avg{x^2} = \frac{\hbar}{2m\omega}\,\coth\frac{\beta\hbar\omega}{2}.
+\]
+A temperatura cero queda la fluctuación de punto cero, $\hbar/2m\omega$. A alta temperatura domina el término $n = 0$ y se recupera la equipartición, $\avg{x^2} = \kB T/m\omega^2$.
+\end{ejemplo}
+
+El ejemplo muestra una regla general. A temperatura alta solo sobrevive la frecuencia $\omega_0 = 0$, el campo no depende de $\tau$ y la estadística es clásica en $d$ dimensiones, que es la situación de~\eqref{eq:path-integral}. A temperatura cero las frecuencias se vuelven continuas y el tiempo imaginario actúa como una dimensión adicional. Por eso las transiciones que ocurren a una temperatura crítica finita tienen exponentes clásicos aunque el material sea cuántico, como ocurre en la transición superfluida del helio.
 
 % ------------------------------------------------------------------
 \section{El grupo de renormalización}
@@ -215,10 +360,65 @@ Cerca de un punto fijo crítico, la desviación $t$ respecto del punto crítico 
 Los exponentes críticos quedan determinados por el punto fijo, cualquiera sea el sistema de partida.
 
 \begin{recuerda}
-Las direcciones del flujo que se alejan del punto fijo crítico, con $y_i > 0$, son \emph{relevantes}, como la temperatura y el campo. Las que se acercan, con $y_i < 0$, son \emph{irrelevantes}. Dos sistemas con detalles microscópicos distintos difieren sobre todo en acoplamientos irrelevantes, que el flujo borra. Si llegan al mismo punto fijo comparten los exponentes, y así se explica la \emph{universalidad}~\cite{tcm,colorado}.
+Las direcciones del flujo que se alejan del punto fijo crítico, con $y_i > 0$, son \emph{relevantes}, como la temperatura y el campo. Las que se acercan, con $y_i < 0$, son \emph{irrelevantes}. Las que tienen $y_i = 0$ son \emph{marginales}, y para saber hacia dónde fluyen hay que ir al orden siguiente. Dos sistemas con detalles microscópicos distintos difieren sobre todo en acoplamientos irrelevantes, que el flujo borra. Si llegan al mismo punto fijo comparten los exponentes, y así se explica la \emph{universalidad}~\cite{tcm,colorado}.
 \end{recuerda}
 
-Wilson y Fisher aplicaron esta idea a la integral de camino~\eqref{eq:path-integral}. Bajo $d = 4$ el término $\phi^4$ es relevante en el punto fijo gaussiano, que se vuelve inestable, y aparece un nuevo punto fijo con $u^* \neq 0$. Su posición y sus exponentes se calculan en potencias de $\epsilon = 4 - d$, un parámetro sin relación con las energías $\epsilon_m$ del capítulo~1. A primer orden, para el modelo de Ising, se obtiene $\nu = \tfrac12 + \tfrac{\epsilon}{12}$, que en tres dimensiones ya corrige el valor de campo medio en la dirección de los experimentos~\cite{tcm,delamotte}. Sobre $d = 4$ el término $\phi^4$ es irrelevante, el punto fijo gaussiano manda y los exponentes de Landau son exactos, de acuerdo con el criterio de Ginzburg.
+\subsection{Las ecuaciones de flujo}
+
+Wilson formuló la transformación directamente en la integral de camino~\eqref{eq:path-integral}, en tres pasos. El campo contiene momentos $k < \Lambda$, y lo separamos en una parte lenta $\phi_<$, con $k < \Lambda/b$, y una parte rápida $\phi_>$ en la capa $\Lambda/b < k < \Lambda$. Primero integramos sobre $\phi_>$. Después reescalamos las longitudes, $r' = r/b$, para devolver el corte a $\Lambda$. Por último reescalamos el campo, $\phi' = b^{(d-2)/2}\phi_<$, para que el término $(\nabla\phi)^2/2$ conserve su coeficiente.
+
+Para el primer paso a orden de un lazo basta tomar $\phi_<$ constante. La parte cuadrática en $\phi_>$ tiene entonces coeficiente $k^2 + t + u\phi_<^2/2$, y la integral gaussiana agrega a la densidad de acción
+\begin{equation}
+  \delta\mathcal S = \frac12\int_{\text{capa}}\frac{\dd^d k}{(2\pi)^d}\,\ln\!\left(k^2 + t + \frac u2\,\phi_<^2\right).
+\end{equation}
+Expandiendo el logaritmo en potencias de $\phi_<^2$ aparecen un término $\tfrac u4\,\phi_<^2\int(k^2+t)^{-1}$ y otro $-\tfrac{u^2}{16}\,\phi_<^4\int(k^2+t)^{-2}$. El primero corrige a $t$ y el segundo a $u$.
+
+Elegimos $b = e^{\dd l}$, una capa delgada de volumen $K_d\Lambda^d\,\dd l$ en el espacio de momentos, con $K_d$ la superficie de la esfera unitaria dividida por $(2\pi)^d$ y $K_4 = 1/8\pi^2$. Sumando el efecto del reescalamiento resultan las \emph{ecuaciones de flujo}
+\begin{equation}
+  \frac{\dd t}{\dd l} = 2t + \frac{u}{2}\,\frac{K_d\Lambda^d}{\Lambda^2 + t}, \qquad
+  \frac{\dd u}{\dd l} = \epsilon\,u - \frac32\,u^2\,\frac{K_d\Lambda^d}{(\Lambda^2 + t)^2},
+  \label{eq:flujo}
+\end{equation}
+con $\epsilon = 4 - d$, un parámetro sin relación con las energías $\epsilon_m$ del capítulo~\ref{cap:fundamentos}. Los primeros términos vienen del reescalamiento y los segundos de las fluctuaciones eliminadas.
+
+\begin{cuidado}
+El coeficiente $3/2$ de~\eqref{eq:flujo} corresponde a escribir la interacción como $u\phi^4/4!$. Otros textos usan $u\phi^4$ o $u\phi^4/4$ y obtienen coeficientes distintos. El valor de $u^*$ cambia con la convención y los exponentes no.
+\end{cuidado}
+
+Las ecuaciones~\eqref{eq:flujo} tienen dos puntos fijos. El \emph{gaussiano}, $t^* = u^* = 0$, tiene exponentes $y_t = 2$ y $y_u = \epsilon$. El de \emph{Wilson-Fisher} aparece, a primer orden en $\epsilon$ y con $\Lambda = 1$, en
+\begin{equation}
+  u^* = \frac{2\epsilon}{3K_4}, \qquad t^* = -\frac{\epsilon}{6}.
+\end{equation}
+Linealizando alrededor de este segundo punto se obtienen $y_t = 2 - \epsilon/3$ y $y_u = -\epsilon$. Entonces
+\begin{equation}
+  \nu = \frac{1}{y_t} \approx \frac12 + \frac{\epsilon}{12},
+  \label{eq:nu-wf}
+\end{equation}
+que en tres dimensiones ya corrige el valor de campo medio en la dirección de los experimentos~\cite{tcm,delamotte}. La Figura~\ref{fig:flujo} muestra el flujo para $\epsilon = 1$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.82\textwidth, height=7cm, xlabel={$t$}, ylabel={$K_4 u$}, xmin=-0.45, xmax=0.25, ymin=0, ymax=0.95,
+  axis lines=left, every axis label/.style={font=\small}]
+  \addplot[rojo500, very thick, smooth] coordinates {(-0.217,0.944) (-0.175,0.661) (-0.159,0.574) (-0.148,0.515) (-0.143,0.490)};
+  \addplot[rojo500, very thick, smooth] coordinates {(0,0) (-0.010,0.021) (-0.033,0.079) (-0.082,0.231) (-0.125,0.403) (-0.139,0.472) (-0.143,0.490)};
+  \addplot[azul500, very thick, smooth, ->] coordinates {(-0.143,0.490) (-0.099,0.507) (-0.041,0.529) (0.098,0.579) (0.249,0.631)};
+  \addplot[azul500, very thick, smooth, ->] coordinates {(-0.143,0.490) (-0.198,0.468) (-0.266,0.439) (-0.328,0.413) (-0.448,0.358)};
+  \addplot[azul400, thick, smooth, ->] coordinates {(-0.020,0.060) (-0.022,0.100) (-0.011,0.142) (0.030,0.197) (0.094,0.242) (0.249,0.309)};
+  \addplot[azul400, thick, smooth, ->] coordinates {(-0.070,0.060) (-0.116,0.079) (-0.172,0.097) (-0.257,0.115) (-0.449,0.138)};
+  \addplot[azul400, thick, smooth, ->] coordinates {(-0.120,0.900) (-0.074,0.818) (-0.021,0.777) (0.045,0.760) (0.132,0.764) (0.247,0.787)};
+  \addplot[azul400, thick, smooth, ->] coordinates {(-0.300,0.900) (-0.303,0.737) (-0.329,0.603) (-0.378,0.506) (-0.449,0.428)};
+  \addplot[only marks, mark=*, mark size=2.6pt, amarillo700] coordinates {(0,0) (-0.1429,0.4898)};
+  \node[font=\small, anchor=south west] at (axis cs:0.005,0.01) {gaussiano};
+  \node[font=\small, anchor=south east] at (axis cs:-0.16,0.50) {Wilson-Fisher};
+\end{axis}
+\end{tikzpicture}
+\caption{Flujo de~\eqref{eq:flujo} en $d = 3$, con $\Lambda = 1$, integrado numéricamente. La línea roja es la superficie crítica, que fluye hacia el punto de Wilson-Fisher. A un lado el flujo va hacia la fase desordenada, $t > 0$, y al otro hacia la ordenada. Sin truncar en $\epsilon$, el punto fijo de estas ecuaciones queda en $t^* = -1/7$.}
+\label{fig:flujo}
+\end{figure}
+
+En $d = 4$ el acoplamiento $u$ es marginal. La segunda ecuación de~\eqref{eq:flujo}, en $t = 0$, queda $\dd u/\dd l = -\tfrac32 K_4 u^2$, con solución $u(l) = u_0/(1 + \tfrac32 K_4 u_0 l)$. El acoplamiento se apaga, pero tan lento que deja correcciones logarítmicas a las leyes de Landau, y esa clase de acoplamiento se llama \emph{marginalmente irrelevante}. Sobre $d = 4$, $u$ es irrelevante, el punto fijo gaussiano manda y los exponentes de Landau son exactos, de acuerdo con el criterio de Ginzburg.
 
 La Tabla~\ref{tab:mf-ising} del capítulo anterior resume los exponentes de campo medio y los exactos en dos dimensiones. Los dos conjuntos cumplen las relaciones de Rushbrooke, Widom y Fisher, y la distancia entre ellos es lo que el punto fijo de Wilson-Fisher empieza a explicar.
 
@@ -235,6 +435,12 @@ La Tabla~\ref{tab:mf-ising} del capítulo anterior resume los exponentes de camp
 
 \problema Con $\nu = \tfrac12 + \tfrac{\epsilon}{12}$, calcula $\nu$ en tres dimensiones y el exponente $y_t$ correspondiente. Compáralo con el campo medio.
 
+\problema Calcula con~\eqref{eq:dualidad} el acoplamiento dual de $K = 1$ y verifica numéricamente la forma simétrica de la relación.
+
+\problema Resuelve las ecuaciones~\eqref{eq:flujo} para el punto fijo en $d = 3$ con las expresiones de primer orden en $\epsilon$ y calcula $y_t$ sin expandir $\nu = 1/y_t$. Compara con~\eqref{eq:nu-wf}.
+
+\problema Para un oscilador con $\beta\hbar\omega = 0.1$, estima cuánto se aparta $\avg{x^2}$ del valor clásico.
+
 \subsection*{Respuestas}
 
 \resp{3.1} $\kB T_c^{\text{MF}} = 6J$, unas 1.65 veces el valor exacto. El campo medio sobrestima $T_c$ también en la red triangular, aunque menos que en la cuadrada, porque con más vecinos el promedio es mejor aproximación.
@@ -246,3 +452,9 @@ La Tabla~\ref{tab:mf-ising} del capítulo anterior resume los exponentes de camp
 \resp{3.4} Campo medio, $\tfrac12(2 - 0) = 1 = \gamma$. En dos dimensiones, $1 \times (2 - \tfrac14) = \tfrac74 = \gamma$.
 
 \resp{3.5} Con $\epsilon = 1$, $\nu \approx 0.583$ e $y_t = 1/\nu \approx 1.71$. El campo medio da $\nu = 0.5$ e $y_t = 2$.
+
+\resp{3.6} $K^* = -\tfrac12\ln\tanh 1 \approx 0.136$. Con $\sinh 2 \approx 3.627$ y $\sinh 0.272 \approx 0.276$, el producto vale 1.
+
+\resp{3.7} Con $\epsilon = 1$ se tiene $K_4 u^* = 2/3$ y $y_t = 2 - 1/3 = 5/3$, así que $\nu = 0.6$. La expansión~\eqref{eq:nu-wf} da $0.583$. La diferencia es de segundo orden en $\epsilon$, el orden que ya despreciamos.
+
+\resp{3.8} Con $x = \beta\hbar\omega/2 = 0.05$, la razón entre el valor cuántico y el clásico es $x\coth x \approx 1 + x^2/3 \approx 1.0008$, una corrección del 0.08\%.

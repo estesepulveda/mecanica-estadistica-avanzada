@@ -5,7 +5,9 @@
   \item Medir cuánto tarda un sistema en olvidar su pasado con una función de correlación temporal
   \item Describir el movimiento browniano con la ecuación de Langevin y con la de Fokker-Planck
   \item Relacionar la respuesta a una fuerza externa con las fluctuaciones espontáneas
-  \item Entender qué mide un experimento de dispersión de luz
+  \item Obtener el espectro de un oscilador browniano con el teorema de fluctuación-disipación
+  \item Entender qué mide un experimento de dispersión de luz y qué es la función de Van Hove
+  \item Partir de la ecuación de Liouville y construir la jerarquía BBGKY
   \item Pasar de la dinámica de una partícula a la de un gas con la ecuación de Boltzmann y el teorema $H$
 \end{enestecapitulo}
 
@@ -48,7 +50,7 @@ Una partícula coloidal de radio $R = 0.5~\mu$m en agua recibe del orden de $10^
   m\,\frac{\dd v}{\dd t} = -\zeta v + \mathcal F(t).
   \label{eq:langevin}
 \end{equation}
-Usamos $\zeta$ para el coeficiente de fricción y reservamos $\gamma$ para el cociente de calores específicos.
+Usamos $\zeta$ para el coeficiente de fricción y reservamos $\gamma$ para el cociente de calores específicos. Muchos textos llaman $\gamma$ a la fricción, a veces como $\zeta$ y a veces como la tasa $\zeta/m$, así que conviene revisar las unidades antes de comparar fórmulas.
 
 La fuerza aleatoria se modela con dos propiedades. Su promedio es nulo, $\avg{\mathcal F(t)} = 0$. Además, los choques separados por más que el tiempo de una colisión molecular, mucho menor que cualquier escala del movimiento de la partícula, son independientes, de modo que
 \begin{equation}
@@ -227,9 +229,49 @@ El espectro de las fluctuaciones es proporcional a la disipación dividida por l
 La respuesta a una fuerza débil queda determinada por la correlación temporal de las fluctuaciones en equilibrio, según $\chi(t) = -\beta\,\dd C/\dd t$. El ruido y la disipación no son independientes, y el factor que los vincula es $\kB T$.
 \end{recuerda}
 
+\subsection{El oscilador armónico browniano}
+
+Un ejemplo que se resuelve por completo es una partícula browniana atada por un resorte, como una microesfera atrapada en una pinza óptica. A la ecuación de Langevin se suman la fuerza elástica $-m\omega_0^2 x$ y la fuerza externa $f(t)$,
+\begin{equation}
+  m\ddot x + \zeta\dot x + m\omega_0^2 x = \mathcal F(t) + f(t).
+  \label{eq:osc-browniano}
+\end{equation}
+El promedio de~\eqref{eq:osc-browniano} elimina el ruido. Con una fuerza oscilante $f\,e^{-i\omega t}$, la respuesta es $\avg x = \chi(\omega)\,f\,e^{-i\omega t}$, con la \emph{susceptibilidad}
+\begin{equation}
+  \chi(\omega) = \frac{1}{m(\omega_0^2 - \omega^2) - i\zeta\omega}, \qquad
+  \chi''(\omega) = \frac{\zeta\omega}{m^2(\omega_0^2 - \omega^2)^2 + \zeta^2\omega^2}.
+  \label{eq:chi-osc}
+\end{equation}
+El teorema~\eqref{eq:fdt-espectro} entrega de inmediato el espectro de las fluctuaciones de posición,
+\begin{equation}
+  S_{xx}(\omega) = \frac{2\zeta\kB T}{m^2(\omega_0^2 - \omega^2)^2 + \zeta^2\omega^2}.
+  \label{eq:sx-osc}
+\end{equation}
+El mismo resultado sale sin usar el teorema. Con $f = 0$, cada componente de Fourier cumple $x(\omega) = \chi(\omega)\,\mathcal F(\omega)$, de modo que $S_{xx} = |\chi|^2 S_{\mathcal F\mathcal F}$, y~\eqref{eq:ruido} dice que $S_{\mathcal F\mathcal F} = 2\zeta\kB T$. Que ambos caminos coincidan confirma el valor de la intensidad del ruido.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.82\textwidth, height=5.8cm, xlabel={$\omega/\omega_0$}, ylabel={$S_{xx}\,m\omega_0^3/\kB T$},
+  xmin=0, xmax=2.2, ymin=0, ymax=10.8, axis lines=left, axis line style={azul500}, samples=300,
+  legend style={draw=none, fill=white, font=\small, at={(0.98,0.97)}, anchor=north east}]
+  \addplot[azul500, very thick, domain=0:2.2] {2*0.2/((1-x^2)^2+0.04*x^2)};
+  \addlegendentry{$\zeta/m\omega_0 = 0.2$}
+  \addplot[amarillo500, very thick, domain=0:2.2] {2*1/((1-x^2)^2+x^2)};
+  \addlegendentry{$\zeta/m\omega_0 = 1$}
+  \addplot[rojo500, very thick, dashed, domain=0:2.2] {2*3/((1-x^2)^2+9*x^2)};
+  \addlegendentry{$\zeta/m\omega_0 = 3$}
+\end{axis}
+\end{tikzpicture}
+\caption{Espectro de posición del oscilador browniano~\eqref{eq:sx-osc}. Con poca fricción hay un pico en la frecuencia natural. Con mucha fricción el pico desaparece y queda una curva centrada en cero.}
+\label{fig:sx-osc}
+\end{figure}
+
+En una pinza óptica en agua la fricción domina por completo. Ahí~\eqref{eq:sx-osc} se reduce a una lorentziana, $S_{xx} = 2\zeta\kB T/(k_r^2 + \zeta^2\omega^2)$, con $k_r = m\omega_0^2$ la constante del resorte. La frecuencia en que el espectro cae a la mitad, $\omega_c = k_r/\zeta$, se usa para calibrar la rigidez de la trampa.
+
 \subsection{Coeficientes de transporte y fórmulas de Green-Kubo}
 
-El mismo argumento, aplicado a otras fuerzas y respuestas, da una fórmula para cada coeficiente de transporte. Todas tienen la estructura de~\eqref{eq:gk-D}. El coeficiente es la integral temporal de la autocorrelación de la corriente que se transporta, dividida por $\kB T$ o $\kB T^2$ y multiplicada por el volumen. La Tabla~\ref{tab:gk} las reúne para una dirección $x$.
+El argumento que condujo a~\eqref{eq:gk-D}, aplicado a otras fuerzas y respuestas, da una fórmula para cada coeficiente de transporte. Todas tienen la estructura de~\eqref{eq:gk-D}. El coeficiente es la integral temporal de la autocorrelación de la corriente que se transporta, dividida por $\kB T$ o $\kB T^2$ y multiplicada por el volumen. La Tabla~\ref{tab:gk} las reúne para una dirección $x$.
 
 \begin{table}[ht]
 \centering
@@ -260,6 +302,26 @@ La dispersión de luz es el experimento donde las ideas de las secciones anterio
   \label{eq:skw}
 \end{equation}
 En $t = 0$, $F$ es el factor de estructura estático $S(k)$ del capítulo~\ref{cap:gases-clasicos}, y la integral de $S(k,\omega)$ sobre todas las frecuencias lo reproduce. Por eso $S(k,\omega)$ es el \emph{factor de estructura dinámico}, y contiene tanto la estructura como la dinámica. Van Hove mostró en 1954 que la intensidad dispersada con transferencia de momento $\hbar\mathbf k$ y de energía $\hbar\omega$ es proporcional a $S(k,\omega)$~\cite{vanhove}. Para luz de longitud de onda $\lambda$ en un medio de índice $n_r$, dispersada en un ángulo $\theta$, el vector de onda del experimento es $k = (4\pi n_r/\lambda)\sin(\theta/2)$.
+
+\begin{consejo}
+Algunos textos definen la transformada temporal con $e^{-i\omega t}$ en lugar de $e^{i\omega t}$. Para un fluido clásico $S(k,\omega)$ es par en $\omega$ y las dos convenciones dan el mismo espectro. La diferencia aparece en el signo de las partes imaginarias, como $\chi''$, y en sistemas cuánticos, donde ganar y perder energía no son equivalentes.
+\end{consejo}
+
+\subsection{La función de Van Hove}
+
+La misma información se puede mirar en el espacio real. La \emph{función de correlación de Van Hove} cuenta con qué probabilidad hay una partícula en la posición $\mathbf r$ en el instante $t$, dado que había una en el origen en $t = 0$,
+\begin{equation}
+  G(\mathbf r, t) = \frac1N\sum_{i,j}\avg{\delta\big(\mathbf r - \mathbf r_i(t) + \mathbf r_j(0)\big)}.
+  \label{eq:van-hove}
+\end{equation}
+Su transformada espacial es la función de~\eqref{eq:skw}, $F(k,t) = \int\dd^3r\,e^{-i\mathbf k\cdot\mathbf r}\,G(\mathbf r,t)$, y una transformada adicional en el tiempo entrega $S(k,\omega)$. La suma se separa en los términos con $i = j$, que forman la parte \emph{propia} $G_s$, y los términos con $i \neq j$, que forman la parte \emph{distinta} $G_d$.
+
+En $t = 0$ la parte propia es $\delta(\mathbf r)$, porque la partícula está donde está, y la parte distinta es $n\,g(r)$, con $g(r)$ la función de distribución radial del capítulo~\ref{cap:gases-clasicos}. Con el paso del tiempo $G_s$ se ensancha y $G_d$ tiende a la densidad uniforme $n$, a medida que el fluido olvida la disposición inicial de los vecinos. Para una partícula que difunde,
+\begin{equation}
+  G_s(r,t) = \frac{1}{(4\pi Dt)^{3/2}}\,e^{-r^2/4Dt},
+  \label{eq:gs-difusion}
+\end{equation}
+cuya transformada es $e^{-Dk^2t}$. La dispersión de neutrones aprovecha esta separación, porque la parte incoherente de la señal mide solo $G_s$ y la parte coherente mide $G$ completa.
 
 \subsection{Difusión de partículas en suspensión}
 
@@ -297,14 +359,54 @@ con $I_R$ la intensidad de la línea de Rayleigh e $I_B$ la de cada línea de Br
 Cerca de un punto crítico estos picos cambian. La compresibilidad, y con ella la intensidad total, diverge como en la opalescencia crítica del capítulo~\ref{cap:transiciones}. Además, la relajación de una fluctuación de tamaño $\xi$ se vuelve cada vez más lenta al crecer $\xi$, y el ancho del pico central se angosta. Este fenómeno se llama \emph{ralentización crítica}, y se manifiesta en cualquier sistema cerca de un punto crítico.
 
 % ------------------------------------------------------------------
+\section{De Liouville a la jerarquía BBGKY}
+
+Queremos ahora la dinámica de un gas a partir de las leyes de Newton, sin postular roce ni ruido. El punto de partida es el teorema de Liouville~\eqref{eq:liouville} para la densidad $\rho(x_1, \ldots, x_N, t)$, donde $x_i = (\mathbf r_i, \mathbf p_i)$ reúne la posición y el momento de la partícula $i$. El hamiltoniano contiene la energía cinética, un potencial externo $U$ y el potencial de pares,
+\[
+  H = \sum_i\left[\frac{p_i^2}{2m} + U(\mathbf r_i)\right] + \sum_{i<j}u(r_{ij}).
+\]
+La ecuación de Liouville es exacta, pero involucra $6N$ variables. Como casi todo lo que medimos depende de una o dos partículas, definimos las \emph{distribuciones reducidas}
+\begin{equation}
+  f_s(x_1, \ldots, x_s, t) = \frac{N!}{(N-s)!}\int\dd x_{s+1}\cdots\dd x_N\;\rho.
+  \label{eq:reducidas}
+\end{equation}
+La función $f_1(\mathbf r, \mathbf p)$ es el número de partículas por unidad de volumen del espacio de fases de una partícula, y $f_2$ cuenta pares.
+
+Integrando la ecuación de Liouville sobre todas las partículas menos la primera se obtiene
+\begin{equation}
+  \left(\frac{\partial}{\partial t} + \frac{\mathbf p_1}{m}\cdot\nabla_{\mathbf r_1} - \nabla U\cdot\nabla_{\mathbf p_1}\right)f_1 = \int\dd x_2\;\nabla_{\mathbf r_1}u(r_{12})\cdot\nabla_{\mathbf p_1}f_2.
+  \label{eq:bbgky1}
+\end{equation}
+El lado izquierdo es el movimiento de una partícula sola y el lado derecho es el efecto de las demás, que requiere conocer $f_2$. Al repetir el procedimiento para $f_2$ aparece $f_3$, y en general
+\begin{equation}
+  \left(\frac{\partial}{\partial t} + L_s\right)f_s = \sum_{i=1}^{s}\int\dd x_{s+1}\;\nabla_{\mathbf r_i}u(r_{i,s+1})\cdot\nabla_{\mathbf p_i}f_{s+1},
+  \label{eq:bbgky}
+\end{equation}
+donde $L_s$ es el operador de Liouville de un sistema de solo $s$ partículas. Este conjunto de ecuaciones encadenadas es la \emph{jerarquía BBGKY}, por Bogoliubov, Born, Green, Kirkwood e Yvon.
+
+\begin{tecnico}
+Al integrar sobre $x_{s+1}, \ldots, x_N$, los términos de Liouville que derivan respecto de una variable integrada son derivadas totales y se anulan, porque $\rho$ es cero en los bordes y a momentos infinitos. De las interacciones sobreviven las que unen dos partículas del grupo, que quedan dentro de $L_s$, y las que unen una del grupo con una de fuera. Hay $N - s$ partículas externas equivalentes, y ese factor convierte $N!/(N-s)!$ en la normalización de $f_{s+1}$.
+\end{tecnico}
+
+La jerarquía no resuelve el problema, porque tiene tantas ecuaciones como partículas. Su utilidad está en que muestra dónde se hace cada aproximación. Cortarla con $f_2 \approx f_1 f_1$ reemplaza las interacciones por un campo medio y da la ecuación de Vlasov, la base de la física de plasmas. En un gas diluido con fuerzas de corto alcance, en cambio, lo que importa son las colisiones entre pares, y el corte correcto es el que sigue Boltzmann.
+
+\begin{ejemplo}{La jerarquía en equilibrio}
+En equilibrio los momentos tienen la distribución de Maxwell, $f_2$ es proporcional a $n^2 g(r_{12})$ y la ecuación~\eqref{eq:bbgky} con $s = 2$ se convierte en la ecuación de \emph{Born-Green-Yvon},
+\[
+  -\kB T\,\nabla_1 g(r_{12}) = g(r_{12})\,\nabla_1 u(r_{12}) + n\int\dd^3r_3\;\nabla_1 u(r_{13})\,g_3(\mathbf r_1, \mathbf r_2, \mathbf r_3).
+\]
+La función de distribución radial queda atada a la de tres cuerpos $g_3$. A densidad baja el segundo término desaparece y resulta $g(r) = e^{-\beta u(r)}$. Los cierres de Percus-Yevick y de cadena hiperreticulada son otras maneras de cortar la misma cadena de información.
+\end{ejemplo}
+
+% ------------------------------------------------------------------
 \section{La ecuación de Boltzmann y el teorema \texorpdfstring{$H$}{H}}
 
-Las secciones anteriores describen una partícula pesada en un baño, o las fluctuaciones de un medio ya continuo. Falta el nivel más básico, un gas diluido de partículas que colisionan de a pares. Boltzmann lo describió en 1872 con la densidad $f(\mathbf r,\mathbf v,t)$, que cuenta las partículas con posición $\mathbf r$ y velocidad $\mathbf v$ en el instante $t$. Sin colisiones, $f$ se transporta a lo largo de las trayectorias libres, y con una fuerza externa $\mathbf F$ la ecuación es
+Volvamos al gas diluido, donde las partículas colisionan de a pares. Boltzmann lo describió en 1872 con la densidad $f(\mathbf r,\mathbf v,t)$, que cuenta las partículas con posición $\mathbf r$ y velocidad $\mathbf v$ en el instante $t$. Sin colisiones, $f$ se transporta a lo largo de las trayectorias libres, y con una fuerza externa $\mathbf F$ la ecuación es
 \begin{equation}
   \frac{\partial f}{\partial t} + \mathbf v\cdot\nabla_{\mathbf r} f + \frac{\mathbf F}{m}\cdot\nabla_{\mathbf v} f = \left(\frac{\partial f}{\partial t}\right)_{\!\text{col}}.
   \label{eq:boltzmann-eq}
 \end{equation}
-El lado derecho es la \emph{integral de colisión}, que cuenta cuántas partículas entran a $(\mathbf r,\mathbf v)$ por colisiones y cuántas salen. Para escribirla hay que calcular la probabilidad de que dos partículas con velocidades $\mathbf v$ y $\mathbf v_1$ estén en el mismo lugar. Boltzmann supuso que esas velocidades no están correlacionadas antes de la colisión, de modo que la probabilidad del par es el producto $f(\mathbf v)\,f(\mathbf v_1)$. Esa es la hipótesis del \emph{caos molecular} o \emph{Stosszahlansatz}. Con ella la integral de colisión depende solo de $f$ y la ecuación se cierra.
+El lado izquierdo es el mismo de la primera ecuación de la jerarquía~\eqref{eq:bbgky1}, escrito con la velocidad en lugar del momento. El lado derecho es la \emph{integral de colisión}, que cuenta cuántas partículas entran a $(\mathbf r,\mathbf v)$ por colisiones y cuántas salen. Para escribirla hay que calcular la probabilidad de que dos partículas con velocidades $\mathbf v$ y $\mathbf v_1$ estén en el mismo lugar. Boltzmann supuso que esas velocidades no están correlacionadas antes de la colisión, de modo que la probabilidad del par es el producto $f(\mathbf v)\,f(\mathbf v_1)$. Esa es la hipótesis del \emph{caos molecular} o \emph{Stosszahlansatz}. Con ella la integral de colisión depende solo de $f$ y la ecuación se cierra.
 
 El caos molecular es el punto donde entra la irreversibilidad. Las colisiones individuales son reversibles, pero la hipótesis supone que las partículas no están correlacionadas \emph{antes} de chocar y no \emph{después}, y eso distingue el pasado del futuro. Boltzmann definió $H = \int f\ln f\,\dd^3 r\,\dd^3 v$, y mostró que bajo~\eqref{eq:boltzmann-eq} esta magnitud nunca crece.
 
@@ -343,6 +445,7 @@ Esta es la fórmula de Drude. Coincide con la de Green-Kubo de la Tabla~\ref{tab
 \toprule
 \filacab \cab{Nivel} & \cab{Variable} & \cab{Ecuación} & \cab{Escala} \\
 \midrule
+BBGKY & distribuciones $f_s$ & ec.~\eqref{eq:bbgky} & exacta, pero sin cierre \\
 Langevin & trayectoria de una partícula & $m\dot v = -\zeta v + \mathcal F$ & tiempos $\gtrsim \tau = m/\zeta$ \\
 Fokker-Planck & densidad $W(x,v,t)$ & ec.~\eqref{eq:fp} y~\eqref{eq:smoluchowski} & igual que Langevin \\
 Boltzmann & densidad $f(\mathbf r,\mathbf v,t)$ & ec.~\eqref{eq:boltzmann-eq} & gas diluido, un par de partículas a la vez \\
@@ -368,6 +471,12 @@ Hidrodinámica & densidad, momento y energía & ec.~\eqref{eq:rb} & longitudes y
 
 \problema Calcula la conductividad de Drude del cobre con $n = 8.5\times10^{28}~\mathrm{m^{-3}}$ y $\tau = 2.5\times10^{-14}$~s.
 
+\problema Integra~\eqref{eq:sx-osc} sobre todas las frecuencias y comprueba que $\int_{-\infty}^{\infty}S_{xx}\,\dd\omega/2\pi = \kB T/m\omega_0^2$. Puedes hacerlo numéricamente con $m = 1$, $\omega_0 = 2$, $\zeta = 0.4$ y $\kB T = 1$. ¿Qué teorema reconoces?
+
+\problema Calcula la transformada espacial de~\eqref{eq:gs-difusion} y el desplazamiento cuadrático medio $\avg{r^2}$ que describe.
+
+\problema En el ejemplo de Born-Green-Yvon, integra la ecuación a densidad cero y demuestra que $g(r) = e^{-\beta u(r)}$.
+
 \subsection*{Respuestas}
 
 \resp{6.1} $\zeta = 6\pi\times10^{-3}\times0.5\times10^{-6} = 9.4\times10^{-9}$~kg/s, $D = \kB T/\zeta = 4.3\times10^{-13}~\mathrm{m^2/s}$ y $\sqrt{2Dt} = 0.93~\mu$m. Con $m = \tfrac43\pi R^3\rho = 5.5\times10^{-16}$~kg, $\tau = 5.8\times10^{-8}$~s.
@@ -381,3 +490,9 @@ Hidrodinámica & densidad, momento y energía & ec.~\eqref{eq:rb} & longitudes y
 \resp{6.5} Con $D = 4.3\times10^{-12}~\mathrm{m^2/s}$, $\Gamma = Dk^2 = 1.5\times10^3~\mathrm{s^{-1}}$ y $1/\Gamma = 0.67$~ms.
 
 \resp{6.6} $\sigma = ne^2\tau/m = 6.0\times10^7$~S/m.
+
+\resp{6.7} La integral vale $0.25 = \kB T/m\omega_0^2$ y no depende de $\zeta$. Es la equipartición del capítulo~\ref{cap:fundamentos}, $\tfrac12 m\omega_0^2\avg{x^2} = \tfrac12\kB T$.
+
+\resp{6.8} La transformada de la gaussiana es $e^{-Dk^2t}$. Desarrollando en $k$, $1 - k^2\avg{r^2}/6 + \cdots$, se lee $\avg{r^2} = 6Dt$, tres veces el resultado en una dimensión.
+
+\resp{6.9} Con $n = 0$ queda $\nabla\ln g = -\beta\,\nabla u$, así que $g = C\,e^{-\beta u}$. La condición $g \to 1$ cuando $u \to 0$ fija $C = 1$.

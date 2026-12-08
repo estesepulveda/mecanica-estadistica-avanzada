@@ -6,14 +6,17 @@
   \item Clasificar las transiciones según la derivada de la energía libre que salta
   \item Describir la materia cerca de un punto crítico con exponentes críticos
   \item Construir la energía libre de Landau a partir de la simetría
+  \item Resumir el comportamiento crítico con la hipótesis de escala de Widom
   \item Obtener transiciones continuas y de primer orden con un mismo esquema
   \item Agregar gradientes con Ginzburg-Landau y calcular una pared de dominio
   \item Saber cuándo falla la teoría de campo medio
+  \item Sumar fluctuaciones gaussianas alrededor del punto silla
+  \item Distinguir las dimensiones críticas superior e inferior
 \end{enestecapitulo}
 
 El agua hierve a 100~°C a presión atmosférica, el hierro deja de ser un imán sobre los 770~°C y ciertos metales pierden toda su resistencia eléctrica bajo unos pocos kelvin. En los tres casos, un cambio pequeño de temperatura produce un cambio cualitativo en el estado de la materia. Esos cambios son \emph{transiciones de fase}, y su explicación microscópica ocupó buena parte de la física del siglo~XX.
 
-En este capítulo trabajamos con la herramienta más económica para describirlas, la teoría de Landau. Con una energía libre escrita en pocas líneas, y sin resolver ningún modelo microscópico, Landau obtiene la forma de las transiciones, sus exponentes críticos y la estructura de las paredes entre dominios. Al final vemos dónde deja de funcionar, porque esa falla motiva todo el capítulo siguiente.
+En este capítulo trabajamos con la herramienta más económica para describirlas, la teoría de Landau. Con una energía libre escrita en pocas líneas, y sin resolver ningún modelo microscópico, Landau obtiene la forma de las transiciones, sus exponentes críticos y la estructura de las paredes entre dominios. Al final vemos dónde deja de funcionar y qué se gana al sumar las fluctuaciones que la teoría ignora.
 
 La página interactiva de este módulo permite deformar la energía libre de Landau y ver aparecer la histéresis: \url{https://estesepulveda.github.io/mecanica-estadistica-avanzada/modulo2-transiciones.html}.
 
@@ -107,7 +110,7 @@ El exponente crítico $\beta$ no tiene relación con la temperatura inversa $\be
 
 Cerca del punto crítico, la longitud de correlación $\xi$ llega a ser comparable con la longitud de onda de la luz visible. Las fluctuaciones de densidad dispersan entonces la luz con fuerza y un fluido transparente se vuelve lechoso. Esa \emph{opalescencia crítica} se observa con dióxido de carbono cerca de 31~°C, su temperatura crítica.
 
-Los exponentes tampoco son independientes. La termodinámica y la hipótesis de escala imponen relaciones entre ellos, entre las cuales las más usadas son~\cite{tcm}
+Los exponentes tampoco son independientes. La termodinámica y una suposición sobre la forma de la energía libre imponen relaciones entre ellos, entre las cuales las más usadas son~\cite{tcm}
 \begin{equation}
   \alpha + 2\beta + \gamma = 2, \qquad \gamma = \beta(\delta - 1).
   \label{eq:escala}
@@ -163,6 +166,50 @@ Con campo pequeño, la condición de mínimo es $a\phi + b\phi^3 = h$. Derivando
 \begin{cuidado}
 Los exponentes de Landau son los mismos para cualquier sistema y en cualquier dimensión. Ese resultado contradice los experimentos, que miden $\beta$ cercano a $1/3$ en tres dimensiones. También contradice al modelo de Ising, una red de espines que solo apuntan hacia arriba o hacia abajo, cuya solución exacta en dos dimensiones da $\beta = 1/8$. La teoría de Landau acierta la forma cualitativa de la transición y falla en los números cerca de $T_c$, porque reemplaza el parámetro de orden por su valor más probable e ignora sus fluctuaciones.
 \end{cuidado}
+
+% ------------------------------------------------------------------
+\section{La hipótesis de escala de Widom}
+
+La ecuación de estado de Landau, $a_0(T - T_c)\,\phi + b\phi^3 = h$, tiene una propiedad que no se ve a simple vista. Si definimos $\tau = a_0|T - T_c|$ y medimos el parámetro de orden en unidades de $\sqrt{\tau/b}$ y el campo en unidades de $\tau^{3/2}/b^{1/2}$, todas las isotermas se reducen a solo dos curvas,
+\begin{equation}
+  \tilde h = \pm\tilde\phi + \tilde\phi^3, \qquad \tilde\phi = \phi\,\sqrt{b/\tau}, \qquad \tilde h = h\,\sqrt{b}/\tau^{3/2},
+  \label{eq:colapso}
+\end{equation}
+con el signo $+$ sobre $T_c$ y el signo $-$ bajo $T_c$. Una función de dos variables, $\phi(t, h)$, queda determinada por funciones de una sola variable, como muestra la Figura~\ref{fig:colapso}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.6cm, xlabel={$\tilde h$}, ylabel={$\tilde\phi$}, xmin=0, xmax=4, ymin=0, ymax=1.9,
+  axis lines=left, every axis label/.style={font=\small}, legend style={draw=none, font=\small, at={(0.98,0.05)}, anchor=south east}]
+  \addplot[azul500, very thick, domain=0:1.5, samples=120] ({x+x^3},{x});
+  \addlegendentry{$T > T_c$}
+  \addplot[rojo500, very thick, dashed, domain=1:1.9, samples=120] ({-x+x^3},{x});
+  \addlegendentry{$T < T_c$}
+\end{axis}
+\end{tikzpicture}
+\caption{Colapso de las isotermas de Landau según~\eqref{eq:colapso}. Con campo y parámetro de orden reescalados, las isotermas de todas las temperaturas caen sobre dos ramas.}
+\label{fig:colapso}
+\end{figure}
+
+Widom propuso en 1965 que todo punto crítico tiene esta propiedad, con exponentes distintos de los de Landau. La \emph{hipótesis de escala} afirma que la parte singular de la densidad de energía libre es una función homogénea generalizada,
+\begin{equation}
+  f_s(t, h) = |t|^{2-\alpha}\,\Phi_\pm\!\left(\frac{h}{|t|^{\Delta}}\right),
+  \label{eq:widom}
+\end{equation}
+donde $\Delta$ se llama \emph{exponente de brecha} y $\Phi_+$ y $\Phi_-$ son funciones válidas sobre y bajo $T_c$. El prefactor está elegido para que $C \sim \partial^2 f_s/\partial t^2$ diverja como $|t|^{-\alpha}$.
+
+Los demás exponentes salen derivando~\eqref{eq:widom} respecto del campo. La primera derivada da
+\begin{equation}
+  \phi = -\frac{\partial f_s}{\partial h} = -|t|^{2-\alpha-\Delta}\,\Phi_\pm'\!\left(\frac{h}{|t|^{\Delta}}\right),
+\end{equation}
+de modo que $\beta = 2 - \alpha - \Delta$. La segunda derivada da $\chi \sim |t|^{2-\alpha-2\Delta}$, así que $\gamma = 2\Delta + \alpha - 2$. En la isoterma crítica el resultado no puede depender de $t$, lo que obliga a $\Phi'(x) \sim x^{\beta/\Delta}$ cuando $x$ es grande. Entonces $\phi \sim h^{\beta/\Delta}$ y $\delta = \Delta/\beta$.
+
+\begin{recuerda}
+Con $\beta = 2 - \alpha - \Delta$, $\gamma = 2\Delta + \alpha - 2$ y $\Delta = \beta\delta$ se obtienen de inmediato las dos relaciones~\eqref{eq:escala}, $\alpha + 2\beta + \gamma = 2$ y $\gamma = \beta(\delta - 1)$. Solo dos de los cuatro exponentes termodinámicos son independientes. Landau corresponde a $\alpha = 0$ y $\Delta = 3/2$.
+\end{recuerda}
+
+La hipótesis~\eqref{eq:widom} se comprueba en el laboratorio graficando $\phi/|t|^{\beta}$ contra $h/|t|^{\Delta}$, porque los datos medidos a distintas temperaturas deben colapsar sobre dos curvas como las de la Figura~\ref{fig:colapso}. Widom la planteó como una suposición sobre la forma de $f$, sin derivarla de un modelo microscópico~\cite{tcm}.
 
 % ------------------------------------------------------------------
 \section{Transiciones de primer orden en Landau}
@@ -262,7 +309,64 @@ Ising en 2D, exacto & 0 (log) & $1/8$ & $7/4$ & 15 & 1 & $1/4$ \\
 \label{tab:mf-ising}
 \end{table}
 
-La Tabla~\ref{tab:mf-ising} cuantifica el problema en dos dimensiones. Corregir Landau exige tratar las fluctuaciones a todas las escalas a la vez, y esa es la tarea del grupo de renormalización.
+La Tabla~\ref{tab:mf-ising} cuantifica el problema en dos dimensiones. Corregir Landau exige sumar las fluctuaciones, y el primer paso consiste en tratarlas como independientes entre sí.
+
+% ------------------------------------------------------------------
+\section{Fluctuaciones gaussianas alrededor del punto silla}
+\label{sec:gauss-gl}
+
+El funcional~\eqref{eq:gl} puede usarse de una forma más completa. En lugar de quedarnos solo con la configuración que lo minimiza, asignamos a cada configuración $\phi(\mathbf r)$ el peso $e^{-\beta F[\phi]}$ y sumamos sobre todas ellas,
+\begin{equation}
+  Z = \int\mathcal D\phi\; e^{-\beta F[\phi]},
+  \label{eq:z-funcional}
+\end{equation}
+donde $\int\mathcal D\phi$ indica una integral sobre el valor de $\phi$ en cada punto, o de forma equivalente sobre la amplitud de cada modo de Fourier. Cuando una configuración domina la integral, el exponente se aproxima expandiendo alrededor de ella. Esta es la \emph{aproximación del punto silla}, y a orden cero entrega $-\kB T\ln Z \approx \min F[\phi]$, que es exactamente la teoría de Landau.
+
+El orden siguiente suma las fluctuaciones. Sobre $T_c$ y sin campo escribimos $\phi(\mathbf r) = V^{-1/2}\sum_{\mathbf k}\phi_{\mathbf k}\,e^{i\mathbf k\cdot\mathbf r}$ y despreciamos el término cuártico, con lo que
+\begin{equation}
+  F \approx \frac12\sum_{\mathbf k}(a + Kk^2)\,|\phi_{\mathbf k}|^2.
+  \label{eq:f-gauss}
+\end{equation}
+Cada modo queda independiente y entra de forma cuadrática, así que su amplitud tiene una distribución gaussiana. Cada componente real independiente recibe entonces una energía media $\kB T/2$, y
+\begin{equation}
+  \avg{|\phi_{\mathbf k}|^2} = \frac{\kB T}{a + Kk^2},
+  \label{eq:oz-gl}
+\end{equation}
+que es la forma de Ornstein-Zernike. Las integrales gaussianas dan además la corrección a la energía libre,
+\begin{equation}
+  f(T) = f_0(T) + \frac{\kB T}{2}\int^{\Lambda_c}\!\frac{\dd^d k}{(2\pi)^d}\,\ln\frac{a + Kk^2}{2\pi\kB T},
+  \label{eq:f-fluct}
+\end{equation}
+donde el corte $\Lambda_c$, del orden del inverso de la distancia entre átomos, impide contar longitudes de onda que no existen en la red.
+
+Derivando~\eqref{eq:f-fluct} dos veces respecto de la temperatura, a través de $a = a_0(T - T_c)$, la capacidad calorífica recibe el término
+\begin{equation}
+  C_{\text{fluct}} \approx \frac{\kB T^2 a_0^2}{2}\int^{\Lambda_c}\!\frac{\dd^d k}{(2\pi)^d}\,\frac{1}{(a + Kk^2)^2} \;\sim\; |t|^{-(4-d)/2} \quad (d < 4).
+  \label{eq:c-fluct}
+\end{equation}
+Las fluctuaciones convierten el salto de Landau en una divergencia con $\alpha = (4-d)/2$. Para $d > 4$ la integral permanece finita en $T_c$, y el resultado coincide con lo que dice el criterio de Ginzburg.
+
+\begin{cuidado}
+La aproximación gaussiana corrige $\alpha$ pero deja $\nu = 1/2$ y $\gamma = 1$, porque trata cada modo como si los demás no existieran. El término cuártico acopla los modos entre sí, y cerca de $T_c$ ese acoplamiento no se puede tratar como una pequeña corrección cuando $d < 4$.
+\end{cuidado}
+
+% ------------------------------------------------------------------
+\section{La dimensión crítica inferior}
+
+Las fluctuaciones pueden hacer algo peor que cambiar exponentes, y en dimensión baja destruyen el orden por completo. La \emph{dimensión crítica inferior} es la dimensión por debajo de la cual, o en la cual, no existe fase ordenada a temperatura distinta de cero. Su valor depende del tipo de simetría que se rompe.
+
+Para una simetría discreta, como $\phi \to -\phi$, la excitación que destruye el orden es la pared de dominio. En un sistema de lado $L$, una pared que lo cruza tiene un área proporcional a $L^{d-1}$ y cuesta una energía $\sigma L^{d-1}$. En $d = 1$ ese costo no crece con $L$, mientras que la entropía de elegir dónde poner la pared crece como $\kB\ln L$. A cualquier $T > 0$ las paredes proliferan en una cadena larga, y la dimensión crítica inferior es $d = 1$.
+
+Para una simetría continua, como la rotación de un vector $\mathbf m$ de módulo fijo, no hace falta crear paredes, porque la dirección puede girar de forma gradual. Si $\theta(\mathbf r)$ es el ángulo de giro, el costo es $F = \tfrac{K'}{2}\int(\nabla\theta)^2\,\dd^d r$, sin término proporcional a $\theta^2$, ya que girar todo el sistema por igual no cuesta energía. El mismo argumento que condujo a~\eqref{eq:oz-gl} da
+\begin{equation}
+  \avg{\theta^2} = \int\frac{\dd^d k}{(2\pi)^d}\,\frac{\kB T}{K' k^2}.
+  \label{eq:mermin}
+\end{equation}
+La integral~\eqref{eq:mermin} diverge en $k \to 0$ para $d \leq 2$. El ángulo fluctúa sin límite en un sistema grande y no puede haber orden de largo alcance. Este resultado es el \emph{teorema de Mermin-Wagner}, que supone interacciones de corto alcance.
+
+\begin{recuerda}
+La dimensión crítica superior es 4 para el funcional~\eqref{eq:gl}. La inferior es 1 cuando la simetría es discreta y 2 cuando es continua. Entre ambas hay transición, pero con exponentes distintos de los de campo medio.
+\end{recuerda}
 
 % ------------------------------------------------------------------
 \section{Problemas para practicar}
@@ -277,6 +381,10 @@ La Tabla~\ref{tab:mf-ising} cuantifica el problema en dos dimensiones. Corregir 
 
 \problema Con $\xi \propto |t|^{-1/2}$ y $\phi_0^2 \propto |t|$, estima cómo escala el numerador de~\eqref{eq:ginzburg} en $d$ dimensiones, usando $G(r) \sim r^{-(d-2)}$ para $r < \xi$, y recupera el exponente $(d-4)/2$.
 
+\problema Parte de la hipótesis~\eqref{eq:widom} y usa los exponentes de Ising en dos dimensiones, $\alpha = 0$ y $\beta = 1/8$, para predecir $\Delta$, $\gamma$ y $\delta$.
+
+\problema Evalúa cómo escala la integral de~\eqref{eq:c-fluct} con $a$ en $d = 3$ y deduce el exponente $\alpha$ de la aproximación gaussiana. Haz el cambio de variable $k = q\sqrt{a/K}$.
+
 \subsection*{Respuestas}
 
 \resp{2.1} El mínimo bajo $T_c$ está en $\phi_0^2 = -a/b$, y ahí $f - f_0 = a\phi_0^2/2 + b\phi_0^4/4 = -a^2/4b$. Con $a = a_0(T - T_c)$, $C = -T\,\partial^2 f/\partial T^2 = T a_0^2/2b$ bajo $T_c$ y cero sobre $T_c$. En $T_c$ el salto es $T_c a_0^2/2b$.
@@ -288,3 +396,7 @@ La Tabla~\ref{tab:mf-ising} cuantifica el problema en dos dimensiones. Corregir 
 \resp{2.4} $\phi_0 = \sqrt{0.5} \approx 0.707$, $w = \sqrt{2/0.5} = 2$ y $\sigma = \tfrac43 \times 0.5/2 \approx 0.333$.
 
 \resp{2.5} El numerador es $\int_0^\xi r^{d-1} r^{-(d-2)}\,\dd r \sim \xi^2$ y el denominador es $\phi_0^2\,\xi^d$. La razón escala como $\xi^{2-d}/\phi_0^2 \sim |t|^{(d-2)/2}\,|t|^{-1} = |t|^{(d-4)/2}$.
+
+\resp{2.6} Como $\beta = 2 - \alpha - \Delta$, resulta $\Delta = 2 - 0 - 1/8 = 15/8$. Entonces $\gamma = 2\Delta + \alpha - 2 = 7/4$ y $\delta = \Delta/\beta = 15$, en acuerdo con la solución exacta.
+
+\resp{2.7} Con el cambio de variable, $\int\dd^3 k\,(a + Kk^2)^{-2} = (a/K)^{3/2}a^{-2}\int\dd^3 q\,(1 + q^2)^{-2}$. La integral en $q$ converge y el corte se va a infinito cuando $a \to 0$, así que el resultado escala como $a^{-1/2}$ y $\alpha = 1/2$.

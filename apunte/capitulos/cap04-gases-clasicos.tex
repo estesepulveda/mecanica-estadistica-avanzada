@@ -4,6 +4,7 @@
 \begin{enestecapitulo}
   \item Escribir la función de partición de un gas con interacciones entre partículas
   \item Obtener el desarrollo del virial y calcular el segundo coeficiente $B_2$
+  \item Organizar las correcciones con diagramas e integrales de cúmulo para llegar a $B_3$
   \item Conectar el virial con la ecuación de van der Waals
   \item Describir la estructura de un fluido con la función de distribución radial
   \item Deducir la ecuación de Ornstein-Zernike y la función de correlación directa
@@ -82,7 +83,7 @@ Si conservamos solo los términos con un par interactuando, $Q_N \approx V^N + \
 \[
   \frac{P}{n\kB T} = 1 - \frac n2\int f(r)\,\dd^3 r.
 \]
-Comparando con~\eqref{eq:virial} se lee el segundo coeficiente. Los términos con tres o más pares dan $B_3$ y siguientes. En el ensamble gran canónico, con $z = e^{\beta\mu}/\Lambda^3$, el resultado general es $\beta P = \sum_l b_l z^l$, donde cada $b_l$ es una suma de integrales sobre $l$ partículas conectadas por funciones de Mayer, y se obtiene $B_3 = 4b_2^2 - 2b_3$~\cite{caltech,arovas}.
+Comparando con~\eqref{eq:virial} se lee el segundo coeficiente. Los términos con tres o más pares dan $B_3$ y siguientes.
 \end{tecnico}
 
 El resultado es
@@ -113,6 +114,87 @@ La Figura~\ref{fig:b2} la grafica. A alta temperatura $B_2$ tiende al valor de e
 \caption{Segundo coeficiente del virial para un pozo cuadrado con $\lambda = 1.5$ según~\eqref{eq:b2-pozo}. El cambio de signo ocurre en $\kB T_B = 2.85\,\varepsilon$.}
 \label{fig:b2}
 \end{figure}
+
+% ------------------------------------------------------------------
+\section{Integrales de cúmulo y diagramas}
+
+Al desarrollar el producto $\prod(1 + f_{ij})$ aparecen muchos términos, y conviene representarlos con dibujos. Cada partícula es un punto y cada factor $f_{ij}$ una línea que une los puntos $i$ y $j$. Un \emph{diagrama conexo} es aquel en que se puede ir de cualquier punto a cualquier otro siguiendo líneas. Un diagrama no conexo es el producto de sus partes, y el logaritmo de la función de partición elimina esos productos. En el ensamble gran canónico, con la \emph{fugacidad} $z = e^{\beta\mu}/\Lambda^3$, el resultado es
+\begin{equation}
+  \beta P = \frac{\ln\Xi}{V} = \sum_{l=1}^{\infty} b_l\,z^l, \qquad
+  b_l = \frac{1}{l!\,V}\int\dd^3r_1\cdots\dd^3r_l\;\Big(\text{suma de diagramas conexos de $l$ puntos}\Big),
+  \label{eq:cumulos}
+\end{equation}
+donde los $b_l$ son las \emph{integrales de cúmulo}~\cite{caltech,arovas}. La Figura~\ref{fig:diagramas} muestra los primeros diagramas.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[punto/.style={circle, fill=azul700, inner sep=1.8pt}, enlace/.style={azul500, very thick}]
+  \node[font=\small, anchor=east] at (-0.4,0.35) {$b_2$};
+  \draw[enlace] (0,0) node[punto] {} -- (0.8,0) node[punto] {};
+  \node[font=\small, anchor=east] at (2.6,0.35) {$b_3$};
+  \foreach \x/\a/\b/\c in {3.0/1/1/0, 4.5/1/0/1, 6.0/0/1/1, 7.5/1/1/1} {
+    \coordinate (A) at (\x,0); \coordinate (B) at (\x+0.8,0); \coordinate (C) at (\x+0.4,0.7);
+    \ifnum\a=1 \draw[enlace] (A) -- (B); \fi
+    \ifnum\b=1 \draw[enlace] (B) -- (C); \fi
+    \ifnum\c=1 \draw[enlace] (C) -- (A); \fi
+    \node[punto] at (A) {}; \node[punto] at (B) {}; \node[punto] at (C) {};
+  }
+  \begin{scope}[yshift=-1.7cm]
+    \node[font=\small, anchor=east] at (2.6,0.4) {$B_4$};
+    \foreach \x in {3.0,4.8,6.6} {
+      \draw[enlace] (\x,0) rectangle (\x+0.8,0.8);
+      \foreach \p in {(\x,0),(\x+0.8,0),(\x+0.8,0.8),(\x,0.8)} \node[punto] at \p {};
+    }
+    \draw[enlace] (4.8,0) -- (5.6,0.8);
+    \draw[enlace] (6.6,0) -- (7.4,0.8); \draw[enlace] (7.4,0) -- (6.6,0.8);
+    \node[font=\small] at (3.4,-0.35) {3 veces};
+    \node[font=\small] at (5.2,-0.35) {6 veces};
+    \node[font=\small] at (7.0,-0.35) {1 vez};
+  \end{scope}
+\end{tikzpicture}
+\caption{Diagramas de Mayer. Arriba, el diagrama de $b_2$ y los cuatro de $b_3$, tres cadenas y un triángulo. Abajo, los tres tipos de diagramas irreducibles de cuatro puntos que entran en $B_4$, con el número de formas de etiquetar cada uno.}
+\label{fig:diagramas}
+\end{figure}
+
+Las tres cadenas de $b_3$ dan la misma integral, y cada una se factoriza en dos integrales de un solo enlace, porque al fijar la partícula central las otras dos quedan independientes. Resulta
+\begin{equation}
+  b_2 = \frac12\int f\,\dd^3r, \qquad
+  b_3 = 2b_2^2 + \frac{1}{6V}\int\dd^3r_1\,\dd^3r_2\,\dd^3r_3\; f_{12}f_{13}f_{23}.
+  \label{eq:b3-cumulo}
+\end{equation}
+La densidad se obtiene como $n = z\,\partial(\beta P)/\partial z = z + 2b_2 z^2 + 3b_3 z^3 + \cdots$. Invirtiendo esa serie y reemplazando en~\eqref{eq:cumulos} se llega a
+\begin{equation}
+  \beta P = n - b_2\,n^2 + (4b_2^2 - 2b_3)\,n^3 + \cdots
+\end{equation}
+de modo que $B_2 = -b_2$ y $B_3 = 4b_2^2 - 2b_3$.
+
+\begin{tecnico}
+De $n = z + 2b_2 z^2 + 3b_3 z^3$ resulta, orden por orden, $z = n - 2b_2 n^2 + (8b_2^2 - 3b_3)\,n^3$. Sustituyendo en $\beta P = z + b_2 z^2 + b_3 z^3$ y conservando hasta $n^3$, el coeficiente cúbico es $8b_2^2 - 3b_3 - 4b_2^2 + b_3 = 4b_2^2 - 2b_3$.
+\end{tecnico}
+
+Al reemplazar~\eqref{eq:b3-cumulo} en $B_3$ las cadenas se cancelan exactamente y sobrevive solo el triángulo,
+\begin{equation}
+  B_3 = -\frac{1}{3V}\int\dd^3r_1\,\dd^3r_2\,\dd^3r_3\; f_{12}f_{13}f_{23}.
+  \label{eq:b3}
+\end{equation}
+La cancelación ocurre en todos los órdenes. Un diagrama es \emph{irreducible} si sigue siendo conexo al quitar uno cualquiera de sus puntos junto con sus líneas. Las cadenas no lo son, porque al quitar el punto central los otros dos se separan. Mayer demostró que $B_{k+1} = -\frac{k}{k+1}\,\beta_k$, donde
+\begin{equation}
+  \beta_k = \frac{1}{k!\,V}\int\dd^3r_1\cdots\dd^3r_{k+1}\;\Big(\text{suma de diagramas irreducibles de $k+1$ puntos}\Big)
+  \label{eq:irreducibles}
+\end{equation}
+son las \emph{integrales de cúmulo irreducibles}. Para $k = 1$ y $k = 2$ se recuperan~\eqref{eq:b2} y~\eqref{eq:b3}.
+
+\begin{ejemplo}{El tercer coeficiente de las esferas duras}
+Para esferas duras, $-f_{12}f_{13}f_{23}$ vale 1 cuando las tres distancias son menores que $\sigma$ y 0 en otro caso. Fijando la partícula 1 en el origen y la 2 a distancia $r < \sigma$, la partícula 3 debe estar en la intersección de dos esferas de radio $\sigma$, cuyo volumen es
+\[
+  v(r) = \frac{4\pi}{3}\sigma^3\left[1 - \frac{3r}{4\sigma} + \frac{r^3}{16\sigma^3}\right].
+\]
+Entonces
+\[
+  B_3 = \frac13\int_0^\sigma 4\pi r^2\,v(r)\,\dd r = \frac{5\pi^2}{18}\,\sigma^6 = \frac58\,B_2^2.
+\]
+En términos del volumen de una esfera, $v_0 = \pi\sigma^3/6$, es $B_3 = 10\,v_0^2$.
+\end{ejemplo}
 
 % ------------------------------------------------------------------
 \section{Van der Waals visto desde el virial}
@@ -254,6 +336,8 @@ que reproduce los resultados de simulaciones numéricas del fluido de esferas du
 
 \problema Con $\eta = 0.3$, calcula la presión con~\eqref{eq:cs} y el valor de contacto $g(\sigma^+)$ que implica la relación del Consejo.
 
+\problema Para varillas duras de largo $\sigma$ en una dimensión, calcula $B_2$ y $B_3$ con~\eqref{eq:b2} y~\eqref{eq:b3}, y compara con la ecuación de estado exacta $\beta P = n/(1 - n\sigma)$.
+
 \subsection*{Respuestas}
 
 \resp{4.1} $f = -1$ en $r < \sigma$, así que $B_2 = \tfrac12\cdot\tfrac{4\pi}{3}\sigma^3 = \tfrac{2\pi}{3}\sigma^3 = 4v_0$.
@@ -267,3 +351,5 @@ que reproduce los resultados de simulaciones numéricas del fluido de esferas du
 \resp{4.5} PY virial, $1 + 4\eta + 10\eta^2 + 16\eta^3$. PY compresibilidad, $1 + 4\eta + 10\eta^2 + 19\eta^3$. Carnahan-Starling, $1 + 4\eta + 10\eta^2 + 18\eta^3$. Todas coinciden con $B_2 n = 4\eta$ y $B_3 n^2 = 10\eta^2$ y se separan en el orden $\eta^3$. La de Carnahan-Starling queda en el promedio $\tfrac23\cdot 19 + \tfrac13\cdot 16 = 18$.
 
 \resp{4.6} Con $\eta = 0.3$, $P/n\kB T = 1.363/0.343 \approx 3.97$ y $g(\sigma^+) = (3.97 - 1)/(4\times0.3) \approx 2.48$.
+
+\resp{4.7} En una dimensión $B_2 = -\tfrac12\int f\,\dd x = \sigma$. En $B_3$, la región con $|x| < \sigma$, $|y| < \sigma$ y $|x - y| < \sigma$ es un hexágono de área $3\sigma^2$, así que $B_3 = \sigma^2$. La expansión exacta es $n + \sigma n^2 + \sigma^2 n^3 + \cdots$, en acuerdo.

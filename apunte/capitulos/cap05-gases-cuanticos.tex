@@ -4,10 +4,12 @@
 \begin{enestecapitulo}
   \item Calcular las propiedades de un gas ideal de fermiones a baja temperatura
   \item Obtener la condensación de Bose-Einstein en un gas ideal de bosones
+  \item Calcular cualquier propiedad de los gases ideales con las integrales $f_n(z)$ y $g_n(z)$
   \item Plantear el gas de electrones y medir la fuerza de las interacciones con $r_s$
   \item Aplicar la aproximación de Hartree-Fock y entender qué le falta
   \item Usar la función de Green y la ecuación de Dyson para incorporar las interacciones
   \item Describir los electrones como un líquido de Fermi y los bosones con la teoría de Bogoliubov
+  \item Describir un condensado atrapado con la ecuación de Gross-Pitaevskii
 \end{enestecapitulo}
 
 En el capítulo~\ref{cap:fundamentos} vimos que un gas deja de ser clásico cuando $n\Lambda^3$ deja de ser pequeño, y que los electrones de conducción del cobre cumplen esa condición con un margen de miles. Para describirlos hay que tomar en serio la estadística cuántica. En este capítulo hacemos eso en dos etapas. Primero tratamos los gases ideales de fermiones y de bosones, que ya muestran fenómenos sin análogo clásico como la presión de degeneración y la condensación de Bose-Einstein. Después incorporamos las interacciones, y para eso introducimos una herramienta nueva, la función de Green, cuya ecuación central es la de Dyson.
@@ -111,6 +113,78 @@ La condensación de Bose-Einstein no requiere que los átomos interactúen, pero
 \end{cuidado}
 
 % ------------------------------------------------------------------
+\section{Las integrales de Fermi y de Bose}
+
+Los dos gases ideales se pueden tratar a cualquier temperatura con una misma familia de funciones. En términos de la \emph{fugacidad} $\mathsf z = e^{\beta\mu}$, ahora sin el factor $\Lambda^{-3}$ que usamos para los gases clásicos, definimos
+\begin{equation}
+  f_n(\mathsf z) = \frac{1}{\Gamma(n)}\int_0^\infty\frac{x^{n-1}\,\dd x}{\mathsf z^{-1}e^x + 1}, \qquad
+  g_n(\mathsf z) = \frac{1}{\Gamma(n)}\int_0^\infty\frac{x^{n-1}\,\dd x}{\mathsf z^{-1}e^x - 1},
+  \label{eq:fn-gn}
+\end{equation}
+las \emph{integrales de Fermi} y \emph{de Bose}, donde $\Gamma(n)$ es la función gamma. Desarrollando el denominador en serie geométrica se obtiene, para $\mathsf z \leq 1$,
+\begin{equation}
+  g_n(\mathsf z) = \sum_{l=1}^\infty\frac{\mathsf z^l}{l^n}, \qquad f_n(\mathsf z) = \sum_{l=1}^\infty(-1)^{l+1}\frac{\mathsf z^l}{l^n}.
+  \label{eq:series}
+\end{equation}
+Las series muestran dos propiedades útiles, $\mathsf z\,\dd g_n/\dd\mathsf z = g_{n-1}$, igual para $f_n$, y $g_n(1) = \zeta(n)$. Ambas funciones se reducen a $\mathsf z$ cuando $\mathsf z \ll 1$, que es el límite clásico.
+
+Escribiendo $h_n$ para $f_n$ o $g_n$, y $g_s$ para el número de estados de espín, las integrales sobre la densidad de estados dan
+\begin{equation}
+  n\Lambda^3 = g_s\,h_{3/2}(\mathsf z), \qquad \frac{P\Lambda^3}{\kB T} = g_s\,h_{5/2}(\mathsf z), \qquad E = \frac32\,PV.
+  \label{eq:gases-hn}
+\end{equation}
+La primera ecuación fija $\mathsf z$ a partir de la densidad y la segunda entrega la presión. Para bosones bajo $T_c$ se toma $\mathsf z = 1$ y la primera cuenta solo las partículas excitadas, que es la cota~\eqref{eq:nexc}.
+
+\begin{ejemplo}{La primera corrección cuántica a la presión}
+Con $x = n\Lambda^3/g_s$ pequeño, la primera ecuación de~\eqref{eq:gases-hn} se invierte como $\mathsf z \approx x \pm x^2/2^{3/2}$, con el signo $+$ para fermiones. Reemplazando en la presión,
+\[
+  \frac{P}{n\kB T} \approx 1 \pm \frac{n\Lambda^3}{2^{5/2}\,g_s}.
+\]
+Los fermiones presionan más que un gas clásico y los bosones menos, aun sin ninguna interacción. Es como si la estadística creara una repulsión efectiva en un caso y una atracción en el otro.
+\end{ejemplo}
+
+Las mismas funciones dan la capacidad calorífica del gas de Bose. Bajo $T_c$ vale $C_V/N\kB = \tfrac{15}{4}\,\zeta(5/2)/n\Lambda^3 \propto T^{3/2}$, y sobre $T_c$,
+\begin{equation}
+  \frac{C_V}{N\kB} = \frac{15}{4}\,\frac{g_{5/2}(\mathsf z)}{g_{3/2}(\mathsf z)} - \frac94\,\frac{g_{3/2}(\mathsf z)}{g_{1/2}(\mathsf z)}.
+  \label{eq:cv-bose}
+\end{equation}
+En $T_c$ ambas expresiones valen $1.93$, porque $g_{1/2}$ diverge en $\mathsf z = 1$ y anula el segundo término. El resultado es una cúspide, un máximo con la pendiente discontinua, que muestra la Figura~\ref{fig:cv-bose}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.4cm, xlabel={$T/T_c$}, ylabel={$C_V/N\kB$}, xmin=0, xmax=3, ymin=0, ymax=2.2,
+  axis lines=left, axis line style={azul500}]
+  \addplot[azul500, very thick, smooth] coordinates {(0,0) (0.05,0.022) (0.10,0.061) (0.20,0.172) (0.30,0.316) (0.40,0.487) (0.50,0.681) (0.60,0.895) (0.70,1.128) (0.80,1.378) (0.90,1.644) (1.00,1.926)};
+  \addplot[azul500, very thick, smooth] coordinates {(1.00,1.926) (1.02,1.911) (1.05,1.890) (1.10,1.859) (1.20,1.808) (1.35,1.751) (1.50,1.710) (1.75,1.663) (2.00,1.631) (2.50,1.592) (3.00,1.569)};
+  \addplot[rojo500, thick, dashed, domain=0:3] {1.5};
+  \draw[amarillo500, dashed, thick] (axis cs:1,0) -- (axis cs:1,1.926);
+\end{axis}
+\end{tikzpicture}
+\caption{Capacidad calorífica de un gas ideal de Bose en tres dimensiones. La línea discontinua roja es el valor clásico $\tfrac32$, al que se llega desde arriba.}
+\label{fig:cv-bose}
+\end{figure}
+
+En el extremo opuesto, un gas de fermiones fuertemente degenerado tiene $\mathsf z \gg 1$ y las series~\eqref{eq:series} no sirven. El \emph{desarrollo de Sommerfeld} da en ese límite
+\begin{equation}
+  f_n(\mathsf z) \approx \frac{(\ln\mathsf z)^n}{\Gamma(n+1)}\left[1 + \frac{\pi^2}{6}\,\frac{n(n-1)}{(\ln\mathsf z)^2}\right].
+  \label{eq:sommerfeld-fn}
+\end{equation}
+Aplicado a $n = 3/2$ con densidad fija produce $\mu \approx E_F\,[1 - (\pi^2/12)(T/T_F)^2]$, y aplicado a la energía produce~\eqref{eq:sommerfeld}.
+
+\begin{ejemplo}{El gas de Fermi en dos dimensiones}
+Para electrones confinados en un área $A$, como en una capa semiconductora delgada, la densidad de estados es constante, $D(\varepsilon) = mA/\pi\hbar^2$. A temperatura cero $N = D\,E_F$, así que $E_F = \pi\hbar^2 n/m$ con $n = N/A$. A temperatura finita la integral del número de partículas es elemental,
+\[
+  N = D\int_0^\infty\frac{\dd\varepsilon}{e^{(\varepsilon - \mu)/\kB T} + 1} = D\,\kB T\,\ln\big(1 + e^{\mu/\kB T}\big).
+\]
+Despejando,
+\[
+  \mu(T) = \kB T\,\ln\big(e^{E_F/\kB T} - 1\big) = \kB T\,\ln\big(e^{n\Lambda^2/2} - 1\big),
+\]
+un resultado exacto, que tiende a $E_F$ cuando $T \to 0$ y a $\kB T\ln(n\Lambda^2/2)$ en el límite clásico.
+\end{ejemplo}
+
+% ------------------------------------------------------------------
 \section{El gas de electrones}
 
 Un metal simple se modela como un gas de electrones inmerso en un fondo uniforme de carga positiva que los iones aportan y que mantiene la neutralidad. Ese modelo, llamado \emph{jellium}, tiene el hamiltoniano
@@ -153,6 +227,13 @@ La \emph{función de Green} de una partícula, $G(\mathbf k, \omega)$, mide la a
   \label{eq:g0}
 \end{equation}
 El polo en $\omega = \xi_k$ indica que la excitación del sistema con momento $\mathbf k$ tiene exactamente la energía $\xi_k$. El signo de $i0^+$ distingue partículas, sobre la superficie de Fermi, de huecos, bajo ella.
+
+A temperatura distinta de cero conviene evaluar la función de Green en las frecuencias de Matsubara~\eqref{eq:matsubara} en lugar de frecuencias reales,
+\begin{equation}
+  G_0(\mathbf k, i\omega_n) = \frac{1}{i\omega_n - \xi_k}, \qquad \omega_n = \frac{(2n+1)\pi}{\beta},
+  \label{eq:g-matsubara}
+\end{equation}
+sin ninguna ambigüedad de signos, porque el denominador nunca se anula. La ocupación se recupera sumando sobre todas las frecuencias, $\beta^{-1}\sum_n e^{i\omega_n 0^+}\,G_0(\mathbf k, i\omega_n) = \avg{n}_{\text{FD}}(\xi_k)$. La función a frecuencias reales se obtiene después reemplazando $i\omega_n \to \omega + i0^+$.
 
 \subsection{La ecuación de Dyson}
 
@@ -258,6 +339,14 @@ La interacción también saca partículas del condensado aun a $T = 0$, porque e
 \end{equation}
 que en un gas atómico diluido, con $na^3 \sim 10^{-5}$, es del orden de 0.5~\%. El condensado está casi completo, y por eso la teoría de Bogoliubov funciona tan bien~\cite{castin}.
 
+A temperatura distinta de cero se agregan las excitaciones térmicas, que sacan todavía más átomos del condensado. Cada excitación de momento $\mathbf k$ está ocupada según Bose-Einstein con energía $\epsilon_k$, y arrastra un número de partículas $(\hbar^2k^2/2m + n_0 g)/\epsilon_k$. A temperatura baja, $\kB T \ll n_0 g$, solo se excitan fonones, ese factor vale $mc_s/\hbar k$ y la integral da la \emph{depleción térmica}
+\begin{equation}
+  n_{\text{th}}(T) = \int\frac{\dd^3k}{(2\pi)^3}\,\frac{mc_s}{\hbar k}\,\frac{1}{e^{\beta\hbar c_s k} - 1} = \frac{m\,(\kB T)^2}{12\,\hbar^3 c_s},
+  \label{eq:deplecion-t}
+\end{equation}
+que crece como $T^2$ y se suma a la depleción cuántica. A temperaturas mayores, con $\kB T \gg n_0 g$, las excitaciones son partículas casi libres y la fracción fuera del condensado se acerca a la del gas ideal, $(T/T_c)^{3/2}$.
+
+
 \begin{table}[ht]
 \centering
 \small
@@ -277,6 +366,53 @@ Bose con interacciones & $\propto T^3$ & fonones de Bogoliubov \\
 \end{table}
 
 % ------------------------------------------------------------------
+\section{Condensados atrapados}
+
+Los condensados de átomos alcalinos, obtenidos por primera vez en 1995, no viven en una caja sino en una trampa magnética u óptica que se aproxima bien con un potencial armónico, $V_{\text{ext}} = \tfrac12 m\omega^2 r^2$. La trampa cambia la densidad de estados, que para bosones sin espín es $D(\varepsilon) = \varepsilon^2/2(\hbar\omega)^3$. La misma cuenta que condujo a~\eqref{eq:tc-bec} da
+\begin{equation}
+  \kB T_c = \hbar\omega\left(\frac{N}{\zeta(3)}\right)^{1/3} \approx 0.94\,\hbar\omega\,N^{1/3}, \qquad
+  \frac{N_0}{N} = 1 - \left(\frac{T}{T_c}\right)^3,
+  \label{eq:tc-trampa}
+\end{equation}
+con $\zeta(3) \approx 1.202$~\cite{dalfovo}. Para $N = 10^6$ átomos y $\omega = 2\pi\times100$~Hz resulta $T_c \approx 450$~nK. El condensado aparece además como una condensación visible en el espacio real, un pico de densidad en el centro de la trampa.
+
+Para incluir las interacciones buscamos soluciones estacionarias de la ecuación de Gross-Pitaevskii, $\psi(\mathbf r, t) = \psi(\mathbf r)\,e^{-i\mu t/\hbar}$, con $\int|\psi|^2\,\dd^3r = N$. Resulta
+\begin{equation}
+  \mu\,\psi = \left(-\frac{\hbar^2}{2m}\nabla^2 + V_{\text{ext}} + g|\psi|^2\right)\psi,
+  \label{eq:gp-est}
+\end{equation}
+donde $\mu$ es el potencial químico. Sin interacción la solución es el estado fundamental del oscilador, una gaussiana de ancho $a_{\text{ho}} = \sqrt{\hbar/m\omega}$. Con repulsión y muchos átomos la nube se ensancha, la energía cinética se vuelve despreciable frente a la de interacción y~\eqref{eq:gp-est} se resuelve algebraicamente. Es la \emph{aproximación de Thomas-Fermi},
+\begin{equation}
+  n(\mathbf r) = |\psi|^2 = \frac{\mu - V_{\text{ext}}(\mathbf r)}{g} \quad \text{donde } \mu > V_{\text{ext}}, \qquad n = 0 \text{ fuera.}
+  \label{eq:tf}
+\end{equation}
+La densidad es una parábola invertida de radio $R = \sqrt{2\mu/m\omega^2}$. Imponiendo que contenga $N$ átomos se obtiene
+\begin{equation}
+  \mu = \frac{\hbar\omega}{2}\left(\frac{15\,N a}{a_{\text{ho}}}\right)^{2/5}.
+  \label{eq:mu-tf}
+\end{equation}
+La aproximación vale cuando $Na/a_{\text{ho}} \gg 1$. La Figura~\ref{fig:tf} compara el perfil con el del gas sin interacción.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\textwidth, height=5.4cm, xlabel={$r/a_{\text{ho}}$}, ylabel={$n(r)/n(0)$}, xmin=-12, xmax=12, ymin=0, ymax=1.15,
+  axis lines=left, axis line style={azul500}, legend style={draw=none, fill=white, font=\small, at={(0.98,0.97)}, anchor=north east}]
+  \addplot[rojo500, very thick, dashed, domain=-12:12, samples=241] {exp(-x^2)};
+  \addlegendentry{sin interacción}
+  \addplot[azul500, very thick, domain=-9.41:9.41, samples=201] {1-x^2/88.52};
+  \addlegendentry{Thomas-Fermi}
+\end{axis}
+\end{tikzpicture}
+\caption{Perfil de densidad de $10^6$ átomos de rubidio~87, con $a = 5.3$~nm y $\omega = 2\pi\times100$~Hz, normalizado a su valor central. La repulsión ensancha la nube desde un ancho $a_{\text{ho}} = 1.08$~$\mu$m hasta un radio $R \approx 10$~$\mu$m.}
+\label{fig:tf}
+\end{figure}
+
+\begin{recuerda}
+Cerca de un borde o de un obstáculo, $\psi$ no puede cambiar bruscamente. La distancia en que recupera su valor de fondo es la \emph{longitud de curación} $\xi = \hbar/\sqrt{2mn_0 g}$, la misma que usa la Figura~\ref{fig:bogo}. Resulta de igualar la energía cinética $\hbar^2/2m\xi^2$ con la de interacción $n_0 g$, y Thomas-Fermi es válido cuando $\xi \ll R$.
+\end{recuerda}
+
+% ------------------------------------------------------------------
 \section{Problemas para practicar}
 
 \problema Calcula $k_F$, $E_F$ y $T_F$ para el cobre, con $n = 8.5\times10^{28}\ \mathrm{m^{-3}}$, y la presión de degeneración $P = \tfrac25 nE_F$.
@@ -291,6 +427,10 @@ Bose con interacciones & $\propto T^3$ & fonones de Bogoliubov \\
 
 \problema En la teoría de Bogoliubov, calcula la depleción cuántica para $na^3 = 10^{-5}$.
 
+\problema Para un gas de Fermi bidimensional, calcula $\mu/E_F$ cuando $\kB T = E_F$.
+
+\problema Con los datos de la Figura~\ref{fig:tf}, calcula $\mu/\hbar\omega$ con~\eqref{eq:mu-tf} y el radio $R$.
+
 \subsection*{Respuestas}
 
 \resp{5.1} $k_F = (3\pi^2 n)^{1/3} = 1.36\times10^{10}\ \mathrm{m^{-1}}$, $E_F = \hbar^2k_F^2/2m = 1.13\times10^{-18}\ \mathrm{J} = 7.0$~eV, $T_F = 8.2\times10^4$~K y $P = 0.4 \times 8.5\times10^{28}\times1.13\times10^{-18} = 3.8\times10^{10}$~Pa, es decir, 38~GPa.
@@ -304,3 +444,7 @@ Bose con interacciones & $\propto T^3$ & fonones de Bogoliubov \\
 \resp{5.5} $G = 1/(\omega - \xi_k - \Delta)$. El polo se desplaza de $\xi_k$ a $\xi_k + \Delta$, sin ensancharse, porque $\Delta$ es real. Las excitaciones tienen energía desplazada y vida media infinita.
 
 \resp{5.6} $(8/3\sqrt\pi)\sqrt{10^{-5}} = 1.5\times3.16\times10^{-3} = 4.8\times10^{-3}$, es decir, 0.48~\%.
+
+\resp{5.7} $\mu = \kB T\ln(e - 1) = 0.541\,E_F$.
+
+\resp{5.8} Con $a_{\text{ho}} = 1.08$~$\mu$m se tiene $15Na/a_{\text{ho}} = 7.4\times10^4$ y $\mu \approx 44\,\hbar\omega$. El radio es $R = a_{\text{ho}}\sqrt{2\mu/\hbar\omega} \approx 10$~$\mu$m.
