@@ -391,11 +391,11 @@ Al integrar sobre $x_{s+1}, \ldots, x_N$, los términos de Liouville que derivan
 La jerarquía no resuelve el problema, porque tiene tantas ecuaciones como partículas. Su utilidad está en que muestra dónde se hace cada aproximación. Cortarla con $f_2 \approx f_1 f_1$ reemplaza las interacciones por un campo medio y da la ecuación de Vlasov, la base de la física de plasmas. En un gas diluido con fuerzas de corto alcance, en cambio, lo que importa son las colisiones entre pares, y el corte correcto es el que sigue Boltzmann.
 
 \begin{ejemplo}{La jerarquía en equilibrio}
-En equilibrio los momentos tienen la distribución de Maxwell, $f_2$ es proporcional a $n^2 g(r_{12})$ y la ecuación~\eqref{eq:bbgky} con $s = 2$ se convierte en la ecuación de \emph{Born-Green-Yvon},
+En equilibrio los momentos tienen la distribución de Maxwell, $f_2$ es proporcional a $n^2 g(r_{12})$ y la ecuación~\eqref{eq:bbgky} con $s = 2$ se convierte en la relación de \emph{Born-Green-Yvon},
 \[
   -\kB T\,\nabla_1 g(r_{12}) = g(r_{12})\,\nabla_1 u(r_{12}) + n\int\dd^3r_3\;\nabla_1 u(r_{13})\,g_3(\mathbf r_1, \mathbf r_2, \mathbf r_3).
 \]
-La función de distribución radial queda atada a la de tres cuerpos $g_3$. A densidad baja el segundo término desaparece y resulta $g(r) = e^{-\beta u(r)}$. Los cierres de Percus-Yevick y de cadena hiperreticulada son otras maneras de cortar la misma cadena de información.
+La función de distribución radial queda atada a la de tres cuerpos $g_3$. La aproximación de superposición de Kirkwood, $g_3 \approx g(r_{12})\,g(r_{13})\,g(r_{23})$, cierra la relación, y varios textos reservan el nombre de ecuación de Born-Green-Yvon para esa versión cerrada~\cite{arovas,caltech}. A densidad baja el segundo término desaparece y resulta $g(r) = e^{-\beta u(r)}$. Los cierres de Percus-Yevick y de cadena hiperreticulada atacan el mismo problema de otra manera.
 \end{ejemplo}
 
 % ------------------------------------------------------------------
